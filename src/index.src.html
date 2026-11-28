@@ -574,10 +574,12 @@ const CAT_LABEL = Object.fromEntries(CATS.map(c => [c.key, c.label]));
 // ジムトレの部位（short はカレンダー用の1文字表記）
 const PARTS = [
   { key: 'chest',     label: '胸',   short: '胸', color: '#E5484D' },
-  { key: 'legs',      label: '脚',   short: '脚', color: '#3E63DD' },
-  { key: 'shoulders', label: '肩',   short: '肩', color: '#C9711C' },
-  { key: 'abs',       label: '腹筋', short: '腹', color: '#12A594' },
   { key: 'back',      label: '背中', short: '背', color: '#8E4EC6' },
+  { key: 'shoulders', label: '肩',   short: '肩', color: '#C9711C' },
+  { key: 'biceps',    label: '二頭', short: '二', color: '#D6409F' }, // 上腕二頭筋
+  { key: 'triceps',   label: '三頭', short: '三', color: '#5E7A0C' }, // 上腕三頭筋
+  { key: 'legs',      label: '脚',   short: '脚', color: '#3E63DD' },
+  { key: 'abs',       label: '腹筋', short: '腹', color: '#12A594' },
 ];
 const PART = Object.fromEntries(PARTS.map(p => [p.key, p]));
 /** 部位キーの配列を、定義順に並べ替え・重複除去 */
