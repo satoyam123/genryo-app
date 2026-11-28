@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<!-- ホーム画面に追加したときにアプリのように全画面表示するための設定 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="減量管理">
+<title>減量管理</title>
+<style>
+  :root{
+    --bg:#f4f6f5; --card:#fff; --text:#1f2a2a; --muted:#6b7776; --line:#e2e8e6;
+    --primary:#0f766e; --primary-weak:#e6f3f1; --danger:#c2410c; --danger-weak:#fdeee6;
+    --ok:#15803d; --warn:#a16207; --warn-weak:#fdf6e3;
+    --radius:14px; --tabh:64px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5;
+    padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 16px);
+    -webkit-tap-highlight-color:transparent;
+  }
+  header{
+    position:sticky; top:0; z-index:10; background:var(--primary); color:#fff;
+    padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  header h1{font-size:18px;margin:0;font-weight:700}
+  header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:14px}
+  main{max-width:640px;margin:0 auto;padding:12px}
+  .tab{display:none}
+  .tab.active{display:block}
+  .card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .card h2{font-size:15px;margin:0 0 10px;color:var(--primary)}
+  label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+  input,select{
+    width:100%; font-size:16px; /* 16px未満だとiOSで自動ズームされる */
+    padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--text);
+  }
+  input:focus,select:focus{outline:2px solid var(--primary);border-color:transparent}
+  input.invalid{border-color:var(--danger);background:var(--danger-weak)}
+  .err{color:var(--danger);font-size:12px;min-height:0;margin-top:3px}
+  .row{display:flex;gap:8px}
+  .row>*{flex:1;min-width:0}
+  button{font:inherit;cursor:pointer}
+  .btn{display:inline-block;border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:600;background:var(--primary);color:#fff;width:100%;margin-top:12px}
+  .btn.sub{background:var(--primary-weak);color:var(--primary)}
+  .btn.danger{background:var(--danger-weak);color:var(--danger)}
+  .btn.small{width:auto;padding:6px 10px;font-size:13px;margin:0}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat{background:var(--primary-weak);border-radius:10px;padding:10px 6px;text-align:center}
+  .stat .k{font-size:11px;color:var(--muted)}
+  .stat .v{font-size:18px;font-weight:700}
+  .stat .v small{font-size:11px;font-weight:400}
+  .seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:3px;margin-bottom:8px}
+  .seg button{flex:1;border:0;background:transparent;padding:7px 0;border-radius:8px;font-size:13px;color:var(--muted)}
+  .seg button.on{background:#fff;color:var(--primary);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .chart-wrap{position:relative;height:250px}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:16px 0}
+  .chart-wrap .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  ul.list{list-style:none;margin:0;padding:0}
+  ul.list li{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+  ul.list li:last-child{border-bottom:0}
+  .grow{flex:1;min-width:0}
+  .muted{color:var(--muted);font-size:12px}
+  .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .icon-btn{border:0;background:var(--bg);border-radius:8px;padding:6px 9px;font-size:13px;color:var(--text)}
+  .icon-btn.del{color:var(--danger)}
+  .datebar{display:flex;align-items:center;gap:8px}
+  .datebar .mid{flex:1;text-align:center;font-weight:700;position:relative}
+  .datebar .mid input{position:absolute;inset:0;opacity:0}
+  .badge{display:inline-block;font-size:11px;background:var(--primary);color:#fff;border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:middle}
+  .total{font-size:30px;font-weight:800;text-align:center}
+  .total small{font-size:14px;font-weight:600}
+  .bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+  .bar>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+  .target-msg{text-align:center;font-weight:700;color:var(--ok)}
+  .over .bar>div{background:var(--danger)}
+  .over .target-msg,.over .total{color:var(--danger)}
+  .subtotals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+  .subtotals div{background:var(--bg);border-radius:8px;text-align:center;padding:6px 2px;font-size:12px}
+  .subtotals b{display:block;font-size:14px}
+  .cat-h{font-size:13px;font-weight:700;margin:12px 0 0;display:flex;justify-content:space-between;color:var(--primary)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:flex;align-items:center;border:1px solid var(--line);border-radius:20px;background:#fff;overflow:hidden}
+  .chip button{border:0;background:transparent;padding:7px 4px 7px 12px;font-size:14px}
+  .chip button.x{padding:7px 10px 7px 6px;color:var(--muted)}
+  .check{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text);margin-top:10px}
+  .check input{width:auto}
+  .radio{display:flex;gap:8px}
+  .radio label{flex:1;margin:0;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);font-size:15px}
+  .radio input{width:auto}
+  .radio label:has(input:checked){border-color:var(--primary);background:var(--primary-weak);font-weight:700}
+  .result{display:grid;grid-template-columns:1fr;gap:8px}
+  .result .r{display:flex;justify-content:space-between;align-items:baseline;background:var(--bg);border-radius:10px;padding:10px 12px}
+  .result .r b{font-size:22px}
+  .result .r.main{background:var(--primary-weak)}
+  .result .r.main b{color:var(--primary)}
+  .note{font-size:12px;color:var(--muted);background:var(--bg);border-radius:10px;padding:10px;margin-top:10px}
+  .warnbox{font-size:13px;color:var(--warn);background:var(--warn-weak);border-radius:10px;padding:10px;margin-top:8px}
+  .banner{display:none;font-size:13px;background:var(--warn-weak);color:var(--warn);border-radius:var(--radius);padding:10px 12px;margin-bottom:12px;align-items:center;gap:8px}
+  .banner.show{display:flex}
+  nav.tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);
+    display:flex;padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav.tabs button{flex:1;height:var(--tabh);border:0;background:transparent;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  nav.tabs button .ic{font-size:22px;line-height:1}
+  nav.tabs button.on{color:var(--primary);font-weight:700}
+  /* トレ部位の選択ボタン */
+  .parts{display:flex;flex-wrap:wrap;gap:6px}
+  .part{border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 14px;font-size:14px;min-height:40px;color:var(--text)}
+  .part.on{background:var(--pc);border-color:var(--pc);color:#fff;font-weight:700}
+  /* カレンダー */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .cal-head b{font-size:15px}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .cal .dow{font-size:11px;text-align:center;color:var(--muted);padding-bottom:2px}
+  .cal .dow.sun,.cal .sun .n{color:#c2410c}
+  .cal .dow.sat,.cal .sat .n{color:#2563eb}
+  .cal .d{min-height:64px;border:0;border-radius:8px;background:var(--bg);padding:4px 1px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text)}
+  .cal .d.blank{visibility:hidden}
+  .cal .d.today{outline:2px solid var(--primary);outline-offset:-2px}
+  .cal .d.has{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  .cal .d:disabled{opacity:.35}
+  .cal .n{font-weight:700;font-size:12px}
+  .cal .df{font-size:10.5px;font-weight:700;white-space:nowrap}
+  .cal .df.down{color:var(--ok)} .cal .df.up{color:var(--danger)} .cal .df.flat{color:var(--muted)}
+  .cal .tg{display:flex;flex-wrap:wrap;justify-content:center;gap:1px}
+  .cal .tg i{font-style:normal;font-size:9.5px;color:#fff;border-radius:3px;padding:0 2px;line-height:14px}
+  .tags{display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:middle}
+  .tags i{font-style:normal;font-size:11px;color:#fff;border-radius:4px;padding:0 5px;line-height:18px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--muted);margin-top:8px}
+  /* データ管理シート */
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;display:none}
+  .sheet-bg.show{display:block}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;transform:translateY(105%);transition:transform .25s;max-height:85vh;overflow:auto;visibility:hidden}
+  .sheet.show{transform:none;visibility:visible}
+  .sheet h2{margin:0 0 4px;font-size:17px}
+  #toast{position:fixed;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);background:#1f2a2a;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;z-index:40;display:none;align-items:center;gap:12px;max-width:92vw}
+  #toast.show{display:flex}
+  #toast.error{background:var(--danger)}
+  #toast button{background:transparent;border:0;color:#7dd3c8;font-weight:700;font-size:14px;padding:0}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>減量管理</h1>
+  <button id="openData" type="button">💾 バックアップ</button>
+</header>
+
+<main>
+  <!-- バックアップ催促バナー（機種変更・データ消失対策） -->
+  <div class="banner" id="backupBanner">
+    <span class="grow" id="backupBannerText"></span>
+    <button class="btn small" type="button" id="bannerBackup">今すぐ保存</button>
+  </div>
+
+  <!-- ===================== 体重タブ ===================== -->
+  <section class="tab active" id="tab-weight">
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">最新体重</div><div class="v" id="stLatest">—</div></div>
+        <div class="stat"><div class="k">開始から</div><div class="v" id="stChange">—</div></div>
+        <div class="stat"><div class="k">目標まで</div><div class="v" id="stRemain">—</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="weightFormTitle">体重・トレを記録</h2>
+      <div class="row">
+        <div>
+          <label for="wDate">日付</label>
+          <input type="date" id="wDate">
+          <div class="err" id="wDateErr"></div>
+        </div>
+        <div>
+          <label for="wValue">体重（kg）</label>
+          <input type="number" id="wValue" inputmode="decimal" step="0.1" min="20" max="300" placeholder="例：65.4">
+          <div class="err" id="wValueErr"></div>
+        </div>
+      </div>
+      <label>ジムトレ部位（複数選択可・任意）</label>
+      <div class="parts" id="partPicker"></div>
+      <div class="muted" style="margin-top:4px">体重を測っていない日も、部位だけ記録できます</div>
+      <button class="btn" type="button" id="wSave">記録する</button>
+      <button class="btn sub" type="button" id="wCancel" style="display:none">編集をやめる</button>
+    </div>
+
+    <div class="card">
+      <h2>推移グラフ</h2>
+      <div class="seg" id="periodSeg">
+        <button type="button" data-p="week" class="on">1週間</button>
+        <button type="button" data-p="month">1か月</button>
+        <button type="button" data-p="3month">3か月</button>
+        <button type="button" data-p="all">全期間</button>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="weightChart"></canvas>
+        <div class="empty" id="chartEmpty" style="display:none">この期間の記録はありません</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>カレンダー（体重の増減・トレ部位）</h2>
+      <div class="cal-head">
+        <button class="icon-btn" type="button" id="calPrev">◀</button>
+        <b id="calLabel"></b>
+        <button class="icon-btn" type="button" id="calNext">▶</button>
+      </div>
+      <div class="cal" id="calGrid"></div>
+      <div class="legend" id="calLegend"></div>
+      <div class="muted" id="calSummary" style="margin-top:6px"></div>
+      <div class="muted">日付をタップすると、その日の記録を入力・編集できます。増減は前回の記録との差です。</div>
+    </div>
+
+    <div class="card">
+      <h2>目標体重</h2>
+      <div class="row" style="align-items:flex-end">
+        <div>
+          <input type="number" id="goalInput" inputmode="decimal" step="0.1" placeholder="例：60.0">
+        </div>
+        <div style="flex:0 0 auto;display:flex;gap:6px">
+          <button class="btn small" type="button" id="goalSave">設定</button>
+          <button class="btn small sub" type="button" id="goalClear">解除</button>
+        </div>
+      </div>
+      <div class="err" id="goalErr"></div>
+    </div>
+
+    <div class="card">
+      <h2>記録一覧</h2>
+      <ul class="list" id="weightList"></ul>
+    </div>
+  </section>
+
+  <!-- ===================== 食事タブ ===================== -->
+  <section class="tab" id="tab-food">
+    <div class="card">
+      <div class="datebar">
+        <button class="icon-btn" type="button" id="fPrev">◀ 前日</button>
+        <div class="mid"><span id="fDateLabel"></span><input type="date" id="fDatePicker" aria-label="日付を選択"></div>
+        <button class="icon-btn" type="button" id="fNext">翌日 ▶</button>
+      </div>
+    </div>
+
+    <div class="card" id="totalCard">
+      <div class="muted" style="text-align:center">この日の合計</div>
+      <div class="total"><span id="fTotal">0</span> <small>kcal</small></div>
+      <div id="targetArea"></div>
+      <div class="subtotals" id="subtotals"></div>
+    </div>
+
+    <div class="card">
+      <h2>食品を追加</h2>
+      <label for="fName">食品名</label>
+      <input type="text" id="fName" maxlength="50" placeholder="例：おにぎり（鮭）">
+      <div class="err" id="fNameErr"></div>
+      <div class="row">
+        <div>
+          <label for="fKcal">カロリー（kcal）</label>
+          <input type="number" id="fKcal" inputmode="numeric" min="0" max="5000" placeholder="例：180">
+          <div class="err" id="fKcalErr"></div>
+        </div>
+        <div>
+          <label for="fCat">区分</label>
+          <select id="fCat">
+            <option value="breakfast">朝食</option>
+            <option value="lunch">昼食</option>
+            <option value="dinner">夕食</option>
+            <option value="snack">間食</option>
+          </select>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="fFav"> お気に入りにも保存する</label>
+      <button class="btn" type="button" id="fAdd">追加する</button>
+    </div>
+
+    <div class="card">
+      <h2>お気に入り（タップで追加）</h2>
+      <div class="muted" id="favHint" style="margin-bottom:8px"></div>
+      <div class="chips" id="favList"></div>
+    </div>
+
+    <div class="card">
+      <h2>この日の記録</h2>
+      <div id="foodList"></div>
+    </div>
+  </section>
+
+  <!-- ===================== 基礎代謝タブ ===================== -->
+  <section class="tab" id="tab-bmr">
+    <div class="card">
+      <h2>基礎代謝・消費カロリーの計算</h2>
+      <label>性別</label>
+      <div class="radio">
+        <label><input type="radio" name="sex" value="male" checked> 男性</label>
+        <label><input type="radio" name="sex" value="female"> 女性</label>
+      </div>
+      <div class="row">
+        <div>
+          <label for="bAge">年齢（歳）</label>
+          <input type="number" id="bAge" inputmode="numeric" placeholder="例：35">
+          <div class="err" id="bAgeErr"></div>
+        </div>
+        <div>
+          <label for="bHeight">身長（cm）</label>
+          <input type="number" id="bHeight" inputmode="decimal" step="0.1" placeholder="例：170">
+          <div class="err" id="bHeightErr"></div>
+        </div>
+      </div>
+      <label for="bWeight">体重（kg）</label>
+      <input type="number" id="bWeight" inputmode="decimal" step="0.1" placeholder="例：65.0">
+      <div class="muted" id="bWeightSrc"></div>
+      <div class="err" id="bWeightErr"></div>
+
+      <label for="bFormula">計算式</label>
+      <select id="bFormula">
+        <option value="nihn">国立健康・栄養研究所の式（日本人向け）</option>
+        <option value="mifflin">Mifflin-St Jeor式</option>
+      </select>
+
+      <label for="bActivity">活動レベル</label>
+      <select id="bActivity">
+        <option value="1.2">ほぼ運動しない（×1.2）</option>
+        <option value="1.375">軽い運動（×1.375）</option>
+        <option value="1.55">中程度（×1.55）</option>
+        <option value="1.725">活発（×1.725）</option>
+        <option value="1.9">非常に活発（×1.9）</option>
+      </select>
+
+      <label for="bDeficit">1日あたり減らすカロリー（kcal）</label>
+      <input type="number" id="bDeficit" inputmode="numeric" placeholder="例：500（空欄なら0）">
+      <div class="err" id="bDeficitErr"></div>
+
+      <button class="btn" type="button" id="bCalc">計算して目標を保存</button>
+    </div>
+
+    <div class="card" id="bmrResultCard" style="display:none">
+      <h2>計算結果</h2>
+      <div class="result">
+        <div class="r"><span>基礎代謝（BMR）</span><span><b id="rBmr">—</b> kcal</span></div>
+        <div class="r"><span>1日の消費カロリー（TDEE）</span><span><b id="rTdee">—</b> kcal</span></div>
+        <div class="r main"><span>目標摂取カロリー</span><span><b id="rTarget">—</b> kcal</span></div>
+      </div>
+      <div class="muted" id="rMeta" style="margin-top:6px"></div>
+      <div id="rWarn"></div>
+      <button class="btn sub" type="button" id="bClearTarget">目標摂取カロリーを解除</button>
+    </div>
+
+    <div class="note">
+      ⚠️ ここで表示される数値は計算式による<b>推定の目安</b>です。個人差が大きく、医療的な判断（治療・投薬・食事制限など）には使えません。持病のある方や大幅な減量を考えている方は、医師・管理栄養士にご相談ください。
+    </div>
+  </section>
+</main>
+
+<!-- 下部タブ -->
+<nav class="tabs">
+  <button type="button" data-tab="weight" class="on"><span class="ic">⚖️</span>体重</button>
+  <button type="button" data-tab="food"><span class="ic">🍚</span>食事</button>
+  <button type="button" data-tab="bmr"><span class="ic">🔥</span>基礎代謝</button>
+</nav>
+
+<!-- データ管理（バックアップ／復元）シート -->
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="バックアップと復元">
+  <h2>バックアップと復元</h2>
+  <div class="muted" id="lastBackupText"></div>
+  <div class="note" style="margin-top:8px">
+    記録はこのスマホの中（ブラウザ内）だけに保存されています。<b>機種変更・ブラウザのデータ削除・アプリの削除で消えます。</b>
+    定期的に「バックアップを保存」し、iCloud Drive や Google ドライブなど<b>スマホの外</b>に置いてください。新しいスマホでは同じURLを開いて「バックアップから復元」を選びます。
+  </div>
+  <button class="btn" type="button" id="exportShare">📤 バックアップを保存（共有・ドライブへ）</button>
+  <button class="btn sub" type="button" id="exportDownload">⬇️ ファイルとしてダウンロード</button>
+  <button class="btn sub" type="button" id="exportCopy">📋 テキストでコピー（メモ帳などへ貼り付け用）</button>
+  <hr style="border:0;border-top:1px solid var(--line);margin:16px 0 4px">
+  <button class="btn sub" type="button" id="importFileBtn">📥 バックアップファイルから復元</button>
+  <input type="file" id="importFile" accept="application/json,.json,text/plain" style="display:none">
+  <button class="btn sub" type="button" id="importTextBtn">📝 コピーしたテキストから復元</button>
+  <div id="importTextArea" style="display:none">
+    <textarea id="importText" rows="5" style="width:100%;font-size:14px;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px" placeholder="バックアップのテキストを貼り付け"></textarea>
+    <button class="btn" type="button" id="importTextDo">このテキストで復元</button>
+  </div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:16px 0 4px">
+  <button class="btn danger" type="button" id="resetAll">🗑 すべてのデータを削除</button>
+  <button class="btn sub" type="button" id="closeSheet">閉じる</button>
+  <div class="muted" id="storageInfo" style="margin-top:10px"></div>
+</div>
+
+<div id="toast"><span id="toastMsg"></span><button type="button" id="toastAct"></button></div>
+
+<!-- Chart.js（オフラインでも動くよう、ファイル内に埋め込み済み） -->
+<script>/*__CHARTJS__*/</script>
+
+<script>
+'use strict';
+
+/* =========================================================
+   定数・ユーティリティ
+   ========================================================= */
+const STORAGE_KEY = 'genryo-app-v1';
+const CATS = [
+  { key: 'breakfast', label: '朝食' },
+  { key: 'lunch',     label: '昼食' },
+  { key: 'dinner',    label: '夕食' },
+  { key: 'snack',     label: '間食' },
+];
+const CAT_LABEL = Object.fromEntries(CATS.map(c => [c.key, c.label]));
+// ジムトレの部位（short はカレンダー用の1文字表記）
+const PARTS = [
+  { key: 'chest',     label: '胸',   short: '胸', color: '#e11d48' },
+  { key: 'legs',      label: '脚',   short: '脚', color: '#2563eb' },
+  { key: 'shoulders', label: '肩',   short: '肩', color: '#d97706' },
+  { key: 'abs',       label: '腹筋', short: '腹', color: '#059669' },
+  { key: 'back',      label: '背中', short: '背', color: '#7c3aed' },
+];
+const PART = Object.fromEntries(PARTS.map(p => [p.key, p]));
+/** 部位キーの配列を、定義順に並べ替え・重複除去 */
+function sortParts(arr) { return PARTS.map(p => p.key).filter(k => arr.includes(k)); }
+/** 部位タグのHTML（固定の文字列のみなのでinnerHTMLで安全） */
+function partTags(keys, short = false) {
+  return keys.map(k => `<i style="background:${PART[k].color}">${short ? PART[k].short : PART[k].label}</i>`).join('');
+}
+const FORMULA_LABEL = { nihn: '国立健康・栄養研究所の式', mifflin: 'Mifflin-St Jeor式' };
+const ACTIVITY_LABEL = { '1.2': 'ほぼ運動しない', '1.375': '軽い運動', '1.55': '中程度', '1.725': '活発', '1.9': '非常に活発' };
+const LIMIT = { wMin: 20, wMax: 300, hMin: 100, hMax: 250, ageMin: 15, ageMax: 100, kcalMax: 5000, defMax: 1500 };
+const BACKUP_REMIND_DAYS = 7; // 何日バックアップしていなければ催促するか
+
+const $ = (id) => document.getElementById(id);
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Date → 'YYYY-MM-DD'（ローカル時刻基準。UTC変換によるズレを防ぐ） */
+function toDateStr(d) {
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function parseDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function todayStr() { return toDateStr(new Date()); }
+function addDays(s, n) { const d = parseDate(s); d.setDate(d.getDate() + n); return toDateStr(d); }
+function isValidDate(s) { return DATE_RE.test(s) && toDateStr(parseDate(s)) === s; }
+/** '2026-11-26' → '11月26日(木)' */
+function fmtJP(s, withYear = false) {
+  const d = parseDate(s);
+  const w = '日月火水木金土'[d.getDay()];
+  return `${withYear ? d.getFullYear() + '年' : ''}${d.getMonth() + 1}月${d.getDate()}日(${w})`;
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function round1(n) { return Math.round(n * 10) / 10; }
+function signed(n, digits = 1) { const v = n.toFixed(digits); return (n > 0 ? '+' : n < 0 ? '' : '±') + v; }
+function fmtInt(n) { return Math.round(n).toLocaleString('ja-JP'); }
+function daysBetween(a, b) { return Math.round((parseDate(b) - parseDate(a)) / 86400000); }
+
+/* =========================================================
+   データの読み書き（localStorage）
+   ========================================================= */
+function defaultState() {
+  return { version: 1, weights: {}, workouts: {}, goalWeight: null, foods: {}, favorites: [], bmr: null, lastBackupAt: null };
+}
+
+/** 読み込んだデータ（保存済み・インポート）を検査して、正しい形に整える */
+function normalize(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('データの形式が正しくありません');
+  const s = defaultState();
+  const num = (v) => (typeof v === 'number' && isFinite(v)) ? v : (typeof v === 'string' && v.trim() !== '' && isFinite(+v) ? +v : NaN);
+
+  // 体重
+  if (obj.weights && typeof obj.weights === 'object') {
+    for (const [d, v] of Object.entries(obj.weights)) {
+      const w = num(v);
+      if (isValidDate(d) && w >= LIMIT.wMin && w <= LIMIT.wMax) s.weights[d] = round1(w);
+    }
+  }
+  // ジムトレ部位（日付 → 部位キーの配列）
+  if (obj.workouts && typeof obj.workouts === 'object') {
+    for (const [d, arr] of Object.entries(obj.workouts)) {
+      if (!isValidDate(d) || !Array.isArray(arr)) continue;
+      const keys = sortParts(arr.filter(k => PART[k]));
+      if (keys.length) s.workouts[d] = keys;
+    }
+  }
+  const g = num(obj.goalWeight);
+  if (g >= LIMIT.wMin && g <= LIMIT.wMax) s.goalWeight = round1(g);
+
+  // 食品1件の検査
+  const cleanItem = (it) => {
+    if (!it || typeof it !== 'object') return null;
+    const name = String(it.name ?? '').trim().slice(0, 50);
+    const kcal = num(it.kcal);
+    if (!name || !(kcal >= 0 && kcal <= LIMIT.kcalMax) || !CAT_LABEL[it.cat]) return null;
+    return { id: typeof it.id === 'string' && it.id ? it.id : uid(), name, kcal: Math.round(kcal), cat: it.cat };
+  };
+  if (obj.foods && typeof obj.foods === 'object') {
+    for (const [d, arr] of Object.entries(obj.foods)) {
+      if (!isValidDate(d) || !Array.isArray(arr)) continue;
+      const items = arr.map(cleanItem).filter(Boolean);
+      if (items.length) s.foods[d] = items;
+    }
+  }
+  if (Array.isArray(obj.favorites)) s.favorites = obj.favorites.map(cleanItem).filter(Boolean);
+
+  // 基礎代謝の設定・結果
+  if (obj.bmr && typeof obj.bmr === 'object') {
+    const b = obj.bmr;
+    s.bmr = {
+      sex: b.sex === 'female' ? 'female' : 'male',
+      age: num(b.age) || null, height: num(b.height) || null, weight: num(b.weight) || null,
+      formula: FORMULA_LABEL[b.formula] ? b.formula : 'nihn',
+      activity: ACTIVITY_LABEL[String(b.activity)] ? String(b.activity) : '1.2',
+      deficit: num(b.deficit) >= 0 ? num(b.deficit) : 0,
+      bmr: num(b.bmr) || null, tdee: num(b.tdee) || null,
+      targetIntake: num(b.targetIntake) > 0 ? Math.round(num(b.targetIntake)) : null,
+      updatedAt: typeof b.updatedAt === 'string' ? b.updatedAt : null,
+    };
+  }
+  if (typeof obj.lastBackupAt === 'string') s.lastBackupAt = obj.lastBackupAt;
+  return s;
+}
+
+let storageOK = true;
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? normalize(JSON.parse(raw)) : defaultState();
+  } catch (e) {
+    storageOK = false;
+    console.warn(e);
+    return defaultState();
+  }
+}
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    storageOK = true;
+  } catch (e) {
+    storageOK = false;
+    toast('保存できませんでした（ブラウザの設定や容量を確認してください）', { error: true });
+  }
+}
+
+let state = loadState();
+
+/* ブラウザに「このサイトのデータを自動削除しないで」と依頼（対応ブラウザのみ） */
+async function requestPersist() {
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      const already = await navigator.storage.persisted();
+      const ok = already || await navigator.storage.persist();
+      $('storageInfo').textContent = ok
+        ? '✅ このブラウザでは、データを自動削除しないよう設定済みです。'
+        : 'ℹ️ ブラウザの自動削除を防ぐ設定は許可されませんでした。ホーム画面に追加して使うと消えにくくなります。';
+    }
+  } catch (e) { /* 非対応なら何もしない */ }
+}
+
+/* =========================================================
+   トースト（画面下の小さな通知）
+   ========================================================= */
+let toastTimer = null;
+function toast(msg, opt = {}) {
+  const el = $('toast'), act = $('toastAct');
+  $('toastMsg').textContent = msg;
+  el.classList.toggle('error', !!opt.error);
+  if (opt.action) {
+    act.textContent = opt.action; act.style.display = '';
+    act.onclick = () => { el.classList.remove('show'); opt.onAction(); };
+  } else { act.style.display = 'none'; act.onclick = null; }
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), opt.action ? 5000 : 2500);
+}
+
+/* 入力エラー表示 */
+function setErr(inputId, msg) {
+  const input = $(inputId), err = $(inputId + 'Err');
+  if (input) input.classList.toggle('invalid', !!msg);
+  if (err) err.textContent = msg || '';
+  return !msg;
+}
+
+/* =========================================================
+   タブ切替
+   ========================================================= */
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  if (name === 'weight') renderChart();
+  if (name === 'food') renderFood();
+  if (name === 'bmr') fillBmrWeight();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+/* =========================================================
+   機能1：体重記録
+   ========================================================= */
+let editingDate = null;     // 編集中の記録の日付（新規ならnull）
+let period = 'week';        // グラフの表示期間
+let chart = null;
+
+function sortedWeightDates() { return Object.keys(state.weights).sort(); }
+function latestWeight() {
+  const ds = sortedWeightDates();
+  return ds.length ? { date: ds[ds.length - 1], value: state.weights[ds[ds.length - 1]] } : null;
+}
+
+let selectedParts = new Set(); // フォームで選択中のトレ部位
+
+/** 部位選択ボタンを描画 */
+function renderPartPicker() {
+  $('partPicker').innerHTML = PARTS.map(p =>
+    `<button type="button" class="part${selectedParts.has(p.key) ? ' on' : ''}" data-part="${p.key}" style="--pc:${p.color}" aria-pressed="${selectedParts.has(p.key)}">${p.label}</button>`
+  ).join('');
+}
+/** 指定日の記録済み部位をフォームに反映 */
+function setPartsFor(date) {
+  selectedParts = new Set(state.workouts[date] || []);
+  renderPartPicker();
+}
+
+function resetWeightForm() {
+  editingDate = null;
+  $('wDate').value = todayStr();
+  $('wValue').value = '';
+  $('weightFormTitle').textContent = '体重・トレを記録';
+  $('wSave').textContent = '記録する';
+  $('wCancel').style.display = 'none';
+  setErr('wDate', ''); setErr('wValue', '');
+  setPartsFor(todayStr());
+}
+
+function saveWeight() {
+  const date = $('wDate').value;
+  const raw = $('wValue').value.trim();
+  const parts = sortParts([...selectedParts]);
+  let ok = true;
+
+  // 日付チェック
+  if (!date) ok = setErr('wDate', '日付を入力してください') && ok;
+  else if (!isValidDate(date)) ok = setErr('wDate', '日付が正しくありません') && ok;
+  else if (date > todayStr()) ok = setErr('wDate', '未来の日付は記録できません') && ok;
+  else setErr('wDate', '');
+
+  // 体重チェック（部位だけの記録なら体重は空欄でOK）
+  const w = parseFloat(raw);
+  if (raw === '') ok = setErr('wValue', parts.length ? '' : '体重を入力するか、トレ部位を選んでください') && ok;
+  else if (isNaN(w)) ok = setErr('wValue', '数値を入力してください') && ok;
+  else if (w < 0) ok = setErr('wValue', '負の値は入力できません') && ok;
+  else if (w < LIMIT.wMin || w > LIMIT.wMax) ok = setErr('wValue', `${LIMIT.wMin}〜${LIMIT.wMax}kgの範囲で入力してください`) && ok;
+  else if (!/^\d+(\.\d)?$/.test(raw)) ok = setErr('wValue', '小数第1位までで入力してください') && ok;
+  else setErr('wValue', '');
+  if (!ok) return;
+
+  const value = raw === '' ? null : round1(w);
+  // 同じ日付に体重の記録がある場合は上書き確認（編集中の記録自身は除く）
+  if (value !== null && state.weights[date] !== undefined && date !== editingDate) {
+    if (!confirm(`${fmtJP(date)} にはすでに ${state.weights[date].toFixed(1)}kg の記録があります。\n${value.toFixed(1)}kg で上書きしますか？`)) return;
+  }
+  // 編集で日付を変えた場合は元の日の記録を消す
+  if (editingDate && editingDate !== date) {
+    delete state.weights[editingDate];
+    delete state.workouts[editingDate];
+  }
+
+  if (value !== null) state.weights[date] = value;
+  else if (editingDate === date) delete state.weights[date]; // 編集で体重を空にした＝体重だけ削除
+  if (parts.length) state.workouts[date] = parts;
+  else delete state.workouts[date];
+
+  saveState();
+  toast(editingDate ? '記録を更新しました' : '記録しました');
+  resetWeightForm();
+  renderWeight();
+}
+
+function editWeight(date) {
+  editingDate = date;
+  $('wDate').value = date;
+  const w = state.weights[date];
+  $('wValue').value = w !== undefined ? w.toFixed(1) : '';
+  setPartsFor(date);
+  $('weightFormTitle').textContent = `記録を編集（${fmtJP(date)}）`;
+  $('wSave').textContent = '更新する';
+  $('wCancel').style.display = '';
+  setErr('wDate', ''); setErr('wValue', '');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/** カレンダーから日付を選んだとき：記録があれば編集、なければ新規入力 */
+function pickDay(date) {
+  if (state.weights[date] !== undefined || state.workouts[date]) { editWeight(date); return; }
+  resetWeightForm();
+  $('wDate').value = date;
+  setPartsFor(date);
+  $('weightFormTitle').textContent = `記録する（${fmtJP(date)}）`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function dayDesc(date) {
+  const w = state.weights[date], p = state.workouts[date];
+  return [w !== undefined ? `${w.toFixed(1)}kg` : '', p ? 'トレ：' + p.map(k => PART[k].label).join('・') : ''].filter(Boolean).join('、');
+}
+
+function deleteWeight(date) {
+  if (!confirm(`${fmtJP(date)} の記録（${dayDesc(date)}）を削除しますか？`)) return;
+  delete state.weights[date];
+  delete state.workouts[date];
+  if (editingDate === date) resetWeightForm();
+  saveState();
+  renderWeight();
+  toast('削除しました');
+}
+function saveGoal() {
+  const raw = $('goalInput').value.trim();
+  const g = parseFloat(raw);
+  let msg = '';
+  if (raw === '') msg = '目標体重を入力してください';
+  else if (isNaN(g)) msg = '数値を入力してください';
+  else if (g < 0) msg = '負の値は入力できません';
+  else if (g < LIMIT.wMin || g > LIMIT.wMax) msg = `${LIMIT.wMin}〜${LIMIT.wMax}kgの範囲で入力してください`;
+  else if (!/^\d+(\.\d)?$/.test(raw)) msg = '小数第1位までで入力してください';
+  $('goalErr').textContent = msg;
+  $('goalInput').classList.toggle('invalid', !!msg);
+  if (msg) return;
+  state.goalWeight = round1(g);
+  saveState(); renderWeight(); toast('目標体重を設定しました');
+}
+function clearGoal() {
+  if (state.goalWeight === null) return;
+  if (!confirm('目標体重の設定を解除しますか？')) return;
+  state.goalWeight = null; $('goalInput').value = '';
+  saveState(); renderWeight(); toast('目標体重を解除しました');
+}
+
+/* 上部のサマリー（最新・増減・目標まで） */
+function renderStats() {
+  const ds = sortedWeightDates();
+  if (!ds.length) {
+    $('stLatest').textContent = '—'; $('stChange').textContent = '—';
+    $('stRemain').innerHTML = state.goalWeight !== null ? `<small>目標 ${state.goalWeight.toFixed(1)}kg</small>` : '<small>未設定</small>';
+    return;
+  }
+  const start = state.weights[ds[0]], latest = state.weights[ds[ds.length - 1]];
+  $('stLatest').innerHTML = `${latest.toFixed(1)}<small>kg</small>`;
+  const diff = round1(latest - start);
+  $('stChange').innerHTML = `${signed(diff)}<small>kg</small>`;
+  $('stChange').style.color = diff < 0 ? 'var(--ok)' : diff > 0 ? 'var(--danger)' : '';
+
+  if (state.goalWeight === null) { $('stRemain').innerHTML = '<small>未設定</small>'; return; }
+  const goal = state.goalWeight;
+  // 減量目標（開始≧目標）なら「最新≦目標」で達成、増量目標なら逆
+  const losing = start >= goal;
+  const reached = losing ? latest <= goal : latest >= goal;
+  $('stRemain').innerHTML = reached ? '達成🎉' : `${Math.abs(round1(latest - goal)).toFixed(1)}<small>kg</small>`;
+}
+
+/** 体重記録がある日ごとに「前回記録との差」を計算 */
+function weightDiffs() {
+  const map = {}; let prev = null;
+  for (const d of sortedWeightDates()) {
+    const w = state.weights[d];
+    map[d] = prev === null ? null : round1(w - prev);
+    prev = w;
+  }
+  return map;
+}
+
+/* 一覧（新しい順）：体重または部位のある日 */
+function renderWeightList() {
+  const ul = $('weightList');
+  const ds = [...new Set([...Object.keys(state.weights), ...Object.keys(state.workouts)])].sort().reverse();
+  const diffs = weightDiffs();
+  ul.innerHTML = '';
+  if (!ds.length) { ul.innerHTML = '<li class="empty" style="display:block">まだ記録がありません</li>'; return; }
+  for (const d of ds) {
+    const w = state.weights[d], parts = state.workouts[d] || [];
+    const li = document.createElement('li');
+    const diffTxt = diffs[d] === undefined || diffs[d] === null ? '' : `前回比 ${signed(diffs[d])}kg`;
+    const main = w !== undefined ? `<b>${w.toFixed(1)}</b> kg` : '<span class="muted">体重なし</span>';
+    li.innerHTML = `<div class="grow"><div>${main} <span class="tags">${partTags(parts)}</span></div><div class="muted">${fmtJP(d, true)} ${diffTxt}</div></div>`;
+    const eb = document.createElement('button'); eb.className = 'icon-btn'; eb.type = 'button'; eb.textContent = '編集';
+    eb.onclick = () => editWeight(d);
+    const db = document.createElement('button'); db.className = 'icon-btn del'; db.type = 'button'; db.textContent = '削除';
+    db.onclick = () => deleteWeight(d);
+    li.append(eb, db);
+    ul.appendChild(li);
+  }
+}
+
+/* カレンダー（月表示）：各日に体重の増減とトレ部位 */
+let calMonth = todayStr().slice(0, 7); // 'YYYY-MM'
+function shiftMonth(ym, n) { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return toDateStr(d).slice(0, 7); }
+
+function renderCalendar() {
+  const [y, m] = calMonth.split('-').map(Number);
+  const today = todayStr();
+  $('calLabel').textContent = `${y}年${m}月`;
+  $('calNext').disabled = calMonth >= today.slice(0, 7);
+  const diffs = weightDiffs();
+  const first = new Date(y, m - 1, 1);
+  const days = new Date(y, m, 0).getDate();
+  let html = '日月火水木金土'.split('').map((w, i) => `<div class="dow${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</div>`).join('');
+  for (let i = 0; i < first.getDay(); i++) html += '<div class="d blank"></div>';
+  const count = Object.fromEntries(PARTS.map(p => [p.key, 0]));
+  let trainDays = 0;
+  for (let day = 1; day <= days; day++) {
+    const d = `${calMonth}-${String(day).padStart(2, '0')}`;
+    const dow = new Date(y, m - 1, day).getDay();
+    const w = state.weights[d], parts = state.workouts[d] || [];
+    if (parts.length) { trainDays++; parts.forEach(k => count[k]++); }
+    let df = '';
+    if (w !== undefined) {
+      const v = diffs[d];
+      df = v === null ? `<span class="df flat">${w.toFixed(1)}</span>`
+         : `<span class="df ${v < 0 ? 'down' : v > 0 ? 'up' : 'flat'}">${signed(v)}</span>`;
+    }
+    const cls = ['d', dow === 0 ? 'sun' : dow === 6 ? 'sat' : '', d === today ? 'today' : '', (w !== undefined || parts.length) ? 'has' : ''].filter(Boolean).join(' ');
+    html += `<button type="button" class="${cls}" data-date="${d}"${d > today ? ' disabled' : ''} aria-label="${fmtJP(d)} ${dayDesc(d)}">` +
+            `<span class="n">${day}</span>${df}<span class="tg">${partTags(parts, true)}</span></button>`;
+  }
+  $('calGrid').innerHTML = html;
+  $('calLegend').innerHTML = PARTS.map(p => `<span><span class="tags"><i style="background:${p.color}">${p.short}</i></span> ${p.label}</span>`).join('');
+  $('calSummary').textContent = trainDays
+    ? `この月のトレ：${trainDays}日（${PARTS.filter(p => count[p.key]).map(p => `${p.label}${count[p.key]}回`).join('・')}）`
+    : 'この月のトレ記録はまだありません';
+}
+/* 折れ線グラフ */
+function renderChart() {
+  const canvas = $('weightChart');
+  if (typeof Chart === 'undefined') { $('chartEmpty').textContent = 'グラフを表示できませんでした'; $('chartEmpty').style.display = ''; return; }
+  if (!$('tab-weight').classList.contains('active')) return; // 非表示中は描画しない
+
+  const ds = sortedWeightDates();
+  const today = todayStr();
+  const end = ds.length && ds[ds.length - 1] > today ? ds[ds.length - 1] : today;
+  let start;
+  if (period === 'week') start = addDays(end, -6);
+  else if (period === 'month') start = addDays(end, -29);
+  else if (period === '3month') start = addDays(end, -89);
+  else start = ds.length ? ds[0] : addDays(end, -6);
+
+  // 期間内の全日付をラベルにし、記録がない日は null（＝0扱いせず線をつなぐ）
+  const labels = [], data = [];
+  for (let d = start; d <= end; d = addDays(d, 1)) {
+    labels.push(d);
+    data.push(state.weights[d] !== undefined ? state.weights[d] : null);
+  }
+  const hasData = data.some(v => v !== null);
+  $('chartEmpty').textContent = 'この期間の記録はありません';
+  $('chartEmpty').style.display = hasData ? 'none' : '';
+
+  const datasets = [{
+    label: '体重', data, borderColor: '#0f766e', backgroundColor: '#0f766e',
+    spanGaps: true, tension: 0.25, pointRadius: labels.length > 60 ? 2 : 3.5, pointHoverRadius: 6, borderWidth: 2,
+  }];
+  if (state.goalWeight !== null) {
+    datasets.push({
+      label: `目標 ${state.goalWeight.toFixed(1)}kg`, data: labels.map(() => state.goalWeight),
+      borderColor: '#c2410c', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0,
+    });
+  }
+
+  const options = {
+    responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+    interaction: { mode: 'nearest', intersect: false, axis: 'x' },
+    plugins: {
+      legend: { display: state.goalWeight !== null, labels: { boxWidth: 14, font: { size: 11 } } },
+      tooltip: {
+        filter: (item) => item.datasetIndex === 0 && item.raw !== null,
+        callbacks: {
+          title: (items) => items.length ? fmtJP(labels[items[0].dataIndex], true) : '',
+          label: (item) => `${item.raw.toFixed(1)} kg`,
+        },
+      },
+    },
+    scales: {
+      x: { ticks: { maxTicksLimit: 7, maxRotation: 0, font: { size: 11 },
+            callback: (v, i) => { const d = parseDate(labels[i]); return `${d.getMonth() + 1}/${d.getDate()}`; } },
+           grid: { display: false } },
+      y: { grace: '5%', ticks: { font: { size: 11 }, callback: (v) => Number(v).toFixed(1) } },
+    },
+  };
+
+  if (chart) { chart.data.labels = labels; chart.data.datasets = datasets; chart.options = options; chart.update(); }
+  else chart = new Chart(canvas, { type: 'line', data: { labels, datasets }, options });
+}
+
+function renderWeight() {
+  renderStats();
+  renderWeightList();
+  renderCalendar();
+  renderChart();
+  if (state.goalWeight !== null && document.activeElement !== $('goalInput')) $('goalInput').value = state.goalWeight.toFixed(1);
+}
+
+$('wSave').addEventListener('click', saveWeight);
+$('wValue').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveWeight(); });
+$('wCancel').addEventListener('click', resetWeightForm);
+// 部位ボタンのオン／オフ
+$('partPicker').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-part]'); if (!b) return;
+  const k = b.dataset.part;
+  selectedParts.has(k) ? selectedParts.delete(k) : selectedParts.add(k);
+  renderPartPicker();
+  if (selectedParts.size) setErr('wValue', '');
+});
+// 新規入力中に日付を変えたら、その日の記録済み部位を表示
+$('wDate').addEventListener('change', () => { if (!editingDate && isValidDate($('wDate').value)) setPartsFor($('wDate').value); });
+$('calPrev').addEventListener('click', () => { calMonth = shiftMonth(calMonth, -1); renderCalendar(); });
+$('calNext').addEventListener('click', () => { calMonth = shiftMonth(calMonth, 1); renderCalendar(); });
+$('calGrid').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-date]'); if (!b || b.disabled) return;
+  pickDay(b.dataset.date);
+});
+$('goalSave').addEventListener('click', saveGoal);
+$('goalClear').addEventListener('click', clearGoal);
+$('periodSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-p]'); if (!b) return;
+  period = b.dataset.p;
+  document.querySelectorAll('#periodSeg button').forEach(x => x.classList.toggle('on', x === b));
+  renderChart();
+});
+
+/* =========================================================
+   機能2：食事・カロリー記録
+   ========================================================= */
+let foodDate = todayStr();
+
+/** 時間帯から区分の初期値を決める */
+function guessCat() {
+  const h = new Date().getHours();
+  if (h >= 4 && h < 10) return 'breakfast';
+  if (h >= 10 && h < 15) return 'lunch';
+  if (h >= 17 && h < 23) return 'dinner';
+  return 'snack';
+}
+
+function foodItems(date = foodDate) { return state.foods[date] || []; }
+
+function renderFood() {
+  // 日付表示
+  $('fDateLabel').innerHTML = `${fmtJP(foodDate)}${foodDate === todayStr() ? '<span class="badge">今日</span>' : ''}`;
+  $('fDatePicker').value = foodDate;
+
+  // 合計・小計を再計算
+  const items = foodItems();
+  const total = items.reduce((s, it) => s + it.kcal, 0);
+  const sub = Object.fromEntries(CATS.map(c => [c.key, 0]));
+  items.forEach(it => { sub[it.cat] += it.kcal; });
+  $('fTotal').textContent = fmtInt(total);
+  $('subtotals').innerHTML = CATS.map(c => `<div>${c.label}<b>${fmtInt(sub[c.key])}</b></div>`).join('');
+
+  // 目標摂取カロリーとの比較
+  const target = state.bmr && state.bmr.targetIntake;
+  const card = $('totalCard');
+  if (target) {
+    const remain = target - total;
+    const pct = Math.min(100, total / target * 100);
+    card.classList.toggle('over', remain < 0);
+    $('targetArea').innerHTML =
+      `<div class="bar"><div style="width:${pct}%"></div></div>` +
+      `<div class="target-msg">${remain >= 0 ? `目標まであと ${fmtInt(remain)} kcal` : `目標を ${fmtInt(-remain)} kcal 超えています`}</div>` +
+      `<div class="muted" style="text-align:center">目標摂取カロリー ${fmtInt(target)} kcal</div>`;
+  } else {
+    card.classList.remove('over');
+    $('targetArea').innerHTML = '<div class="muted" style="text-align:center;margin-top:4px">「基礎代謝」タブで目標摂取カロリーを計算すると、残りカロリーが表示されます</div>';
+  }
+
+  // 区分ごとの一覧
+  const list = $('foodList');
+  list.innerHTML = '';
+  if (!items.length) { list.innerHTML = '<div class="empty">この日の記録はありません</div>'; }
+  for (const c of CATS) {
+    const catItems = items.filter(it => it.cat === c.key);
+    if (!catItems.length) continue;
+    const h = document.createElement('div'); h.className = 'cat-h';
+    h.innerHTML = `<span>${c.label}</span><span>${fmtInt(sub[c.key])} kcal</span>`;
+    const ul = document.createElement('ul'); ul.className = 'list';
+    for (const it of catItems) {
+      const li = document.createElement('li');
+      const g = document.createElement('div'); g.className = 'grow';
+      const n = document.createElement('div'); n.className = 'name'; n.textContent = it.name; // textContentでXSS対策
+      const k = document.createElement('div'); k.className = 'muted'; k.textContent = `${fmtInt(it.kcal)} kcal`;
+      g.append(n, k);
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'icon-btn del'; del.textContent = '削除';
+      del.onclick = () => deleteFood(it.id);
+      li.append(g, del); ul.appendChild(li);
+    }
+    list.append(h, ul);
+  }
+  renderFavorites();
+}
+
+function renderFavorites() {
+  const box = $('favList');
+  box.innerHTML = '';
+  $('favHint').textContent = state.favorites.length
+    ? `選択中の区分（${CAT_LABEL[$('fCat').value]}）に追加されます`
+    : '追加時に「お気に入りにも保存する」にチェックすると、ここに表示されます';
+  for (const f of state.favorites) {
+    const chip = document.createElement('div'); chip.className = 'chip';
+    const b = document.createElement('button'); b.type = 'button';
+    b.textContent = `${f.name} ${fmtInt(f.kcal)}`;
+    b.onclick = () => addFoodItem(f.name, f.kcal, $('fCat').value);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×';
+    x.setAttribute('aria-label', `${f.name}をお気に入りから削除`);
+    x.onclick = () => {
+      if (!confirm(`「${f.name}」をお気に入りから削除しますか？`)) return;
+      state.favorites = state.favorites.filter(v => v.id !== f.id);
+      saveState(); renderFavorites();
+    };
+    chip.append(b, x); box.appendChild(chip);
+  }
+}
+
+function addFoodItem(name, kcal, cat) {
+  if (!state.foods[foodDate]) state.foods[foodDate] = [];
+  state.foods[foodDate].push({ id: uid(), name, kcal, cat });
+  saveState();
+  renderFood();
+  toast(`${CAT_LABEL[cat]}に「${name}」を追加しました`);
+}
+
+function addFoodFromForm() {
+  const name = $('fName').value.trim();
+  const raw = $('fKcal').value.trim();
+  const kcal = parseFloat(raw);
+  let ok = true;
+  if (!name) ok = setErr('fName', '食品名を入力してください') && ok;
+  else if (name.length > 50) ok = setErr('fName', '50文字以内で入力してください') && ok;
+  else setErr('fName', '');
+  if (raw === '') ok = setErr('fKcal', 'カロリーを入力してください') && ok;
+  else if (isNaN(kcal)) ok = setErr('fKcal', '数値を入力してください') && ok;
+  else if (kcal < 0) ok = setErr('fKcal', '負の値は入力できません') && ok;
+  else if (kcal > LIMIT.kcalMax) ok = setErr('fKcal', `1品あたり${LIMIT.kcalMax}kcal以下で入力してください`) && ok;
+  else setErr('fKcal', '');
+  if (!ok) return;
+
+  const cat = $('fCat').value;
+  const k = Math.round(kcal);
+  if ($('fFav').checked && !state.favorites.some(f => f.name === name && f.kcal === k)) {
+    state.favorites.push({ id: uid(), name, kcal: k, cat });
+  }
+  addFoodItem(name, k, cat);
+  $('fName').value = ''; $('fKcal').value = ''; $('fFav').checked = false;
+  $('fName').focus();
+}
+
+function deleteFood(id) {
+  const arr = foodItems();
+  const idx = arr.findIndex(it => it.id === id);
+  if (idx < 0) return;
+  const [removed] = arr.splice(idx, 1);
+  const date = foodDate;
+  if (!arr.length) delete state.foods[date];
+  saveState(); renderFood();
+  // 誤操作に備えて「元に戻す」を用意
+  toast(`「${removed.name}」を削除しました`, {
+    action: '元に戻す',
+    onAction: () => {
+      if (!state.foods[date]) state.foods[date] = [];
+      state.foods[date].splice(Math.min(idx, state.foods[date].length), 0, removed);
+      saveState(); renderFood();
+    },
+  });
+}
+
+$('fPrev').addEventListener('click', () => { foodDate = addDays(foodDate, -1); renderFood(); });
+$('fNext').addEventListener('click', () => { foodDate = addDays(foodDate, 1); renderFood(); });
+$('fDatePicker').addEventListener('change', (e) => { if (isValidDate(e.target.value)) { foodDate = e.target.value; renderFood(); } });
+$('fAdd').addEventListener('click', addFoodFromForm);
+$('fKcal').addEventListener('keydown', (e) => { if (e.key === 'Enter') addFoodFromForm(); });
+$('fCat').addEventListener('change', renderFavorites);
+
+/* =========================================================
+   機能3：基礎代謝（BMR）計算
+   ========================================================= */
+let bmrWeightEdited = false; // ユーザーが体重欄を手で変えたら自動入力しない
+
+/** 体重欄に機能1の最新記録を自動入力 */
+function fillBmrWeight() {
+  if (bmrWeightEdited) return;
+  const lw = latestWeight();
+  if (lw) {
+    $('bWeight').value = lw.value.toFixed(1);
+    $('bWeightSrc').textContent = `体重記録（${fmtJP(lw.date)}）の値を自動入力しました`;
+  } else if (state.bmr && state.bmr.weight) {
+    $('bWeight').value = state.bmr.weight;
+    $('bWeightSrc').textContent = '';
+  }
+}
+
+/** 計算式 */
+function calcBMR(sex, age, height, weight, formula) {
+  if (formula === 'nihn') {
+    // 国立健康・栄養研究所の式（kJ→kcal換算のため ×1000÷4.186）
+    const c = sex === 'male' ? 0.4235 : 0.9708;
+    return (0.0481 * weight + 0.0234 * height - 0.0138 * age - c) * 1000 / 4.186;
+  }
+  // Mifflin-St Jeor式
+  return 10 * weight + 6.25 * height - 5 * age + (sex === 'male' ? 5 : -161);
+}
+
+function checkRange(id, raw, min, max, unit, label) {
+  const v = parseFloat(raw);
+  if (raw === '') return setErr(id, `${label}を入力してください`), NaN;
+  if (isNaN(v)) return setErr(id, '数値を入力してください'), NaN;
+  if (v < 0) return setErr(id, '負の値は入力できません'), NaN;
+  if (v < min || v > max) return setErr(id, `${min}〜${max}${unit}の範囲で入力してください`), NaN;
+  setErr(id, '');
+  return v;
+}
+
+function doCalc() {
+  const sex = document.querySelector('input[name="sex"]:checked').value;
+  const age = checkRange('bAge', $('bAge').value.trim(), LIMIT.ageMin, LIMIT.ageMax, '歳', '年齢');
+  const height = checkRange('bHeight', $('bHeight').value.trim(), LIMIT.hMin, LIMIT.hMax, 'cm', '身長');
+  const weight = checkRange('bWeight', $('bWeight').value.trim(), LIMIT.wMin, LIMIT.wMax, 'kg', '体重');
+  const defRaw = $('bDeficit').value.trim();
+  const deficit = defRaw === '' ? 0 : checkRange('bDeficit', defRaw, 0, LIMIT.defMax, 'kcal', '減らすカロリー');
+  if (defRaw === '') setErr('bDeficit', '');
+  if ([age, height, weight, deficit].some(isNaN)) return;
+  if (!Number.isInteger(age)) { setErr('bAge', '年齢は整数で入力してください'); return; }
+
+  const formula = $('bFormula').value;
+  const activity = $('bActivity').value;
+  const bmr = Math.round(calcBMR(sex, age, height, weight, formula));
+  const tdee = Math.round(bmr * parseFloat(activity));
+  const target = Math.round(tdee - deficit);
+  if (bmr <= 0 || target <= 0) { toast('計算結果が不正です。入力値を確認してください', { error: true }); return; }
+
+  state.bmr = { sex, age, height, weight, formula, activity, deficit: Math.round(deficit), bmr, tdee, targetIntake: target, updatedAt: new Date().toISOString() };
+  saveState();
+  renderBmrResult();
+  toast('目標摂取カロリーを保存しました（食事タブで使われます）');
+  $('bmrResultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderBmrResult() {
+  const b = state.bmr;
+  if (!b || !b.bmr) { $('bmrResultCard').style.display = 'none'; return; }
+  $('bmrResultCard').style.display = '';
+  $('rBmr').textContent = fmtInt(b.bmr);
+  $('rTdee').textContent = fmtInt(b.tdee);
+  $('rTarget').textContent = b.targetIntake ? fmtInt(b.targetIntake) : '未設定';
+  const when = b.updatedAt ? new Date(b.updatedAt) : null;
+  $('rMeta').textContent = `${FORMULA_LABEL[b.formula]}／${ACTIVITY_LABEL[b.activity]}／1日 ${fmtInt(b.deficit)}kcal 減` +
+    (when ? `（${when.getMonth() + 1}/${when.getDate()} 計算）` : '');
+  const warns = [];
+  if (b.targetIntake && b.targetIntake < b.bmr) warns.push('目標摂取カロリーが基礎代謝を下回っています。体調を崩すおそれがあるため、減らす量を見直すことをおすすめします。');
+  if (b.deficit > 1000) warns.push('1日1000kcalを超える削減は負担が大きくなりがちです。');
+  $('rWarn').innerHTML = warns.map(w => `<div class="warnbox">⚠️ ${w}</div>`).join('');
+  $('bClearTarget').style.display = b.targetIntake ? '' : 'none';
+}
+
+/** 保存済みの入力値をフォームに戻す */
+function restoreBmrForm() {
+  const b = state.bmr;
+  if (!b) return;
+  const r = document.querySelector(`input[name="sex"][value="${b.sex}"]`); if (r) r.checked = true;
+  if (b.age) $('bAge').value = b.age;
+  if (b.height) $('bHeight').value = b.height;
+  $('bFormula').value = b.formula;
+  $('bActivity').value = b.activity;
+  if (b.deficit) $('bDeficit').value = b.deficit;
+}
+
+$('bCalc').addEventListener('click', doCalc);
+$('bWeight').addEventListener('input', () => { bmrWeightEdited = true; $('bWeightSrc').textContent = ''; });
+$('bClearTarget').addEventListener('click', () => {
+  if (!confirm('目標摂取カロリーを解除しますか？（食事タブの残りカロリー表示が消えます）')) return;
+  state.bmr.targetIntake = null; saveState(); renderBmrResult(); toast('解除しました');
+});
+
+/* =========================================================
+   バックアップ（エクスポート）／復元（インポート）
+   機種変更してもデータを引き継げるよう、複数の保存方法を用意
+   ========================================================= */
+function backupFileName() { return `genryo-backup-${todayStr().replace(/-/g, '')}.json`; }
+function backupJSON() {
+  // lastBackupAt はバックアップ時刻として記録してから書き出す
+  state.lastBackupAt = new Date().toISOString();
+  saveState();
+  return JSON.stringify({ app: 'genryo', exportedAt: state.lastBackupAt, ...state }, null, 2);
+}
+function afterBackup() { renderBackupInfo(); toast('バックアップしました。スマホの外（クラウド等）に保存してください'); }
+
+/* 共有シート経由（iPhoneなら「ファイルに保存」→iCloud Drive、AndroidならGoogleドライブ等） */
+async function exportShare() {
+  const json = backupJSON();
+  const file = new File([json], backupFileName(), { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: '減量管理バックアップ' });
+      afterBackup();
+    } catch (e) {
+      if (e.name !== 'AbortError') toast('共有できませんでした。ダウンロードをお試しください', { error: true });
+    }
+  } else {
+    exportDownload(json); // 共有非対応ならダウンロードに切り替え
+  }
+}
+function exportDownload(json) {
+  json = typeof json === 'string' ? json : backupJSON();
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = backupFileName();
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  afterBackup();
+}
+async function exportCopy() {
+  const json = backupJSON();
+  try {
+    await navigator.clipboard.writeText(json);
+    afterBackup();
+  } catch (e) {
+    // クリップボード非対応時は復元用テキスト欄に表示して手動コピーしてもらう
+    $('importTextArea').style.display = '';
+    $('importText').value = json; $('importText').select();
+    toast('自動コピーできませんでした。表示されたテキストを長押ししてコピーしてください', { error: true });
+  }
+}
+
+function importFromText(text) {
+  let data;
+  try { data = normalize(JSON.parse(text)); }
+  catch (e) { toast('バックアップの読み込みに失敗しました（形式が正しくありません）', { error: true }); return; }
+  const cnt = (s) => `体重 ${Object.keys(s.weights).length}件・トレ ${Object.keys(s.workouts).length}日・食事 ${Object.values(s.foods).reduce((n, a) => n + a.length, 0)}件・お気に入り ${s.favorites.length}件`;
+  if (!confirm(`次のデータで復元します。\n${cnt(data)}\n\n現在のデータ（${cnt(state)}）は置き換えられます。よろしいですか？`)) return;
+  state = data;
+  saveState();
+  renderAll();
+  closeSheet();
+  toast('復元しました');
+}
+
+$('exportShare').addEventListener('click', exportShare);
+$('exportDownload').addEventListener('click', () => exportDownload());
+$('exportCopy').addEventListener('click', exportCopy);
+$('bannerBackup').addEventListener('click', exportShare);
+$('importFileBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => importFromText(String(reader.result));
+  reader.onerror = () => toast('ファイルを読み込めませんでした', { error: true });
+  reader.readAsText(f);
+  e.target.value = ''; // 同じファイルを再選択できるように
+});
+$('importTextBtn').addEventListener('click', () => { const a = $('importTextArea'); a.style.display = a.style.display === 'none' ? '' : 'none'; });
+$('importTextDo').addEventListener('click', () => { const t = $('importText').value.trim(); if (t) importFromText(t); });
+$('resetAll').addEventListener('click', () => {
+  if (!confirm('すべての記録を削除します。元に戻せません。よろしいですか？')) return;
+  if (!confirm('本当に削除しますか？（先にバックアップすることをおすすめします）')) return;
+  state = defaultState(); saveState(); renderAll(); closeSheet(); toast('すべて削除しました');
+});
+
+/* シートの開閉 */
+function openSheet() { renderBackupInfo(); $('sheetBg').classList.add('show'); $('sheet').classList.add('show'); requestPersist(); }
+function closeSheet() { $('sheetBg').classList.remove('show'); $('sheet').classList.remove('show'); }
+$('openData').addEventListener('click', openSheet);
+$('closeSheet').addEventListener('click', closeSheet);
+$('sheetBg').addEventListener('click', closeSheet);
+
+/* 最終バックアップの表示と催促バナー */
+function hasAnyData() { return Object.keys(state.weights).length || Object.keys(state.workouts).length || Object.keys(state.foods).length || state.favorites.length; }
+function renderBackupInfo() {
+  const last = state.lastBackupAt ? new Date(state.lastBackupAt) : null;
+  const days = last ? daysBetween(toDateStr(last), todayStr()) : null;
+  $('lastBackupText').textContent = last
+    ? `最終バックアップ：${last.getFullYear()}/${last.getMonth() + 1}/${last.getDate()}（${days === 0 ? '今日' : days + '日前'}）`
+    : '最終バックアップ：まだありません';
+  const need = hasAnyData() && (days === null || days >= BACKUP_REMIND_DAYS);
+  $('backupBanner').classList.toggle('show', !!need);
+  $('backupBannerText').textContent = days === null
+    ? '💡 機種変更に備えて、バックアップを保存しておきましょう'
+    : `💡 最後のバックアップから${days}日たちました`;
+  if (!storageOK) {
+    $('backupBanner').classList.add('show');
+    $('backupBannerText').textContent = '⚠️ このブラウザではデータを保存できません（プライベートモード等）。通常モードで開いてください';
+  }
+}
+
+/* =========================================================
+   初期化
+   ========================================================= */
+function renderAll() {
+  resetWeightForm();
+  $('goalInput').value = state.goalWeight !== null ? state.goalWeight.toFixed(1) : '';
+  renderWeight();
+  bmrWeightEdited = false;
+  restoreBmrForm();
+  fillBmrWeight();
+  renderBmrResult();
+  renderFood();
+  renderBackupInfo();
+}
+
+$('fCat').value = guessCat();
+renderAll();
+// 日付が変わったまま開きっぱなしでも「今日」がずれないよう、画面復帰時に更新
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !editingDate && !$('wValue').value) $('wDate').value = todayStr();
+});
+</script>
+</body>
+</html>
