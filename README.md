@@ -1,6 +1,6 @@
 # 減量管理アプリ
 
-スマホ向けの減量管理Webアプリです。HTMLファイル1つで動き、サーバーは使いません。
+スマホ向けの減量管理Webアプリです。HTMLファイル1つで動き、サーバーは使いません。日本語とタイ語に対応しています。
 
 - **体重**：日々の体重記録、推移グラフ（1週間／1か月／3か月／全期間）、目標体重
 - **ジムトレ**：胸・背中・肩・二頭・三頭・脚・腹筋から複数選んで記録。月表示のカレンダーで、体重の増減と一緒に確認
@@ -22,10 +22,15 @@
 - 写真は長辺1024pxに縮小してから送信します。アプリ内には保存しません
 - Gemini APIの無料枠では、送った内容がGoogleの製品改善に使われます
 
-## Androidでの使い方
+## 言語
 
-1. 公開URL（GitHub Pages）をChromeで開く
-2. 右上の「︙」→「ホーム画面に追加」
+端末の言語設定がタイ語ならタイ語、それ以外は日本語で表示します。画面右上のボタンでいつでも切り替えられます。
+URLに `?lang=th` または `?lang=ja` を付けて開くと、その言語で固定されます（タイ語の共有用：`https://satoyam123.github.io/genryo-app/?lang=th`）。
+
+## スマホでの使い方
+
+- **Android**：ChromeでURLを開き、右上の「︙」→「ホーム画面に追加」
+- **iPhone**：SafariでURLを開き、画面下の共有ボタン →「ホーム画面に追加」。Safariのタブのまま使うと、しばらく開かなかったときに記録が消えることがあるため、ホーム画面から使ってください
 
 ## 開発
 
@@ -34,6 +39,8 @@ src/index.src.html      アプリ本体（HTML/CSS/JavaScript）
 vendor/chart.umd.min.js Chart.js v4.6.2（MITライセンス）
 scripts/build.py        Chart.jsを埋め込んで index.html を生成
 index.html              公開用（ビルド結果。直接編集しない）
+apple-touch-icon.png    ホーム画面用アイコン（iPhone）
+icon-192.png / icon-512.png / manifest.webmanifest  ホーム画面用（Android）
 ```
 
 `src/index.src.html` を編集したら、次のコマンドで `index.html` を作り直してからコミットします。

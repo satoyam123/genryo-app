@@ -9,11 +9,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="減量管理">
+<!-- ホーム画面に追加したときのアイコン（iPhoneは apple-touch-icon を使う） -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>減量管理</title>
-<!-- 数字用 Barlow Condensed、本文用 Zen Kaku Gothic New（オフライン時は端末の標準フォントで表示） -->
+<!-- 数字用 Barlow Condensed、本文用 Zen Kaku Gothic New／タイ語は IBM Plex Sans Thai（オフライン時は端末の標準フォント） -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   /*
     デザイン方針：計測器（体重計・スポーツウォッチ）の表示部のように、
@@ -25,8 +29,8 @@
     --line:#DFE3EC; --text:#161C36; --muted:#687090;
     --volt:#D4F25A; --ok:#12895A; --danger:#D23B40; --danger-weak:#FDECEC;
     --warn:#8A5A00; --warn-weak:#FFF3D1; --focus:#3E63DD;
-    --f-num:"Barlow Condensed","Zen Kaku Gothic New",sans-serif;
-    --f-body:"Zen Kaku Gothic New",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+    --f-num:"Barlow Condensed","Zen Kaku Gothic New","IBM Plex Sans Thai",sans-serif;
+    --f-body:"Zen Kaku Gothic New","IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Thonburi",sans-serif;
     --navh:72px;
   }
   *{box-sizing:border-box;min-width:0}
@@ -39,6 +43,10 @@
   button{font:inherit;cursor:pointer;color:inherit}
   :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   .num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+  /* タイ語：タイ文字用の書体を優先し、行間を少し広げる（声調記号が上下に付くため） */
+  :lang(th){--f-body:"IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,"Thonburi",sans-serif;--f-num:"Barlow Condensed","IBM Plex Sans Thai",sans-serif}
+  html:lang(th) body{line-height:1.65}
+  .top-actions{display:flex;gap:6px}
 
   /* ---------- 上部バー ---------- */
   header.top{
@@ -244,26 +252,35 @@
 <header class="top">
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M12 10l1.5-2"/></svg>
-    減量管理
+    <span data-i18n="appTitle">減量管理</span>
   </div>
-  <button id="openData" class="ghost-btn" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
-    バックアップ
-  </button>
+  <div class="top-actions">
+    <button id="langBtn" class="ghost-btn" type="button" lang="th">ไทย</button>
+    <button id="openData" class="ghost-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+      <span data-i18n="backup">バックアップ</span>
+    </button>
+  </div>
 </header>
 
 <main>
+  <!-- iPhoneのSafariで開いたときだけ出す「ホーム画面に追加」の案内 -->
+  <div class="banner" id="installBanner">
+    <span class="grow" data-i18n="installMsg">ホーム画面に追加して使ってください。Safariで開いたまま7日間使わないと、記録が消えることがあります。画面下の共有ボタン →「ホーム画面に追加」を選びます。</span>
+    <button class="btn small" type="button" id="installClose" data-i18n="close">閉じる</button>
+  </div>
+
   <!-- ===================== 体重タブ ===================== -->
   <section class="tab active" id="tab-weight">
     <div class="hero">
       <div class="hero-top">
         <div>
-          <div class="hero-k">最新体重</div>
+          <div class="hero-k" data-i18n="latestWeight">最新体重</div>
           <div class="hero-num" id="stLatest">—</div>
         </div>
         <div class="hero-side">
-          <div><span class="hero-k">開始から</span><b id="stChange">—</b></div>
-          <div><span class="hero-k">目標まで</span><b id="stRemain">—</b></div>
+          <div><span class="hero-k" data-i18n="sinceStart">開始から</span><b id="stChange">—</b></div>
+          <div><span class="hero-k" data-i18n="toGoal">目標まで</span><b id="stRemain">—</b></div>
         </div>
       </div>
       <div class="goalbar" id="goalBar" style="display:none">
@@ -271,52 +288,52 @@
         <div class="goalbar-meta"><span id="goalFrom"></span><span id="goalPct"></span><span id="goalTo"></span></div>
       </div>
       <div class="seg" id="periodSeg">
-        <button type="button" data-p="week" class="on">1週間</button>
-        <button type="button" data-p="month">1か月</button>
-        <button type="button" data-p="3month">3か月</button>
-        <button type="button" data-p="all">全期間</button>
+        <button type="button" data-p="week" class="on" data-i18n="pWeek">1週間</button>
+        <button type="button" data-p="month" data-i18n="pMonth">1か月</button>
+        <button type="button" data-p="3month" data-i18n="p3Month">3か月</button>
+        <button type="button" data-p="all" data-i18n="pAll">全期間</button>
       </div>
       <div class="chart-wrap">
-        <canvas id="weightChart" aria-label="体重の推移グラフ"></canvas>
-        <div class="empty" id="chartEmpty" style="display:none">この期間の記録はありません</div>
+        <canvas id="weightChart" aria-label="体重の推移グラフ" data-i18n-aria="chartAria"></canvas>
+        <div class="empty" id="chartEmpty" style="display:none"></div>
       </div>
     </div>
 
     <!-- バックアップ催促バナー（機種変更・データ消失対策） -->
     <div class="banner" id="backupBanner">
       <span class="grow" id="backupBannerText"></span>
-      <button class="btn small" type="button" id="bannerBackup">保存する</button>
+      <button class="btn small" type="button" id="bannerBackup" data-i18n="saveNow">保存する</button>
     </div>
 
     <div class="body">
       <div class="panel">
-        <h2 id="weightFormTitle">体重・トレを記録</h2>
+        <h2 id="weightFormTitle"></h2>
         <div class="row">
           <div>
-            <label for="wDate">日付</label>
+            <label for="wDate" data-i18n="date">日付</label>
             <input type="date" id="wDate">
             <div class="err" id="wDateErr"></div>
           </div>
           <div>
-            <label for="wValue">体重（kg）</label>
+            <label for="wValue" data-i18n="weightKg">体重（kg）</label>
             <input type="number" id="wValue" inputmode="decimal" step="0.1" min="20" max="300" placeholder="65.4">
             <div class="err" id="wValueErr"></div>
           </div>
         </div>
-        <label>ジムトレ部位（複数選べます）</label>
+        <label data-i18n="partsLabel">ジムトレ部位（複数選べます）</label>
         <div class="parts" id="partPicker"></div>
-        <div class="muted" style="margin-top:8px">体重を測っていない日も、部位だけ記録できます</div>
-        <button class="btn" type="button" id="wSave">記録する</button>
-        <button class="btn sub" type="button" id="wCancel" style="display:none;margin-top:8px">編集をやめる</button>
+        <div class="muted" style="margin-top:8px" data-i18n="partsHint">体重を測っていない日も、部位だけ記録できます</div>
+        <button class="btn" type="button" id="wSave"></button>
+        <button class="btn sub" type="button" id="wCancel" style="display:none;margin-top:8px" data-i18n="cancelEdit">編集をやめる</button>
       </div>
 
       <div class="panel">
-        <h2>カレンダー</h2>
-        <p class="lead">数字は前回の記録との差です。日付をタップすると、その日を記録・編集できます。</p>
+        <h2 data-i18n="calendar">カレンダー</h2>
+        <p class="lead" data-i18n="calLead">数字は前回の記録との差です。日付をタップすると、その日を記録・編集できます。</p>
         <div class="cal-head">
-          <button class="icon-btn" type="button" id="calPrev" aria-label="前の月">◀</button>
+          <button class="icon-btn" type="button" id="calPrev" aria-label="前の月" data-i18n-aria="prevMonth">◀</button>
           <b id="calLabel"></b>
-          <button class="icon-btn" type="button" id="calNext" aria-label="次の月">▶</button>
+          <button class="icon-btn" type="button" id="calNext" aria-label="次の月" data-i18n-aria="nextMonth">▶</button>
         </div>
         <div class="cal" id="calGrid"></div>
         <div class="legend" id="calLegend"></div>
@@ -324,19 +341,19 @@
       </div>
 
       <div class="panel">
-        <h2>目標体重</h2>
+        <h2 data-i18n="goalWeight">目標体重</h2>
         <div class="row" style="align-items:center;margin-top:10px">
-          <div><input type="number" id="goalInput" inputmode="decimal" step="0.1" placeholder="60.0" aria-label="目標体重（kg）"></div>
+          <div><input type="number" id="goalInput" inputmode="decimal" step="0.1" placeholder="60.0" aria-label="目標体重（kg）" data-i18n-aria="goalAria"></div>
           <div style="flex:0 0 auto;display:flex;gap:6px">
-            <button class="btn small" type="button" id="goalSave">設定</button>
-            <button class="btn small sub" type="button" id="goalClear">解除</button>
+            <button class="btn small" type="button" id="goalSave" data-i18n="set">設定</button>
+            <button class="btn small sub" type="button" id="goalClear" data-i18n="clear">解除</button>
           </div>
         </div>
         <div class="err" id="goalErr"></div>
       </div>
 
       <div class="panel">
-        <h2>記録一覧</h2>
+        <h2 data-i18n="recordList">記録一覧</h2>
         <ul class="list" id="weightList"></ul>
       </div>
     </div>
@@ -346,12 +363,12 @@
   <section class="tab" id="tab-food">
     <div class="hero" id="totalCard">
       <div class="datebar">
-        <button class="icon-btn" type="button" id="fPrev">◀ 前日</button>
-        <div class="mid"><span id="fDateLabel"></span><input type="date" id="fDatePicker" aria-label="日付を選ぶ"></div>
-        <button class="icon-btn" type="button" id="fNext">翌日 ▶</button>
+        <button class="icon-btn" type="button" id="fPrev" data-i18n="prevDay">◀ 前日</button>
+        <div class="mid"><span id="fDateLabel"></span><input type="date" id="fDatePicker" aria-label="日付を選ぶ" data-i18n-aria="pickDate"></div>
+        <button class="icon-btn" type="button" id="fNext" data-i18n="nextDay">翌日 ▶</button>
       </div>
       <div class="total-wrap">
-        <div class="hero-k">この日の合計</div>
+        <div class="hero-k" data-i18n="dayTotal">この日の合計</div>
         <div class="hero-num"><span id="fTotal">0</span><small>kcal</small></div>
         <div id="targetArea"></div>
       </div>
@@ -360,54 +377,49 @@
 
     <div class="body">
       <div class="panel">
-        <h2>食品を追加</h2>
+        <h2 data-i18n="addFood">食品を追加</h2>
         <div class="ai-box">
-          <div class="ai-head"><b>写真からカロリーを推定</b><button class="link-btn" type="button" id="openAi">AIの設定</button></div>
+          <div class="ai-head"><b data-i18n="aiTitle">写真からカロリーを推定</b><button class="link-btn" type="button" id="openAi" data-i18n="aiSettings">AIの設定</button></div>
           <div class="ai-row">
-            <button type="button" class="photo-btn" id="photoBtn" aria-label="料理の写真を選ぶ">
+            <button type="button" class="photo-btn" id="photoBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-              <span>写真を選ぶ</span>
+              <span data-i18n="pickPhoto">写真を選ぶ</span>
               <img id="photoPreview" alt="" hidden>
             </button>
             <div class="ai-side">
-              <div class="muted" id="aiHint">写真を選び、下の「食品名」に料理名を入れてから推定します。片方だけでも推定できます。</div>
-              <button class="btn" type="button" id="aiRun">カロリーを推定</button>
+              <div class="muted" id="aiHint"></div>
+              <button class="btn" type="button" id="aiRun"></button>
             </div>
           </div>
           <input type="file" id="photoInput" accept="image/*" hidden>
           <div id="aiResult"></div>
         </div>
-        <label for="fName">食品名</label>
-        <input type="text" id="fName" maxlength="50" placeholder="おにぎり（鮭）">
+        <label for="fName" data-i18n="foodName">食品名</label>
+        <input type="text" id="fName" maxlength="50" placeholder="おにぎり（鮭）" data-i18n-ph="foodNamePh">
         <div class="err" id="fNameErr"></div>
         <div class="row">
           <div>
-            <label for="fKcal">カロリー（kcal）</label>
+            <label for="fKcal" data-i18n="kcalLabel">カロリー（kcal）</label>
             <input type="number" id="fKcal" inputmode="numeric" min="0" max="5000" placeholder="180">
             <div class="err" id="fKcalErr"></div>
           </div>
           <div>
-            <label for="fCat">区分</label>
-            <select id="fCat">
-              <option value="breakfast">朝食</option>
-              <option value="lunch">昼食</option>
-              <option value="dinner">夕食</option>
-              <option value="snack">間食</option>
-            </select>
+            <label for="fCat" data-i18n="category">区分</label>
+            <select id="fCat"></select>
           </div>
         </div>
-        <label class="check"><input type="checkbox" id="fFav"> お気に入りにも保存する</label>
-        <button class="btn" type="button" id="fAdd">追加する</button>
+        <label class="check"><input type="checkbox" id="fFav"> <span data-i18n="alsoFav">お気に入りにも保存する</span></label>
+        <button class="btn" type="button" id="fAdd" data-i18n="addBtn">追加する</button>
       </div>
 
       <div class="panel">
-        <h2>お気に入り</h2>
+        <h2 data-i18n="favorites">お気に入り</h2>
         <p class="lead" id="favHint"></p>
         <div class="chips" id="favList"></div>
       </div>
 
       <div class="panel">
-        <h2>この日の記録</h2>
+        <h2 data-i18n="dayRecords">この日の記録</h2>
         <div id="foodList"></div>
       </div>
     </div>
@@ -416,71 +428,71 @@
   <!-- ===================== 基礎代謝タブ ===================== -->
   <section class="tab" id="tab-bmr">
     <div class="hero">
-      <div class="hero-k">目標摂取カロリー（1日）</div>
+      <div class="hero-k" data-i18n="bmrHeroK">目標摂取カロリー（1日）</div>
       <div class="hero-num" id="bHeroNum">—</div>
       <div class="muted" id="bHeroSub" style="margin-top:8px"></div>
     </div>
 
     <div class="body">
       <div class="panel">
-        <h2>あなたの情報</h2>
-        <label>性別</label>
+        <h2 data-i18n="yourInfo">あなたの情報</h2>
+        <label data-i18n="sex">性別</label>
         <div class="radio">
-          <label><input type="radio" name="sex" value="male" checked> 男性</label>
-          <label><input type="radio" name="sex" value="female"> 女性</label>
+          <label><input type="radio" name="sex" value="male" checked> <span data-i18n="male">男性</span></label>
+          <label><input type="radio" name="sex" value="female"> <span data-i18n="female">女性</span></label>
         </div>
         <div class="row">
           <div>
-            <label for="bAge">年齢（歳）</label>
+            <label for="bAge" data-i18n="ageLabel">年齢（歳）</label>
             <input type="number" id="bAge" inputmode="numeric" placeholder="35">
             <div class="err" id="bAgeErr"></div>
           </div>
           <div>
-            <label for="bHeight">身長（cm）</label>
+            <label for="bHeight" data-i18n="heightLabel">身長（cm）</label>
             <input type="number" id="bHeight" inputmode="decimal" step="0.1" placeholder="170">
             <div class="err" id="bHeightErr"></div>
           </div>
         </div>
-        <label for="bWeight">体重（kg）</label>
+        <label for="bWeight" data-i18n="weightKg">体重（kg）</label>
         <input type="number" id="bWeight" inputmode="decimal" step="0.1" placeholder="65.0">
         <div class="muted" id="bWeightSrc" style="margin-top:4px"></div>
         <div class="err" id="bWeightErr"></div>
 
-        <label for="bFormula">計算式</label>
+        <label for="bFormula" data-i18n="formula">計算式</label>
         <select id="bFormula">
-          <option value="nihn">国立健康・栄養研究所（日本人向け）</option>
-          <option value="mifflin">Mifflin-St Jeor式</option>
+          <option value="nihn" data-i18n="fNihnOpt">国立健康・栄養研究所（日本人向け）</option>
+          <option value="mifflin" data-i18n="fMifflinOpt">Mifflin-St Jeor式</option>
         </select>
 
-        <label for="bActivity">活動レベル</label>
+        <label for="bActivity" data-i18n="activity">活動レベル</label>
         <select id="bActivity">
-          <option value="1.2">ほぼ運動しない（×1.2）</option>
-          <option value="1.375">軽い運動（×1.375）</option>
-          <option value="1.55">中程度（×1.55）</option>
-          <option value="1.725">活発（×1.725）</option>
-          <option value="1.9">非常に活発（×1.9）</option>
+          <option value="1.2" data-i18n="a12">ほぼ運動しない（×1.2）</option>
+          <option value="1.375" data-i18n="a1375">軽い運動（×1.375）</option>
+          <option value="1.55" data-i18n="a155">中程度（×1.55）</option>
+          <option value="1.725" data-i18n="a1725">活発（×1.725）</option>
+          <option value="1.9" data-i18n="a19">非常に活発（×1.9）</option>
         </select>
 
-        <label for="bDeficit">1日に減らすカロリー（kcal）</label>
-        <input type="number" id="bDeficit" inputmode="numeric" placeholder="500（空欄なら0）">
+        <label for="bDeficit" data-i18n="deficitLabel">1日に減らすカロリー（kcal）</label>
+        <input type="number" id="bDeficit" inputmode="numeric" placeholder="500（空欄なら0）" data-i18n-ph="deficitPh">
         <div class="err" id="bDeficitErr"></div>
 
-        <button class="btn" type="button" id="bCalc">計算して目標を保存</button>
+        <button class="btn" type="button" id="bCalc" data-i18n="calcBtn">計算して目標を保存</button>
       </div>
 
       <div class="panel" id="bmrResultCard" style="display:none">
-        <h2>計算結果</h2>
+        <h2 data-i18n="result">計算結果</h2>
         <p class="lead" id="rMeta"></p>
         <div class="result">
-          <div class="r"><span>基礎代謝（BMR）</span><span><b id="rBmr">—</b> kcal</span></div>
-          <div class="r"><span>1日の消費カロリー（TDEE）</span><span><b id="rTdee">—</b> kcal</span></div>
-          <div class="r main"><span>目標摂取カロリー</span><span><b id="rTarget">—</b> kcal</span></div>
+          <div class="r"><span data-i18n="rBmrL">基礎代謝（BMR）</span><span><b id="rBmr">—</b> kcal</span></div>
+          <div class="r"><span data-i18n="rTdeeL">1日の消費カロリー（TDEE）</span><span><b id="rTdee">—</b> kcal</span></div>
+          <div class="r main"><span data-i18n="rTargetL">目標摂取カロリー</span><span><b id="rTarget">—</b> kcal</span></div>
         </div>
         <div id="rWarn"></div>
-        <button class="btn sub" type="button" id="bClearTarget">目標摂取カロリーを解除</button>
+        <button class="btn sub" type="button" id="bClearTarget" data-i18n="clearTarget">目標摂取カロリーを解除</button>
       </div>
 
-      <p class="note">
+      <p class="note" data-i18n-html="noteHtml">
         ここに出る数値は、計算式による<b>推定の目安</b>です。個人差が大きく、治療・投薬・食事制限など医療的な判断には使えません。持病のある方や大きく減量したい方は、医師や管理栄養士に相談してください。
       </p>
     </div>
@@ -491,65 +503,65 @@
 <nav class="tabs">
   <div class="in">
     <button type="button" data-tab="weight" class="on">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M12 10l1.5-2"/></svg></span>体重
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M12 10l1.5-2"/></svg></span><span data-i18n="navWeight">体重</span>
     </button>
     <button type="button" data-tab="food">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg></span>食事
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg></span><span data-i18n="navFood">食事</span>
     </button>
     <button type="button" data-tab="bmr">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.2 1.5 1.8 2.5 2C12 8 11.5 5.5 12 3z"/></svg></span>基礎代謝
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.2 1.5 1.8 2.5 2C12 8 11.5 5.5 12 3z"/></svg></span><span data-i18n="navBmr">基礎代謝</span>
     </button>
   </div>
 </nav>
 
 <!-- バックアップと復元のシート -->
 <div class="sheet-bg" id="sheetBg"></div>
-<div class="sheet" id="sheet" role="dialog" aria-label="バックアップと復元">
-  <h2>バックアップと復元</h2>
+<div class="sheet" id="sheet" role="dialog" aria-label="バックアップと復元" data-i18n-aria="backupTitle">
+  <h2 data-i18n="backupTitle">バックアップと復元</h2>
   <div class="muted" id="lastBackupText"></div>
-  <div class="info">
+  <div class="info" data-i18n-html="backupInfoHtml">
     記録はこのスマホのブラウザ内だけに保存されています。<b>機種変更、ブラウザのデータ削除、アプリの削除で消えます。</b>
-    ときどき「バックアップを保存」して、Googleドライブなど<b>スマホの外</b>に置いてください。新しいスマホでは、同じURLを開いて「ファイルから復元」を選びます。
+    ときどき「バックアップを保存」して、iCloud DriveやGoogleドライブなど<b>スマホの外</b>に置いてください。新しいスマホでは、同じURLを開いて「ファイルから復元」を選びます。
   </div>
-  <button class="btn" type="button" id="exportShare">バックアップを保存（共有・ドライブへ）</button>
-  <button class="btn sub" type="button" id="exportDownload">ファイルとしてダウンロード</button>
-  <button class="btn sub" type="button" id="exportCopy">テキストでコピー</button>
+  <button class="btn" type="button" id="exportShare" data-i18n="exportShare">バックアップを保存（共有・ドライブへ）</button>
+  <button class="btn sub" type="button" id="exportDownload" data-i18n="exportDownload">ファイルとしてダウンロード</button>
+  <button class="btn sub" type="button" id="exportCopy" data-i18n="exportCopy">テキストでコピー</button>
   <hr>
-  <button class="btn sub" type="button" id="importFileBtn">ファイルから復元</button>
+  <button class="btn sub" type="button" id="importFileBtn" data-i18n="importFile">ファイルから復元</button>
   <input type="file" id="importFile" accept="application/json,.json,text/plain" style="display:none">
-  <button class="btn sub" type="button" id="importTextBtn">コピーしたテキストから復元</button>
+  <button class="btn sub" type="button" id="importTextBtn" data-i18n="importText">コピーしたテキストから復元</button>
   <div id="importTextArea" style="display:none">
-    <textarea id="importText" rows="5" style="margin-top:10px;font-size:14px" placeholder="バックアップのテキストを貼り付け"></textarea>
-    <button class="btn" type="button" id="importTextDo">このテキストで復元</button>
+    <textarea id="importText" rows="5" style="margin-top:10px;font-size:14px" placeholder="バックアップのテキストを貼り付け" data-i18n-ph="importPh"></textarea>
+    <button class="btn" type="button" id="importTextDo" data-i18n="importDo">このテキストで復元</button>
   </div>
   <hr>
-  <button class="btn danger" type="button" id="resetAll">すべてのデータを削除</button>
-  <button class="btn sub" type="button" id="closeSheet">閉じる</button>
+  <button class="btn danger" type="button" id="resetAll" data-i18n="resetAll">すべてのデータを削除</button>
+  <button class="btn sub" type="button" id="closeSheet" data-i18n="close">閉じる</button>
   <div class="muted" id="storageInfo" style="margin-top:12px"></div>
 </div>
 
 <!-- AI（Gemini）の設定シート -->
 <div class="sheet-bg" id="aiSheetBg"></div>
-<div class="sheet" id="aiSheet" role="dialog" aria-label="AIの設定">
-  <h2>AIの設定（Gemini）</h2>
-  <div class="info">
+<div class="sheet" id="aiSheet" role="dialog" aria-label="AIの設定" data-i18n-aria="aiSettings">
+  <h2 data-i18n="aiSheetTitle">AIの設定（Gemini）</h2>
+  <div class="info" data-i18n-html="aiInfoHtml">
     写真と料理名を Google の Gemini API に送り、カロリーを推定します。APIキーはこのスマホ内だけに保存し、バックアップファイルには含めません。
     <b>無料枠では、送った写真や文章がGoogleの製品改善に使われます。</b>人の顔や個人がわかるものは写さないでください。
   </div>
-  <label for="aiKey">APIキー</label>
-  <input type="password" id="aiKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza から始まる文字列">
-  <div class="muted" style="margin-top:6px">キーは <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> で無料で作れます。</div>
-  <label for="aiModel">モデル</label>
+  <label for="aiKey" data-i18n="apiKey">APIキー</label>
+  <input type="password" id="aiKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza から始まる文字列" data-i18n-ph="apiKeyPh">
+  <div class="muted" style="margin-top:6px" data-i18n-html="keyHelpHtml">キーは <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> で無料で作れます。</div>
+  <label for="aiModel" data-i18n="model">モデル</label>
   <select id="aiModel">
-    <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite（速い・おすすめ）</option>
-    <option value="gemini-3.8-flash">Gemini 3.8 Flash（少し高精度）</option>
-    <option value="gemini-flash-latest">最新のFlash（自動で切り替わる）</option>
+    <option value="gemini-3.5-flash-lite" data-i18n="mLite">Gemini 3.5 Flash-Lite（速い・おすすめ）</option>
+    <option value="gemini-3.8-flash" data-i18n="mFlash">Gemini 3.8 Flash（少し高精度）</option>
+    <option value="gemini-flash-latest" data-i18n="mLatest">最新のFlash（自動で切り替わる）</option>
   </select>
   <div class="err" id="aiErr"></div>
-  <button class="btn" type="button" id="aiSave">保存する</button>
-  <button class="btn sub" type="button" id="aiTest">保存して接続をテスト</button>
-  <button class="btn danger" type="button" id="aiDelete">キーを削除</button>
-  <button class="btn sub" type="button" id="aiClose">閉じる</button>
+  <button class="btn" type="button" id="aiSave" data-i18n="aiSave">保存する</button>
+  <button class="btn sub" type="button" id="aiTest"></button>
+  <button class="btn danger" type="button" id="aiDelete" data-i18n="aiDelete">キーを削除</button>
+  <button class="btn sub" type="button" id="aiClose" data-i18n="close">閉じる</button>
 </div>
 
 <div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastAct"></button></div>
@@ -576,26 +588,275 @@
 'use strict';
 
 /* =========================================================
+   多言語対応（日本語／タイ語）
+   - ?lang=th / ?lang=ja を付けたURLで開くと、その言語に固定
+   - それ以外は保存済みの設定 → 端末の言語設定 の順で決める
+   - HTMLの固定文言は日本語で書き、タイ語のときだけ data-i18n の辞書で置き換える
+   ========================================================= */
+const LANG_STORE = 'genryo-lang';
+const LANG = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'ja' || q === 'th') { localStorage.setItem(LANG_STORE, q); return q; }
+    const saved = localStorage.getItem(LANG_STORE);
+    if (saved === 'ja' || saved === 'th') return saved;
+  } catch (e) { /* 保存できない環境では端末設定に従う */ }
+  const langs = navigator.languages || [navigator.language || ''];
+  return langs.some(l => /^th\b/i.test(l)) ? 'th' : 'ja';
+})();
+const LOCALE = LANG === 'th' ? 'th-TH' : 'ja-JP';
+
+/* 画面の固定文言（タイ語のみ。日本語はHTMLに直接書いてある） */
+const STATIC_TH = {
+  appTitle: 'บันทึกลดน้ำหนัก', backup: 'สำรองข้อมูล',
+  installMsg: 'กรุณาเพิ่มแอปนี้ไปยังหน้าจอโฮมก่อนใช้งาน หากเปิดใน Safari และไม่ได้ใช้ 7 วัน ข้อมูลอาจถูกลบ แตะปุ่มแชร์ด้านล่าง → "เพิ่มไปยังหน้าจอโฮม"',
+  close: 'ปิด', latestWeight: 'น้ำหนักล่าสุด', sinceStart: 'เทียบกับวันแรก', toGoal: 'เหลือถึงเป้าหมาย',
+  pWeek: '1 สัปดาห์', pMonth: '1 เดือน', p3Month: '3 เดือน', pAll: 'ทั้งหมด', chartAria: 'กราฟน้ำหนัก',
+  saveNow: 'สำรองเลย', date: 'วันที่', weightKg: 'น้ำหนัก (kg)',
+  partsLabel: 'ส่วนที่เทรน (เลือกได้หลายส่วน)', partsHint: 'วันที่ไม่ได้ชั่งน้ำหนัก ก็บันทึกเฉพาะส่วนที่เทรนได้',
+  cancelEdit: 'ยกเลิกการแก้ไข', calendar: 'ปฏิทิน',
+  calLead: 'ตัวเลขคือส่วนต่างจากครั้งก่อน แตะวันที่เพื่อบันทึกหรือแก้ไขวันนั้น',
+  prevMonth: 'เดือนก่อน', nextMonth: 'เดือนถัดไป', goalWeight: 'น้ำหนักเป้าหมาย', goalAria: 'น้ำหนักเป้าหมาย (kg)',
+  set: 'ตั้งค่า', clear: 'ยกเลิก', recordList: 'รายการบันทึก',
+  prevDay: '◀ วันก่อน', nextDay: 'วันถัดไป ▶', pickDate: 'เลือกวันที่', dayTotal: 'รวมทั้งวัน',
+  addFood: 'เพิ่มอาหาร', aiTitle: 'ประเมินแคลอรีจากรูป', aiSettings: 'ตั้งค่า AI', pickPhoto: 'เลือกรูป',
+  foodName: 'ชื่ออาหาร', foodNamePh: 'ข้าวกะเพราไก่', kcalLabel: 'แคลอรี (kcal)', category: 'มื้อ',
+  alsoFav: 'บันทึกเป็นรายการโปรดด้วย', addBtn: 'เพิ่ม', favorites: 'รายการโปรด', dayRecords: 'รายการของวันนี้',
+  bmrHeroK: 'แคลอรีเป้าหมาย (ต่อวัน)', yourInfo: 'ข้อมูลของคุณ', sex: 'เพศ', male: 'ชาย', female: 'หญิง',
+  ageLabel: 'อายุ (ปี)', heightLabel: 'ส่วนสูง (cm)', formula: 'สูตรคำนวณ',
+  fNihnOpt: 'สูตรของญี่ปุ่น (สำหรับคนญี่ปุ่น)', fMifflinOpt: 'สูตร Mifflin-St Jeor',
+  activity: 'ระดับกิจกรรม', a12: 'แทบไม่ออกกำลังกาย (×1.2)', a1375: 'ออกกำลังกายเบาๆ (×1.375)',
+  a155: 'ปานกลาง (×1.55)', a1725: 'หนัก (×1.725)', a19: 'หนักมาก (×1.9)',
+  deficitLabel: 'แคลอรีที่จะลดต่อวัน (kcal)', deficitPh: '500 (เว้นว่าง = 0)', calcBtn: 'คำนวณและบันทึกเป้าหมาย',
+  result: 'ผลการคำนวณ', rBmrL: 'การเผาผลาญพื้นฐาน (BMR)', rTdeeL: 'พลังงานที่ใช้ต่อวัน (TDEE)', rTargetL: 'แคลอรีเป้าหมาย',
+  clearTarget: 'ยกเลิกแคลอรีเป้าหมาย',
+  noteHtml: 'ตัวเลขที่แสดงเป็น<b>ค่าประมาณ</b>จากสูตรคำนวณ แต่ละคนต่างกันมาก จึงใช้ตัดสินใจทางการแพทย์ เช่น การรักษา การใช้ยา หรือการจำกัดอาหารไม่ได้ ผู้ที่มีโรคประจำตัวหรือต้องการลดน้ำหนักมาก ควรปรึกษาแพทย์หรือนักโภชนาการ',
+  navWeight: 'น้ำหนัก', navFood: 'อาหาร', navBmr: 'เผาผลาญ',
+  backupTitle: 'สำรองและกู้คืนข้อมูล',
+  backupInfoHtml: 'ข้อมูลถูกเก็บไว้ในเบราว์เซอร์ของมือถือเครื่องนี้เท่านั้น <b>หากเปลี่ยนเครื่อง ล้างข้อมูลเบราว์เซอร์ หรือลบแอป ข้อมูลจะหายไป</b> กรุณากด "บันทึกไฟล์สำรอง" เป็นระยะ แล้วเก็บไว้<b>นอกมือถือ</b> เช่น iCloud Drive หรือ Google Drive เมื่อใช้เครื่องใหม่ ให้เปิด URL เดิมแล้วเลือก "กู้คืนจากไฟล์"',
+  exportShare: 'บันทึกไฟล์สำรอง (แชร์/ไดรฟ์)', exportDownload: 'ดาวน์โหลดเป็นไฟล์', exportCopy: 'คัดลอกเป็นข้อความ',
+  importFile: 'กู้คืนจากไฟล์', importText: 'กู้คืนจากข้อความที่คัดลอก', importPh: 'วางข้อความสำรองที่นี่',
+  importDo: 'กู้คืนด้วยข้อความนี้', resetAll: 'ลบข้อมูลทั้งหมด',
+  aiSheetTitle: 'ตั้งค่า AI (Gemini)',
+  aiInfoHtml: 'ส่งรูปและชื่ออาหารไปยัง Gemini API ของ Google เพื่อประเมินแคลอรี API key จะเก็บไว้ในมือถือเครื่องนี้เท่านั้น และไม่รวมอยู่ในไฟล์สำรอง <b>ในโควตาฟรี รูปและข้อความที่ส่งจะถูกนำไปใช้ปรับปรุงผลิตภัณฑ์ของ Google</b> กรุณาอย่าถ่ายใบหน้าหรือสิ่งที่ระบุตัวบุคคลได้',
+  apiKey: 'API key', apiKeyPh: 'ข้อความที่ขึ้นต้นด้วย AIza',
+  keyHelpHtml: 'สร้าง key ได้ฟรีที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>',
+  model: 'โมเดล', mLite: 'Gemini 3.5 Flash-Lite (เร็ว・แนะนำ)', mFlash: 'Gemini 3.8 Flash (แม่นยำกว่าเล็กน้อย)',
+  mLatest: 'Flash ล่าสุด (เปลี่ยนอัตโนมัติ)', aiSave: 'บันทึก', aiDelete: 'ลบ key',
+};
+
+/* プログラムから出す文言（{名前} は差し込み） */
+const MSG = {
+  ja: {
+    langBtn: 'ไทย',
+    cats: { breakfast: '朝食', lunch: '昼食', dinner: '夕食', snack: '間食' },
+    parts: { chest: ['胸', '胸'], back: ['背中', '背'], shoulders: ['肩', '肩'], biceps: ['二頭', '二'], triceps: ['三頭', '三'], legs: ['脚', '脚'], abs: ['腹筋', '腹'] },
+    formula: { nihn: '国立健康・栄養研究所の式', mifflin: 'Mifflin-St Jeor式' },
+    activity: { '1.2': 'ほぼ運動しない', '1.375': '軽い運動', '1.55': '中程度', '1.725': '活発', '1.9': '非常に活発' },
+    dow: ['日', '月', '火', '水', '木', '金', '土'],
+    sep: '・', descSep: '、',
+    saveFail: '保存できませんでした（ブラウザの設定や容量を確認してください）',
+    persistOk: 'このブラウザでは、データを自動削除しないよう設定済みです。',
+    persistNo: 'ブラウザの自動削除を防ぐ設定は許可されませんでした。ホーム画面に追加して使うと消えにくくなります。',
+    formTitle: '体重・トレを記録', formTitleOn: '記録する（{d}）', formTitleEdit: '記録を編集（{d}）',
+    recordBtn: '記録する', updateBtn: '更新する',
+    errDateEmpty: '日付を入力してください', errDateBad: '日付が正しくありません', errFuture: '未来の日付は記録できません',
+    errNeedWeightOrPart: '体重を入力するか、トレ部位を選んでください',
+    errNum: '数値を入力してください', errNeg: '負の値は入力できません',
+    errRange: '{min}〜{max}{unit}の範囲で入力してください', errDecimal: '小数第1位までで入力してください',
+    confirmOverwrite: '{d} にはすでに {old}kg の記録があります。\n{val}kg で上書きしますか？',
+    updated: '記録を更新しました', saved: '記録しました',
+    train: 'トレ：', confirmDeleteDay: '{d} の記録（{desc}）を削除しますか？', deleted: '削除しました',
+    errGoalEmpty: '目標体重を入力してください', goalSet: '目標体重を設定しました',
+    confirmGoalClear: '目標体重の設定を解除しますか？', goalCleared: '目標体重を解除しました',
+    goalShort: '目標 {v}kg', startShort: '開始 {v}kg', notSet: '未設定', reached: '達成',
+    noRecords: 'まだ記録がありません', vsPrev: '前回比 {v}kg', noWeight: '体重なし', edit: '編集', del: '削除',
+    monthTrain: 'この月のトレ：{n}日（{list}）', partCount: '{p}{n}回', noMonthTrain: 'この月のトレ記録はまだありません',
+    chartFail: 'グラフを表示できませんでした', chartEmpty: 'この期間の記録はありません', weight: '体重',
+    today: '今日', remain: '目標まであと {n} kcal', over: '目標を {n} kcal 超えています', targetSmall: '目標 {n} kcal',
+    targetHint: '「基礎代謝」タブで目標を計算すると、残りのカロリーがここに出ます',
+    noDayRecords: 'この日の記録はありません',
+    favHintHas: 'タップすると、選択中の区分（{c}）に追加します',
+    favHintNone: '食品を追加するときに「お気に入りにも保存する」を選ぶと、ここに並びます',
+    favRemoveAria: '{n}をお気に入りから削除', confirmFavRemove: '「{n}」をお気に入りから削除しますか？',
+    foodAdded: '{c}に「{n}」を追加しました',
+    errFoodName: '食品名を入力してください', errFoodLen: '50文字以内で入力してください',
+    errKcalEmpty: 'カロリーを入力してください', errKcalMax: '1品あたり{max}kcal以下で入力してください',
+    foodDeleted: '「{n}」を削除しました', undo: '元に戻す',
+    confSaveFail: '設定を保存できませんでした', imgFail: 'この画像は読み込めませんでした',
+    pickPhotoAria: '料理の写真を選ぶ', repickPhotoAria: '写真を選び直す',
+    timeout: '60秒たっても応答がないため中止しました。AIの設定で「Flash-Lite」を選ぶと速くなります',
+    netFail: '通信できませんでした。電波の状態を確認してください',
+    badKey: 'APIキーが正しくありません。AIの設定を確認してください',
+    keyForbidden: 'このAPIキーでは使えません。キーとGoogle AI Studioの設定を確認してください',
+    noModel: 'モデル「{m}」が見つかりません。AIの設定で別のモデルを選んでください',
+    quota: '無料枠の上限に達しました。しばらく待つか、AIの設定で別のモデルを選んでください',
+    estFail: '推定できませんでした（エラー {s}）{m}', noAnswer: 'AIが回答しませんでした。写真や料理名を変えて試してください',
+    parseFail: 'AIの回答を読み取れませんでした。もう一度試してください',
+    outOfRange: '推定値が範囲外でした。料理名を入れて試してください',
+    approx: '約 {n}', aiFilled: '食品名とカロリーに入れました。必要なら直してから「追加する」を押してください。推定は目安です。',
+    needKey: 'まずAPIキーを設定してください',
+    aiHint: '写真を選び、下の「食品名」に料理名を入れてから推定します。片方だけでも推定できます。',
+    needPhotoOrName: '写真を選ぶか、下の「食品名」に料理名を入れてください。',
+    photoHint: '料理名もわかれば、下の「食品名」に入れると精度が上がります。',
+    offline: 'オフラインのため推定できません', aiRun: 'カロリーを推定', estimating: '推定しています… {s}秒',
+    keyEmpty: 'APIキーを入力してください', keyBad: 'APIキーの形式が正しくないようです。コピーし直してください',
+    aiSaved: 'AIの設定を保存しました', aiTest: '保存して接続をテスト', testing: 'テストしています…',
+    testDish: 'ご飯 茶碗1杯', testOk: '接続できました（{s}秒／{dish} ≒ {n} kcal）',
+    confirmKeyDelete: '保存しているAPIキーを削除しますか？', keyDeleted: 'APIキーを削除しました',
+    aiPrompt: (hasPhoto, name) =>
+      `あなたは管理栄養士です。${hasPhoto ? '写真の料理' : '次の料理'}${name ? `（料理名：「${name}」）` : ''}の、写っている量（写真がなければ一般的な1人前）のカロリーを推定してください。` +
+      '写真がある場合は、器の大きさや量も考慮してください。日本の食品成分表の値を目安にします。' +
+      '料理名と写真が食い違う場合は、料理名を優先してください。食べ物が判別できない場合は kcal を 0 にして、note に理由を書いてください。' +
+      '料理名・内訳・注意はすべて日本語で書いてください。',
+    autoWeight: '体重記録（{d}）の値を自動入力しました', errInput: '{label}を入力してください',
+    lAge: '年齢', lHeight: '身長', lWeight: '体重', lDeficit: '減らすカロリー', uAge: '歳',
+    errAgeInt: '年齢は整数で入力してください', calcBad: '計算結果が不正です。入力値を確認してください',
+    targetSaved: '目標摂取カロリーを保存しました（食事タブで使われます）',
+    heroSub: '基礎代謝 {b}kcal／消費 {t}kcal／1日 {d}kcal減',
+    heroEmpty: '下の項目を入力して計算すると、ここに目標が出ます。食事タブの残りカロリーにも使われます。',
+    rMeta: '{f}／{a}／1日 {d}kcal 減', calcOn: '（{date} 計算）',
+    warnBelowBmr: '目標摂取カロリーが基礎代謝を下回っています。体調を崩すおそれがあるため、減らす量を見直すことをおすすめします。',
+    warnBig: '1日1000kcalを超える削減は負担が大きくなりがちです。',
+    confirmClearTarget: '目標摂取カロリーを解除しますか？（食事タブの残りカロリー表示が消えます）', cleared: '解除しました',
+    backedUp: 'バックアップしました。スマホの外（クラウド等）に保存してください', shareTitle: '減量管理バックアップ',
+    shareFail: '共有できませんでした。ダウンロードをお試しください',
+    copyFail: '自動コピーできませんでした。表示されたテキストを長押ししてコピーしてください',
+    importFail: 'バックアップの読み込みに失敗しました（形式が正しくありません）',
+    cnt: '体重 {w}件・トレ {t}日・食事 {f}件・お気に入り {v}件',
+    confirmImport: '次のデータで復元します。\n{a}\n\n現在のデータ（{b}）は置き換えられます。よろしいですか？',
+    restored: '復元しました', fileReadFail: 'ファイルを読み込めませんでした',
+    confirmReset1: 'すべての記録を削除します。元に戻せません。よろしいですか？',
+    confirmReset2: '本当に削除しますか？（先にバックアップすることをおすすめします）', resetDone: 'すべて削除しました',
+    lastBackup: '最終バックアップ：{d}（{ago}）', lastBackupNone: '最終バックアップ：まだありません', daysAgo: '{n}日前',
+    bannerFirst: '機種変更に備えて、バックアップを保存しておきましょう', bannerDays: '最後のバックアップから{n}日たちました',
+    bannerNoStorage: 'このブラウザではデータを保存できません（シークレットモードなど）。通常のモードで開いてください',
+  },
+  th: {
+    langBtn: '日本語',
+    cats: { breakfast: 'มื้อเช้า', lunch: 'มื้อกลางวัน', dinner: 'มื้อเย็น', snack: 'ของว่าง' },
+    parts: { chest: ['อก', 'อก'], back: ['หลัง', 'หลัง'], shoulders: ['ไหล่', 'ไหล่'], biceps: ['ไบเซ็ป', 'ไบ'], triceps: ['ไตรเซ็ป', 'ไตร'], legs: ['ขา', 'ขา'], abs: ['หน้าท้อง', 'ท้อง'] },
+    formula: { nihn: 'สูตรของญี่ปุ่น', mifflin: 'สูตร Mifflin-St Jeor' },
+    activity: { '1.2': 'แทบไม่ออกกำลังกาย', '1.375': 'ออกกำลังกายเบาๆ', '1.55': 'ปานกลาง', '1.725': 'หนัก', '1.9': 'หนักมาก' },
+    dow: ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'],
+    sep: ', ', descSep: ', ',
+    saveFail: 'บันทึกไม่สำเร็จ (ตรวจสอบการตั้งค่าเบราว์เซอร์หรือพื้นที่เก็บข้อมูล)',
+    persistOk: 'เบราว์เซอร์นี้ตั้งค่าไม่ให้ลบข้อมูลอัตโนมัติแล้ว',
+    persistNo: 'เบราว์เซอร์ไม่อนุญาตการป้องกันการลบอัตโนมัติ การเพิ่มแอปไปยังหน้าจอโฮมจะช่วยให้ข้อมูลไม่หายง่าย',
+    formTitle: 'บันทึกน้ำหนักและการเทรน', formTitleOn: 'บันทึก ({d})', formTitleEdit: 'แก้ไขบันทึก ({d})',
+    recordBtn: 'บันทึก', updateBtn: 'อัปเดต',
+    errDateEmpty: 'กรุณาใส่วันที่', errDateBad: 'วันที่ไม่ถูกต้อง', errFuture: 'บันทึกวันที่ในอนาคตไม่ได้',
+    errNeedWeightOrPart: 'กรุณาใส่น้ำหนัก หรือเลือกส่วนที่เทรน',
+    errNum: 'กรุณาใส่ตัวเลข', errNeg: 'ใส่ค่าติดลบไม่ได้',
+    errRange: 'กรุณาใส่ค่าระหว่าง {min}–{max} {unit}', errDecimal: 'ใส่ทศนิยมได้ไม่เกิน 1 ตำแหน่ง',
+    confirmOverwrite: '{d} มีบันทึก {old} kg อยู่แล้ว\nต้องการเขียนทับด้วย {val} kg หรือไม่?',
+    updated: 'อัปเดตบันทึกแล้ว', saved: 'บันทึกแล้ว',
+    train: 'เทรน: ', confirmDeleteDay: 'ลบบันทึกของ {d} ({desc}) หรือไม่?', deleted: 'ลบแล้ว',
+    errGoalEmpty: 'กรุณาใส่น้ำหนักเป้าหมาย', goalSet: 'ตั้งน้ำหนักเป้าหมายแล้ว',
+    confirmGoalClear: 'ยกเลิกน้ำหนักเป้าหมายหรือไม่?', goalCleared: 'ยกเลิกน้ำหนักเป้าหมายแล้ว',
+    goalShort: 'เป้าหมาย {v} kg', startShort: 'เริ่ม {v} kg', notSet: 'ยังไม่ตั้ง', reached: 'สำเร็จ',
+    noRecords: 'ยังไม่มีบันทึก', vsPrev: 'เทียบครั้งก่อน {v} kg', noWeight: 'ไม่มีน้ำหนัก', edit: 'แก้ไข', del: 'ลบ',
+    monthTrain: 'เดือนนี้เทรน {n} วัน ({list})', partCount: '{p} {n} ครั้ง', noMonthTrain: 'เดือนนี้ยังไม่มีบันทึกการเทรน',
+    chartFail: 'แสดงกราฟไม่ได้', chartEmpty: 'ไม่มีบันทึกในช่วงนี้', weight: 'น้ำหนัก',
+    today: 'วันนี้', remain: 'เหลืออีก {n} kcal ถึงเป้าหมาย', over: 'เกินเป้าหมาย {n} kcal', targetSmall: 'เป้าหมาย {n} kcal',
+    targetHint: 'คำนวณเป้าหมายในแท็บ "เผาผลาญ" แล้วแคลอรีที่เหลือจะแสดงที่นี่',
+    noDayRecords: 'ยังไม่มีบันทึกของวันนี้',
+    favHintHas: 'แตะเพื่อเพิ่มในมื้อที่เลือก ({c})',
+    favHintNone: 'ติ๊ก "บันทึกเป็นรายการโปรดด้วย" ตอนเพิ่มอาหาร แล้วรายการจะแสดงที่นี่',
+    favRemoveAria: 'ลบ {n} ออกจากรายการโปรด', confirmFavRemove: 'ลบ "{n}" ออกจากรายการโปรดหรือไม่?',
+    foodAdded: 'เพิ่ม "{n}" ใน{c}แล้ว',
+    errFoodName: 'กรุณาใส่ชื่ออาหาร', errFoodLen: 'ใส่ได้ไม่เกิน 50 ตัวอักษร',
+    errKcalEmpty: 'กรุณาใส่แคลอรี', errKcalMax: 'ใส่ได้ไม่เกิน {max} kcal ต่อรายการ',
+    foodDeleted: 'ลบ "{n}" แล้ว', undo: 'เลิกทำ',
+    confSaveFail: 'บันทึกการตั้งค่าไม่สำเร็จ', imgFail: 'อ่านรูปนี้ไม่ได้',
+    pickPhotoAria: 'เลือกรูปอาหาร', repickPhotoAria: 'เลือกรูปใหม่',
+    timeout: 'ไม่มีการตอบกลับภายใน 60 วินาที จึงยกเลิก เลือก "Flash-Lite" ในตั้งค่า AI จะเร็วขึ้น',
+    netFail: 'เชื่อมต่อไม่ได้ กรุณาตรวจสอบสัญญาณอินเทอร์เน็ต',
+    badKey: 'API key ไม่ถูกต้อง กรุณาตรวจสอบในตั้งค่า AI',
+    keyForbidden: 'ใช้ API key นี้ไม่ได้ กรุณาตรวจสอบ key และการตั้งค่าใน Google AI Studio',
+    noModel: 'ไม่พบโมเดล "{m}" กรุณาเลือกโมเดลอื่นในตั้งค่า AI',
+    quota: 'ใช้ครบโควตาฟรีแล้ว กรุณารอสักครู่ หรือเลือกโมเดลอื่นในตั้งค่า AI',
+    estFail: 'ประเมินไม่ได้ (ข้อผิดพลาด {s}){m}', noAnswer: 'AI ไม่ตอบ กรุณาลองเปลี่ยนรูปหรือชื่ออาหาร',
+    parseFail: 'อ่านคำตอบของ AI ไม่ได้ กรุณาลองอีกครั้ง',
+    outOfRange: 'ค่าประเมินผิดปกติ กรุณาใส่ชื่ออาหารแล้วลองใหม่',
+    approx: 'ประมาณ {n}', aiFilled: 'ใส่ชื่ออาหารและแคลอรีให้แล้ว แก้ไขได้ตามต้องการ แล้วกด "เพิ่ม" ค่านี้เป็นเพียงค่าประมาณ',
+    needKey: 'กรุณาตั้งค่า API key ก่อน',
+    aiHint: 'เลือกรูป แล้วใส่ชื่ออาหารในช่อง "ชื่ออาหาร" ด้านล่างก่อนประเมิน ใส่อย่างใดอย่างหนึ่งก็ได้',
+    needPhotoOrName: 'กรุณาเลือกรูป หรือใส่ชื่ออาหารในช่อง "ชื่ออาหาร" ด้านล่าง',
+    photoHint: 'ถ้ารู้ชื่ออาหาร ใส่ในช่อง "ชื่ออาหาร" ด้านล่างจะแม่นยำขึ้น',
+    offline: 'ออฟไลน์อยู่ จึงประเมินไม่ได้', aiRun: 'ประเมินแคลอรี', estimating: 'กำลังประเมิน… {s} วินาที',
+    keyEmpty: 'กรุณาใส่ API key', keyBad: 'รูปแบบ API key ไม่ถูกต้อง กรุณาคัดลอกใหม่',
+    aiSaved: 'บันทึกการตั้งค่า AI แล้ว', aiTest: 'บันทึกและทดสอบการเชื่อมต่อ', testing: 'กำลังทดสอบ…',
+    testDish: 'ข้าวสวย 1 ทัพพี', testOk: 'เชื่อมต่อสำเร็จ ({s} วินาที / {dish} ≈ {n} kcal)',
+    confirmKeyDelete: 'ลบ API key ที่บันทึกไว้หรือไม่?', keyDeleted: 'ลบ API key แล้ว',
+    aiPrompt: (hasPhoto, name) =>
+      `คุณเป็นนักโภชนาการ กรุณาประเมินแคลอรีของ${hasPhoto ? 'อาหารในรูป' : 'อาหารต่อไปนี้'}${name ? ` (ชื่ออาหาร: "${name}")` : ''} ตามปริมาณที่เห็นในรูป (ถ้าไม่มีรูป ให้ใช้ปริมาณ 1 ที่โดยทั่วไป) ` +
+      'ถ้ามีรูป ให้พิจารณาขนาดภาชนะและปริมาณด้วย ใช้ค่าจากตารางคุณค่าทางโภชนาการของอาหารไทยเป็นเกณฑ์ ' +
+      'ถ้าชื่ออาหารกับรูปไม่ตรงกัน ให้ยึดชื่ออาหารเป็นหลัก ถ้าระบุไม่ได้ว่าเป็นอาหาร ให้ kcal เป็น 0 และเขียนเหตุผลใน note ' +
+      'เขียนชื่ออาหาร รายการย่อย และหมายเหตุเป็นภาษาไทยทั้งหมด',
+    autoWeight: 'ใส่น้ำหนักจากบันทึก ({d}) ให้อัตโนมัติ', errInput: 'กรุณาใส่{label}',
+    lAge: 'อายุ', lHeight: 'ส่วนสูง', lWeight: 'น้ำหนัก', lDeficit: 'แคลอรีที่จะลด', uAge: 'ปี',
+    errAgeInt: 'กรุณาใส่อายุเป็นจำนวนเต็ม', calcBad: 'ผลคำนวณผิดปกติ กรุณาตรวจสอบค่าที่ใส่',
+    targetSaved: 'บันทึกแคลอรีเป้าหมายแล้ว (ใช้ในแท็บอาหาร)',
+    heroSub: 'BMR {b} kcal / ใช้ไป {t} kcal / ลดวันละ {d} kcal',
+    heroEmpty: 'กรอกข้อมูลด้านล่างแล้วกดคำนวณ เป้าหมายจะแสดงที่นี่ และใช้คำนวณแคลอรีที่เหลือในแท็บอาหาร',
+    rMeta: '{f} / {a} / ลดวันละ {d} kcal', calcOn: ' (คำนวณเมื่อ {date})',
+    warnBelowBmr: 'แคลอรีเป้าหมายต่ำกว่า BMR อาจทำให้สุขภาพแย่ลง แนะนำให้ลดปริมาณที่จะลดลง',
+    warnBig: 'การลดมากกว่าวันละ 1000 kcal มักเป็นภาระต่อร่างกายมาก',
+    confirmClearTarget: 'ยกเลิกแคลอรีเป้าหมายหรือไม่? (แคลอรีที่เหลือในแท็บอาหารจะไม่แสดง)', cleared: 'ยกเลิกแล้ว',
+    backedUp: 'สำรองข้อมูลแล้ว กรุณาเก็บไฟล์ไว้นอกมือถือ (เช่น คลาวด์)', shareTitle: 'ไฟล์สำรอง บันทึกลดน้ำหนัก',
+    shareFail: 'แชร์ไม่ได้ กรุณาลองดาวน์โหลด',
+    copyFail: 'คัดลอกอัตโนมัติไม่ได้ กดค้างที่ข้อความที่แสดงเพื่อคัดลอก',
+    importFail: 'อ่านไฟล์สำรองไม่สำเร็จ (รูปแบบไม่ถูกต้อง)',
+    cnt: 'น้ำหนัก {w} รายการ, เทรน {t} วัน, อาหาร {f} รายการ, รายการโปรด {v} รายการ',
+    confirmImport: 'จะกู้คืนด้วยข้อมูลนี้\n{a}\n\nข้อมูลปัจจุบัน ({b}) จะถูกแทนที่ ยืนยันหรือไม่?',
+    restored: 'กู้คืนแล้ว', fileReadFail: 'อ่านไฟล์ไม่ได้',
+    confirmReset1: 'จะลบบันทึกทั้งหมด และกู้คืนไม่ได้ ยืนยันหรือไม่?',
+    confirmReset2: 'ลบจริงหรือไม่? (แนะนำให้สำรองข้อมูลก่อน)', resetDone: 'ลบทั้งหมดแล้ว',
+    lastBackup: 'สำรองล่าสุด: {d} ({ago})', lastBackupNone: 'สำรองล่าสุด: ยังไม่เคย', daysAgo: '{n} วันก่อน',
+    bannerFirst: 'สำรองข้อมูลไว้ก่อน เผื่อเปลี่ยนเครื่อง', bannerDays: 'ผ่านไป {n} วันแล้วนับจากการสำรองครั้งล่าสุด',
+    bannerNoStorage: 'เบราว์เซอร์นี้บันทึกข้อมูลไม่ได้ (เช่น โหมดไม่ระบุตัวตน) กรุณาเปิดในโหมดปกติ',
+  },
+};
+const M = MSG[LANG];
+/** 文言を取り出し、{名前} を差し込む */
+function t(key, params) {
+  let s = M[key];
+  if (s === undefined) { console.warn('missing i18n key', key); s = MSG.ja[key] ?? key; }
+  if (params) s = s.replace(/\{(\w+)\}/g, (_, k) => (params[k] !== undefined ? params[k] : `{${k}}`));
+  return s;
+}
+/** HTMLの固定文言をタイ語に置き換える */
+function applyStaticI18n() {
+  document.documentElement.lang = LANG;
+  document.title = LANG === 'th' ? STATIC_TH.appTitle : '減量管理';
+  const meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (meta) meta.content = document.title;
+  if (LANG !== 'th') return;
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = STATIC_TH[el.dataset.i18n]; if (v) el.textContent = v; });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { const v = STATIC_TH[el.dataset.i18nHtml]; if (v) el.innerHTML = v; }); // 辞書内の固定文字列のみ
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { const v = STATIC_TH[el.dataset.i18nPh]; if (v) el.placeholder = v; });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { const v = STATIC_TH[el.dataset.i18nAria]; if (v) el.setAttribute('aria-label', v); });
+}
+applyStaticI18n();
+
+
+/* =========================================================
    定数・ユーティリティ
    ========================================================= */
 const STORAGE_KEY = 'genryo-app-v1';
-const CATS = [
-  { key: 'breakfast', label: '朝食' },
-  { key: 'lunch',     label: '昼食' },
-  { key: 'dinner',    label: '夕食' },
-  { key: 'snack',     label: '間食' },
-];
+const CATS = ['breakfast', 'lunch', 'dinner', 'snack'].map(key => ({ key, label: M.cats[key] }));
 const CAT_LABEL = Object.fromEntries(CATS.map(c => [c.key, c.label]));
-// ジムトレの部位（short はカレンダー用の1文字表記）
+// ジムトレの部位（名前は言語ごとの辞書から。short はカレンダー用の短い表記）
 const PARTS = [
-  { key: 'chest',     label: '胸',   short: '胸', color: '#E5484D' },
-  { key: 'back',      label: '背中', short: '背', color: '#8E4EC6' },
-  { key: 'shoulders', label: '肩',   short: '肩', color: '#C9711C' },
-  { key: 'biceps',    label: '二頭', short: '二', color: '#D6409F' }, // 上腕二頭筋
-  { key: 'triceps',   label: '三頭', short: '三', color: '#5E7A0C' }, // 上腕三頭筋
-  { key: 'legs',      label: '脚',   short: '脚', color: '#3E63DD' },
-  { key: 'abs',       label: '腹筋', short: '腹', color: '#12A594' },
-];
+  { key: 'chest',     color: '#E5484D' },
+  { key: 'back',      color: '#8E4EC6' },
+  { key: 'shoulders', color: '#C9711C' },
+  { key: 'biceps',    color: '#D6409F' }, // 上腕二頭筋
+  { key: 'triceps',   color: '#5E7A0C' }, // 上腕三頭筋
+  { key: 'legs',      color: '#3E63DD' },
+  { key: 'abs',       color: '#12A594' },
+].map(p => ({ ...p, label: M.parts[p.key][0], short: M.parts[p.key][1] }));
 const PART = Object.fromEntries(PARTS.map(p => [p.key, p]));
 /** 部位キーの配列を、定義順に並べ替え・重複除去 */
 function sortParts(arr) { return PARTS.map(p => p.key).filter(k => arr.includes(k)); }
@@ -603,8 +864,8 @@ function sortParts(arr) { return PARTS.map(p => p.key).filter(k => arr.includes(
 function partTags(keys, short = false) {
   return keys.map(k => `<i style="background:${PART[k].color}">${short ? PART[k].short : PART[k].label}</i>`).join('');
 }
-const FORMULA_LABEL = { nihn: '国立健康・栄養研究所の式', mifflin: 'Mifflin-St Jeor式' };
-const ACTIVITY_LABEL = { '1.2': 'ほぼ運動しない', '1.375': '軽い運動', '1.55': '中程度', '1.725': '活発', '1.9': '非常に活発' };
+const FORMULA_LABEL = M.formula;
+const ACTIVITY_LABEL = M.activity;
 const LIMIT = { wMin: 20, wMax: 300, hMin: 100, hMax: 250, ageMin: 15, ageMax: 100, kcalMax: 5000, defMax: 1500 };
 const BACKUP_REMIND_DAYS = 7; // 何日バックアップしていなければ催促するか
 
@@ -620,16 +881,19 @@ function parseDate(s) { const [y, m, d] = s.split('-').map(Number); return new D
 function todayStr() { return toDateStr(new Date()); }
 function addDays(s, n) { const d = parseDate(s); d.setDate(d.getDate() + n); return toDateStr(d); }
 function isValidDate(s) { return DATE_RE.test(s) && toDateStr(parseDate(s)) === s; }
-/** '2026-11-26' → '11月26日(木)' */
+/** '2026-11-26' → 日本語 '11月26日(木)'／タイ語 'พฤ. 26 พ.ย.'（タイ語は仏暦） */
 function fmtJP(s, withYear = false) {
   const d = parseDate(s);
-  const w = '日月火水木金土'[d.getDay()];
+  if (LANG === 'th') return d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}) });
+  const w = M.dow[d.getDay()];
   return `${withYear ? d.getFullYear() + '年' : ''}${d.getMonth() + 1}月${d.getDate()}日(${w})`;
 }
+/** 短い日付（グラフの目盛り・計算日など）：日本語 '11/26'／タイ語 '26/11' */
+function fmtShort(d) { return LANG === 'th' ? `${d.getDate()}/${d.getMonth() + 1}` : `${d.getMonth() + 1}/${d.getDate()}`; }
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function round1(n) { return Math.round(n * 10) / 10; }
 function signed(n, digits = 1) { const v = n.toFixed(digits); return (n > 0 ? '+' : n < 0 ? '' : '±') + v; }
-function fmtInt(n) { return Math.round(n).toLocaleString('ja-JP'); }
+function fmtInt(n) { return Math.round(n).toLocaleString(LOCALE); }
 function daysBetween(a, b) { return Math.round((parseDate(b) - parseDate(a)) / 86400000); }
 
 /* =========================================================
@@ -641,7 +905,7 @@ function defaultState() {
 
 /** 読み込んだデータ（保存済み・インポート）を検査して、正しい形に整える */
 function normalize(obj) {
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('データの形式が正しくありません');
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('invalid data');
   const s = defaultState();
   const num = (v) => (typeof v === 'number' && isFinite(v)) ? v : (typeof v === 'string' && v.trim() !== '' && isFinite(+v) ? +v : NaN);
 
@@ -715,7 +979,7 @@ function saveState() {
     storageOK = true;
   } catch (e) {
     storageOK = false;
-    toast('保存できませんでした（ブラウザの設定や容量を確認してください）', { error: true });
+    toast(t('saveFail'), { error: true });
   }
 }
 
@@ -727,9 +991,7 @@ async function requestPersist() {
     if (navigator.storage && navigator.storage.persist) {
       const already = await navigator.storage.persisted();
       const ok = already || await navigator.storage.persist();
-      $('storageInfo').textContent = ok
-        ? 'このブラウザでは、データを自動削除しないよう設定済みです。'
-        : 'ブラウザの自動削除を防ぐ設定は許可されませんでした。ホーム画面に追加して使うと消えにくくなります。';
+      $('storageInfo').textContent = ok ? t('persistOk') : t('persistNo');
     }
   } catch (e) { /* 非対応なら何もしない */ }
 }
@@ -803,8 +1065,8 @@ function resetWeightForm() {
   editingDate = null;
   $('wDate').value = todayStr();
   $('wValue').value = '';
-  $('weightFormTitle').textContent = '体重・トレを記録';
-  $('wSave').textContent = '記録する';
+  $('weightFormTitle').textContent = t('formTitle');
+  $('wSave').textContent = t('recordBtn');
   $('wCancel').style.display = 'none';
   setErr('wDate', ''); setErr('wValue', '');
   setPartsFor(todayStr());
@@ -817,25 +1079,25 @@ function saveWeight() {
   let ok = true;
 
   // 日付チェック
-  if (!date) ok = setErr('wDate', '日付を入力してください') && ok;
-  else if (!isValidDate(date)) ok = setErr('wDate', '日付が正しくありません') && ok;
-  else if (date > todayStr()) ok = setErr('wDate', '未来の日付は記録できません') && ok;
+  if (!date) ok = setErr('wDate', t('errDateEmpty')) && ok;
+  else if (!isValidDate(date)) ok = setErr('wDate', t('errDateBad')) && ok;
+  else if (date > todayStr()) ok = setErr('wDate', t('errFuture')) && ok;
   else setErr('wDate', '');
 
   // 体重チェック（部位だけの記録なら体重は空欄でOK）
   const w = parseFloat(raw);
-  if (raw === '') ok = setErr('wValue', parts.length ? '' : '体重を入力するか、トレ部位を選んでください') && ok;
-  else if (isNaN(w)) ok = setErr('wValue', '数値を入力してください') && ok;
-  else if (w < 0) ok = setErr('wValue', '負の値は入力できません') && ok;
-  else if (w < LIMIT.wMin || w > LIMIT.wMax) ok = setErr('wValue', `${LIMIT.wMin}〜${LIMIT.wMax}kgの範囲で入力してください`) && ok;
-  else if (!/^\d+(\.\d)?$/.test(raw)) ok = setErr('wValue', '小数第1位までで入力してください') && ok;
+  if (raw === '') ok = setErr('wValue', parts.length ? '' : t('errNeedWeightOrPart')) && ok;
+  else if (isNaN(w)) ok = setErr('wValue', t('errNum')) && ok;
+  else if (w < 0) ok = setErr('wValue', t('errNeg')) && ok;
+  else if (w < LIMIT.wMin || w > LIMIT.wMax) ok = setErr('wValue', t('errRange', { min: LIMIT.wMin, max: LIMIT.wMax, unit: 'kg' })) && ok;
+  else if (!/^\d+(\.\d)?$/.test(raw)) ok = setErr('wValue', t('errDecimal')) && ok;
   else setErr('wValue', '');
   if (!ok) return;
 
   const value = raw === '' ? null : round1(w);
   // 同じ日付に体重の記録がある場合は上書き確認（編集中の記録自身は除く）
   if (value !== null && state.weights[date] !== undefined && date !== editingDate) {
-    if (!confirm(`${fmtJP(date)} にはすでに ${state.weights[date].toFixed(1)}kg の記録があります。\n${value.toFixed(1)}kg で上書きしますか？`)) return;
+    if (!confirm(t('confirmOverwrite', { d: fmtJP(date), old: state.weights[date].toFixed(1), val: value.toFixed(1) }))) return;
   }
   // 編集で日付を変えた場合は元の日の記録を消す
   if (editingDate && editingDate !== date) {
@@ -849,7 +1111,7 @@ function saveWeight() {
   else delete state.workouts[date];
 
   saveState();
-  toast(editingDate ? '記録を更新しました' : '記録しました');
+  toast(editingDate ? t('updated') : t('saved'));
   resetWeightForm();
   renderWeight();
 }
@@ -860,8 +1122,8 @@ function editWeight(date) {
   const w = state.weights[date];
   $('wValue').value = w !== undefined ? w.toFixed(1) : '';
   setPartsFor(date);
-  $('weightFormTitle').textContent = `記録を編集（${fmtJP(date)}）`;
-  $('wSave').textContent = '更新する';
+  $('weightFormTitle').textContent = t('formTitleEdit', { d: fmtJP(date) });
+  $('wSave').textContent = t('updateBtn');
   $('wCancel').style.display = '';
   setErr('wDate', ''); setErr('wValue', '');
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -873,44 +1135,44 @@ function pickDay(date) {
   resetWeightForm();
   $('wDate').value = date;
   setPartsFor(date);
-  $('weightFormTitle').textContent = `記録する（${fmtJP(date)}）`;
+  $('weightFormTitle').textContent = t('formTitleOn', { d: fmtJP(date) });
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function dayDesc(date) {
   const w = state.weights[date], p = state.workouts[date];
-  return [w !== undefined ? `${w.toFixed(1)}kg` : '', p ? 'トレ：' + p.map(k => PART[k].label).join('・') : ''].filter(Boolean).join('、');
+  return [w !== undefined ? `${w.toFixed(1)}kg` : '', p ? t('train') + p.map(k => PART[k].label).join(M.sep) : ''].filter(Boolean).join(M.descSep);
 }
 
 function deleteWeight(date) {
-  if (!confirm(`${fmtJP(date)} の記録（${dayDesc(date)}）を削除しますか？`)) return;
+  if (!confirm(t('confirmDeleteDay', { d: fmtJP(date), desc: dayDesc(date) }))) return;
   delete state.weights[date];
   delete state.workouts[date];
   if (editingDate === date) resetWeightForm();
   saveState();
   renderWeight();
-  toast('削除しました');
+  toast(t('deleted'));
 }
 function saveGoal() {
   const raw = $('goalInput').value.trim();
   const g = parseFloat(raw);
   let msg = '';
-  if (raw === '') msg = '目標体重を入力してください';
-  else if (isNaN(g)) msg = '数値を入力してください';
-  else if (g < 0) msg = '負の値は入力できません';
-  else if (g < LIMIT.wMin || g > LIMIT.wMax) msg = `${LIMIT.wMin}〜${LIMIT.wMax}kgの範囲で入力してください`;
-  else if (!/^\d+(\.\d)?$/.test(raw)) msg = '小数第1位までで入力してください';
+  if (raw === '') msg = t('errGoalEmpty');
+  else if (isNaN(g)) msg = t('errNum');
+  else if (g < 0) msg = t('errNeg');
+  else if (g < LIMIT.wMin || g > LIMIT.wMax) msg = t('errRange', { min: LIMIT.wMin, max: LIMIT.wMax, unit: 'kg' });
+  else if (!/^\d+(\.\d)?$/.test(raw)) msg = t('errDecimal');
   $('goalErr').textContent = msg;
   $('goalInput').classList.toggle('invalid', !!msg);
   if (msg) return;
   state.goalWeight = round1(g);
-  saveState(); renderWeight(); toast('目標体重を設定しました');
+  saveState(); renderWeight(); toast(t('goalSet'));
 }
 function clearGoal() {
   if (state.goalWeight === null) return;
-  if (!confirm('目標体重の設定を解除しますか？')) return;
+  if (!confirm(t('confirmGoalClear'))) return;
   state.goalWeight = null; $('goalInput').value = '';
-  saveState(); renderWeight(); toast('目標体重を解除しました');
+  saveState(); renderWeight(); toast(t('goalCleared'));
 }
 
 /* 上部のサマリー（最新・増減・目標まで） */
@@ -919,7 +1181,7 @@ function renderStats() {
   $('goalBar').style.display = 'none';
   if (!ds.length) {
     $('stLatest').innerHTML = '—<small>kg</small>'; $('stChange').textContent = '—';
-    $('stRemain').innerHTML = state.goalWeight !== null ? `<small>目標 ${state.goalWeight.toFixed(1)}kg</small>` : '<small>未設定</small>';
+    $('stRemain').innerHTML = state.goalWeight !== null ? `<small>${t('goalShort', { v: state.goalWeight.toFixed(1) })}</small>` : `<small>${t('notSet')}</small>`;
     return;
   }
   const start = state.weights[ds[0]], latest = state.weights[ds[ds.length - 1]];
@@ -928,20 +1190,20 @@ function renderStats() {
   $('stChange').innerHTML = `${signed(diff)}<small>kg</small>`;
   $('stChange').style.color = diff < 0 ? 'var(--ok)' : diff > 0 ? 'var(--danger)' : '';
 
-  if (state.goalWeight === null) { $('stRemain').innerHTML = '<small>未設定</small>'; return; }
+  if (state.goalWeight === null) { $('stRemain').innerHTML = `<small>${t('notSet')}</small>`; return; }
   const goal = state.goalWeight;
   // 減量目標（開始≧目標）なら「最新≦目標」で達成、増量目標なら逆
   const losing = start >= goal;
   const reached = losing ? latest <= goal : latest >= goal;
-  $('stRemain').innerHTML = reached ? '達成' : `${Math.abs(round1(latest - goal)).toFixed(1)}<small>kg</small>`;
+  $('stRemain').innerHTML = reached ? t('reached') : `${Math.abs(round1(latest - goal)).toFixed(1)}<small>kg</small>`;
   // 開始→目標のうち、どこまで来たかをバーで表示
   const span = start - goal;
   const pct = span === 0 ? 100 : Math.max(0, Math.min(100, (start - latest) / span * 100));
   $('goalBar').style.display = '';
   $('goalFill').style.width = pct + '%';
-  $('goalFrom').textContent = `開始 ${start.toFixed(1)}kg`;
+  $('goalFrom').textContent = t('startShort', { v: start.toFixed(1) });
   $('goalPct').textContent = `${Math.round(pct)}%`;
-  $('goalTo').textContent = `目標 ${goal.toFixed(1)}kg`;
+  $('goalTo').textContent = t('goalShort', { v: goal.toFixed(1) });
 }
 
 /** 体重記録がある日ごとに「前回記録との差」を計算 */
@@ -961,16 +1223,16 @@ function renderWeightList() {
   const ds = [...new Set([...Object.keys(state.weights), ...Object.keys(state.workouts)])].sort().reverse();
   const diffs = weightDiffs();
   ul.innerHTML = '';
-  if (!ds.length) { ul.innerHTML = '<li class="empty" style="display:block">まだ記録がありません</li>'; return; }
+  if (!ds.length) { ul.innerHTML = `<li class="empty" style="display:block">${t('noRecords')}</li>`; return; }
   for (const d of ds) {
     const w = state.weights[d], parts = state.workouts[d] || [];
     const li = document.createElement('li');
-    const diffTxt = diffs[d] === undefined || diffs[d] === null ? '' : `前回比 ${signed(diffs[d])}kg`;
-    const main = w !== undefined ? `<span class="wv">${w.toFixed(1)}<small>kg</small></span>` : '<span class="muted">体重なし</span>';
+    const diffTxt = diffs[d] === undefined || diffs[d] === null ? '' : t('vsPrev', { v: signed(diffs[d]) });
+    const main = w !== undefined ? `<span class="wv">${w.toFixed(1)}<small>kg</small></span>` : `<span class="muted">${t('noWeight')}</span>`;
     li.innerHTML = `<div class="grow"><div>${main} <span class="tags">${partTags(parts)}</span></div><div class="muted">${fmtJP(d, true)} ${diffTxt}</div></div>`;
-    const eb = document.createElement('button'); eb.className = 'icon-btn'; eb.type = 'button'; eb.textContent = '編集';
+    const eb = document.createElement('button'); eb.className = 'icon-btn'; eb.type = 'button'; eb.textContent = t('edit');
     eb.onclick = () => editWeight(d);
-    const db = document.createElement('button'); db.className = 'icon-btn del'; db.type = 'button'; db.textContent = '削除';
+    const db = document.createElement('button'); db.className = 'icon-btn del'; db.type = 'button'; db.textContent = t('del');
     db.onclick = () => deleteWeight(d);
     li.append(eb, db);
     ul.appendChild(li);
@@ -984,12 +1246,12 @@ function shiftMonth(ym, n) { const [y, m] = ym.split('-').map(Number); const d =
 function renderCalendar() {
   const [y, m] = calMonth.split('-').map(Number);
   const today = todayStr();
-  $('calLabel').textContent = `${y}年${m}月`;
+  $('calLabel').textContent = LANG === 'th' ? new Date(y, m - 1, 1).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' }) : `${y}年${m}月`;
   $('calNext').disabled = calMonth >= today.slice(0, 7);
   const diffs = weightDiffs();
   const first = new Date(y, m - 1, 1);
   const days = new Date(y, m, 0).getDate();
-  let html = '日月火水木金土'.split('').map((w, i) => `<div class="dow${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</div>`).join('');
+  let html = M.dow.map((w, i) => `<div class="dow${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</div>`).join('');
   for (let i = 0; i < first.getDay(); i++) html += '<div class="d blank"></div>';
   const count = Object.fromEntries(PARTS.map(p => [p.key, 0]));
   let trainDays = 0;
@@ -1011,14 +1273,14 @@ function renderCalendar() {
   $('calGrid').innerHTML = html;
   $('calLegend').innerHTML = PARTS.map(p => `<span><span class="tags"><i style="background:${p.color}">${p.short}</i></span> ${p.label}</span>`).join('');
   $('calSummary').textContent = trainDays
-    ? `この月のトレ：${trainDays}日（${PARTS.filter(p => count[p.key]).map(p => `${p.label}${count[p.key]}回`).join('・')}）`
-    : 'この月のトレ記録はまだありません';
+    ? t('monthTrain', { n: trainDays, list: PARTS.filter(p => count[p.key]).map(p => t('partCount', { p: p.label, n: count[p.key] })).join(M.sep) })
+    : t('noMonthTrain');
 }
 /* 折れ線グラフ */
 function renderChart() {
-  if (typeof Chart !== 'undefined') Chart.defaults.font.family = '"Zen Kaku Gothic New", sans-serif';
+  if (typeof Chart !== 'undefined') Chart.defaults.font.family = LANG === 'th' ? '"IBM Plex Sans Thai", sans-serif' : '"Zen Kaku Gothic New", sans-serif';
   const canvas = $('weightChart');
-  if (typeof Chart === 'undefined') { $('chartEmpty').textContent = 'グラフを表示できませんでした'; $('chartEmpty').style.display = ''; return; }
+  if (typeof Chart === 'undefined') { $('chartEmpty').textContent = t('chartFail'); $('chartEmpty').style.display = ''; return; }
   if (!$('tab-weight').classList.contains('active')) return; // 非表示中は描画しない
 
   const ds = sortedWeightDates();
@@ -1037,17 +1299,17 @@ function renderChart() {
     data.push(state.weights[d] !== undefined ? state.weights[d] : null);
   }
   const hasData = data.some(v => v !== null);
-  $('chartEmpty').textContent = 'この期間の記録はありません';
+  $('chartEmpty').textContent = t('chartEmpty');
   $('chartEmpty').style.display = hasData ? 'none' : '';
 
   const datasets = [{
-    label: '体重', data, borderColor: '#D4F25A', backgroundColor: '#D4F25A',
+    label: t('weight'), data, borderColor: '#D4F25A', backgroundColor: '#D4F25A',
     pointBackgroundColor: '#161C36', pointBorderColor: '#D4F25A', pointBorderWidth: 2,
     spanGaps: true, tension: 0.3, pointRadius: labels.length > 60 ? 1.5 : 3.5, pointHoverRadius: 6, borderWidth: 2.5,
   }];
   if (state.goalWeight !== null) {
     datasets.push({
-      label: `目標 ${state.goalWeight.toFixed(1)}kg`, data: labels.map(() => state.goalWeight),
+      label: t('goalShort', { v: state.goalWeight.toFixed(1) }), data: labels.map(() => state.goalWeight),
       borderColor: 'rgba(255,255,255,.5)', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0,
     });
   }
@@ -1069,7 +1331,7 @@ function renderChart() {
     },
     scales: {
       x: { ticks: { maxTicksLimit: 6, maxRotation: 0, color: 'rgba(255,255,255,.5)', font: { size: 11 },
-            callback: (v, i) => { const d = parseDate(labels[i]); return `${d.getMonth() + 1}/${d.getDate()}`; } },
+            callback: (v, i) => fmtShort(parseDate(labels[i])) },
            grid: { display: false }, border: { display: false } },
       y: { grace: '8%', border: { display: false }, grid: { color: 'rgba(255,255,255,.08)' },
            ticks: { maxTicksLimit: 5, color: 'rgba(255,255,255,.5)', font: { size: 11 }, callback: (v) => Number(v).toFixed(1) } },
@@ -1134,7 +1396,7 @@ function foodItems(date = foodDate) { return state.foods[date] || []; }
 
 function renderFood() {
   // 日付表示
-  $('fDateLabel').innerHTML = `${fmtJP(foodDate)}${foodDate === todayStr() ? '<span class="badge">今日</span>' : ''}`;
+  $('fDateLabel').innerHTML = `${fmtJP(foodDate)}${foodDate === todayStr() ? `<span class="badge">${t('today')}</span>` : ''}`;
   $('fDatePicker').value = foodDate;
 
   // 合計・小計を再計算
@@ -1154,17 +1416,17 @@ function renderFood() {
     card.classList.toggle('over', remain < 0);
     $('targetArea').innerHTML =
       `<div class="bar"><div style="width:${pct}%"></div></div>` +
-      `<div class="target-msg">${remain >= 0 ? `目標まであと ${fmtInt(remain)} kcal` : `目標を ${fmtInt(-remain)} kcal 超えています`}</div>` +
-      `<div class="muted" style="font-size:12.5px">目標 ${fmtInt(target)} kcal</div>`;
+      `<div class="target-msg">${remain >= 0 ? t('remain', { n: fmtInt(remain) }) : t('over', { n: fmtInt(-remain) })}</div>` +
+      `<div class="muted" style="font-size:12.5px">${t('targetSmall', { n: fmtInt(target) })}</div>`;
   } else {
     card.classList.remove('over');
-    $('targetArea').innerHTML = '<div class="muted" style="margin-top:8px;font-size:12.5px">「基礎代謝」タブで目標を計算すると、残りのカロリーがここに出ます</div>';
+    $('targetArea').innerHTML = `<div class="muted" style="margin-top:8px;font-size:12.5px">${t('targetHint')}</div>`;
   }
 
   // 区分ごとの一覧
   const list = $('foodList');
   list.innerHTML = '';
-  if (!items.length) { list.innerHTML = '<div class="empty">この日の記録はありません</div>'; }
+  if (!items.length) { list.innerHTML = `<div class="empty">${t('noDayRecords')}</div>`; }
   for (const c of CATS) {
     const catItems = items.filter(it => it.cat === c.key);
     if (!catItems.length) continue;
@@ -1177,7 +1439,7 @@ function renderFood() {
       const n = document.createElement('div'); n.className = 'name'; n.textContent = it.name; // textContentでXSS対策
       const k = document.createElement('div'); k.className = 'muted'; k.textContent = `${fmtInt(it.kcal)} kcal`;
       g.append(n, k);
-      const del = document.createElement('button'); del.type = 'button'; del.className = 'icon-btn del'; del.textContent = '削除';
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'icon-btn del'; del.textContent = t('del');
       del.onclick = () => deleteFood(it.id);
       li.append(g, del); ul.appendChild(li);
     }
@@ -1190,8 +1452,8 @@ function renderFavorites() {
   const box = $('favList');
   box.innerHTML = '';
   $('favHint').textContent = state.favorites.length
-    ? `タップすると、選択中の区分（${CAT_LABEL[$('fCat').value]}）に追加します`
-    : '食品を追加するときに「お気に入りにも保存する」を選ぶと、ここに並びます';
+    ? t('favHintHas', { c: CAT_LABEL[$('fCat').value] })
+    : t('favHintNone');
   for (const f of state.favorites) {
     const chip = document.createElement('div'); chip.className = 'chip';
     const b = document.createElement('button'); b.type = 'button';
@@ -1199,9 +1461,9 @@ function renderFavorites() {
     const kc = document.createElement('span'); kc.className = 'num'; kc.textContent = fmtInt(f.kcal); b.appendChild(kc);
     b.onclick = () => addFoodItem(f.name, f.kcal, $('fCat').value);
     const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×';
-    x.setAttribute('aria-label', `${f.name}をお気に入りから削除`);
+    x.setAttribute('aria-label', t('favRemoveAria', { n: f.name }));
     x.onclick = () => {
-      if (!confirm(`「${f.name}」をお気に入りから削除しますか？`)) return;
+      if (!confirm(t('confirmFavRemove', { n: f.name }))) return;
       state.favorites = state.favorites.filter(v => v.id !== f.id);
       saveState(); renderFavorites();
     };
@@ -1214,7 +1476,7 @@ function addFoodItem(name, kcal, cat) {
   state.foods[foodDate].push({ id: uid(), name, kcal, cat });
   saveState();
   renderFood();
-  toast(`${CAT_LABEL[cat]}に「${name}」を追加しました`);
+  toast(t('foodAdded', { c: CAT_LABEL[cat], n: name }));
 }
 
 function addFoodFromForm() {
@@ -1222,13 +1484,13 @@ function addFoodFromForm() {
   const raw = $('fKcal').value.trim();
   const kcal = parseFloat(raw);
   let ok = true;
-  if (!name) ok = setErr('fName', '食品名を入力してください') && ok;
-  else if (name.length > 50) ok = setErr('fName', '50文字以内で入力してください') && ok;
+  if (!name) ok = setErr('fName', t('errFoodName')) && ok;
+  else if (name.length > 50) ok = setErr('fName', t('errFoodLen')) && ok;
   else setErr('fName', '');
-  if (raw === '') ok = setErr('fKcal', 'カロリーを入力してください') && ok;
-  else if (isNaN(kcal)) ok = setErr('fKcal', '数値を入力してください') && ok;
-  else if (kcal < 0) ok = setErr('fKcal', '負の値は入力できません') && ok;
-  else if (kcal > LIMIT.kcalMax) ok = setErr('fKcal', `1品あたり${LIMIT.kcalMax}kcal以下で入力してください`) && ok;
+  if (raw === '') ok = setErr('fKcal', t('errKcalEmpty')) && ok;
+  else if (isNaN(kcal)) ok = setErr('fKcal', t('errNum')) && ok;
+  else if (kcal < 0) ok = setErr('fKcal', t('errNeg')) && ok;
+  else if (kcal > LIMIT.kcalMax) ok = setErr('fKcal', t('errKcalMax', { max: LIMIT.kcalMax })) && ok;
   else setErr('fKcal', '');
   if (!ok) return;
 
@@ -1252,8 +1514,8 @@ function deleteFood(id) {
   if (!arr.length) delete state.foods[date];
   saveState(); renderFood();
   // 誤操作に備えて「元に戻す」を用意
-  toast(`「${removed.name}」を削除しました`, {
-    action: '元に戻す',
+  toast(t('foodDeleted', { n: removed.name }), {
+    action: t('undo'),
     onAction: () => {
       if (!state.foods[date]) state.foods[date] = [];
       state.foods[date].splice(Math.min(idx, state.foods[date].length), 0, removed);
@@ -1284,7 +1546,7 @@ let photo = null;               // { b64, url }（縮小済みJPEG）
 
 function saveAiConf() {
   try { localStorage.setItem(AI_STORE, JSON.stringify(aiConf)); return true; }
-  catch (e) { toast('設定を保存できませんでした', { error: true }); return false; }
+  catch (e) { toast(t('confSaveFail'), { error: true }); return false; }
 }
 
 /** 写真を長辺1024pxのJPEGに縮小（通信量とAIの処理量を減らすため） */
@@ -1301,7 +1563,7 @@ function shrinkImage(file) {
       const dataUrl = c.toDataURL('image/jpeg', 0.85);
       resolve({ b64: dataUrl.split(',')[1], url: dataUrl });
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('この画像は読み込めませんでした')); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(t('imgFail'))); };
     img.src = url;
   });
 }
@@ -1311,17 +1573,13 @@ function setPhoto(p) {
   const img = $('photoPreview');
   img.hidden = !p; if (p) img.src = p.url; else img.removeAttribute('src');
   $('photoBtn').classList.toggle('has', !!p);
-  $('photoBtn').setAttribute('aria-label', p ? '写真を選び直す' : '料理の写真を選ぶ');
+  $('photoBtn').setAttribute('aria-label', p ? t('repickPhotoAria') : t('pickPhotoAria'));
 }
 function clearAi() { setPhoto(null); $('aiResult').innerHTML = ''; }
 
 /** Gemini API を呼び出して推定結果（JSON）を返す */
 async function estimateCalories({ b64, name, key = aiConf.key, model = aiConf.model || AI_DEFAULT_MODEL }) {
-  const prompt =
-    `あなたは管理栄養士です。${b64 ? '写真の料理' : '次の料理'}${name ? `（料理名：「${name}」）` : ''}の、写っている量（写真がなければ一般的な1人前）のカロリーを推定してください。` +
-    '写真がある場合は、器の大きさや量も考慮してください。日本の食品成分表の値を目安にします。' +
-    '料理名と写真が食い違う場合は、料理名を優先してください。食べ物が判別できない場合は kcal を 0 にして、note に理由を書いてください。' +
-    '料理名・内訳・注意はすべて日本語で書いてください。';
+  const prompt = M.aiPrompt(!!b64, name);
   const parts = [];
   if (b64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
   parts.push({ text: prompt });
@@ -1335,11 +1593,11 @@ async function estimateCalories({ b64, name, key = aiConf.key, model = aiConf.mo
       responseSchema: {
         type: 'OBJECT',
         properties: {
-          dish:  { type: 'STRING',  description: '料理名' },
-          kcal:  { type: 'INTEGER', description: '合計の推定カロリー（kcal）' },
-          items: { type: 'ARRAY', description: '主な内訳', items: {
+          dish:  { type: 'STRING',  description: 'dish name (in the language requested)' },
+          kcal:  { type: 'INTEGER', description: 'estimated total calories (kcal)' },
+          items: { type: 'ARRAY', description: 'main components', items: {
                    type: 'OBJECT', properties: { name: { type: 'STRING' }, kcal: { type: 'INTEGER' } }, required: ['name', 'kcal'] } },
-          note:  { type: 'STRING',  description: '量の仮定など、推定の前提を1〜2文で' },
+          note:  { type: 'STRING',  description: 'assumptions such as portion size, 1-2 sentences' },
         },
         required: ['dish', 'kcal', 'items', 'note'],
       },
@@ -1358,9 +1616,7 @@ async function estimateCalories({ b64, name, key = aiConf.key, model = aiConf.mo
       });
       return { res: r, data: await r.json().catch(() => ({})) };
     } catch (e) {
-      throw new Error(e.name === 'AbortError'
-        ? '60秒たっても応答がないため中止しました。AIの設定で「Flash-Lite」を選ぶと速くなります'
-        : '通信できませんでした。電波の状態を確認してください');
+      throw new Error(e.name === 'AbortError' ? t('timeout') : t('netFail'));
     } finally { clearTimeout(timer); }
   };
 
@@ -1372,19 +1628,19 @@ async function estimateCalories({ b64, name, key = aiConf.key, model = aiConf.mo
   }
   if (!res.ok) {
     const msg = (data.error && data.error.message) || '';
-    if (res.status === 400 && /api key/i.test(msg)) throw new Error('APIキーが正しくありません。AIの設定を確認してください');
-    if (res.status === 401 || res.status === 403) throw new Error('このAPIキーでは使えません。キーとGoogle AI Studioの設定を確認してください');
-    if (res.status === 404) throw new Error(`モデル「${model}」が見つかりません。AIの設定で別のモデルを選んでください`);
-    if (res.status === 429) throw new Error('無料枠の上限に達しました。しばらく待つか、AIの設定で別のモデルを選んでください');
-    throw new Error(`推定できませんでした（エラー ${res.status}）${msg ? '：' + msg : ''}`);
+    if (res.status === 400 && /api key/i.test(msg)) throw new Error(t('badKey'));
+    if (res.status === 401 || res.status === 403) throw new Error(t('keyForbidden'));
+    if (res.status === 404) throw new Error(t('noModel', { m: model }));
+    if (res.status === 429) throw new Error(t('quota'));
+    throw new Error(t('estFail', { s: res.status, m: msg ? ': ' + msg : '' }));
   }
   const text = ((data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [])
     .map(p => p.text || '').join('').replace(/^```(?:json)?\s*|\s*```$/g, '');
-  if (!text) throw new Error('AIが回答しませんでした。写真や料理名を変えて試してください');
+  if (!text) throw new Error(t('noAnswer'));
   let r;
-  try { r = JSON.parse(text); } catch (e) { throw new Error('AIの回答を読み取れませんでした。もう一度試してください'); }
+  try { r = JSON.parse(text); } catch (e) { throw new Error(t('parseFail')); }
   const kcal = Math.round(Number(r.kcal));
-  if (!isFinite(kcal) || kcal < 0 || kcal > LIMIT.kcalMax) throw new Error('推定値が範囲外でした。料理名を入れて試してください');
+  if (!isFinite(kcal) || kcal < 0 || kcal > LIMIT.kcalMax) throw new Error(t('outOfRange'));
   return {
     dish: String(r.dish || name || '').trim().slice(0, 50),
     kcal,
@@ -1398,7 +1654,7 @@ function renderAiResult(r) {
   const box = $('aiResult'); box.innerHTML = '';
   const wrap = document.createElement('div'); wrap.className = 'ai-result';
   const k = document.createElement('div'); k.className = 'ai-kcal';
-  k.textContent = `約 ${fmtInt(r.kcal)}`; const u = document.createElement('small'); u.textContent = 'kcal'; k.appendChild(u);
+  k.textContent = t('approx', { n: fmtInt(r.kcal) }) + ' '; const u = document.createElement('small'); u.textContent = 'kcal'; k.appendChild(u);
   const d = document.createElement('div'); d.className = 'ai-dish'; d.textContent = r.dish;
   wrap.append(k, d);
   if (r.items.length) {
@@ -1413,20 +1669,20 @@ function renderAiResult(r) {
   }
   if (r.note) { const n = document.createElement('div'); n.className = 'muted'; n.style.marginTop = '8px'; n.textContent = r.note; wrap.appendChild(n); }
   const h = document.createElement('div'); h.className = 'muted'; h.style.marginTop = '6px';
-  h.textContent = '食品名とカロリーに入れました。必要なら直してから「追加する」を押してください。推定は目安です。';
+  h.textContent = t('aiFilled');
   wrap.appendChild(h);
   box.appendChild(wrap);
 }
 
 async function runEstimate() {
-  if (!aiConf.key) { openAiSheet('まずAPIキーを設定してください'); return; }
+  if (!aiConf.key) { openAiSheet(t('needKey')); return; }
   const name = $('fName').value.trim();
-  if (!photo && !name) { $('aiHint').textContent = '写真を選ぶか、下の「食品名」に料理名を入れてください。'; $('aiHint').style.color = 'var(--danger)'; return; }
-  if (!navigator.onLine) { toast('オフラインのため推定できません', { error: true }); return; }
+  if (!photo && !name) { $('aiHint').textContent = t('needPhotoOrName'); $('aiHint').style.color = 'var(--danger)'; return; }
+  if (!navigator.onLine) { toast(t('offline'), { error: true }); return; }
   $('aiHint').style.color = '';
   const btn = $('aiRun'); btn.disabled = true;
   const t0 = Date.now();
-  const tick = () => { btn.textContent = `推定しています… ${Math.floor((Date.now() - t0) / 1000)}秒`; };
+  const tick = () => { btn.textContent = t('estimating', { s: Math.floor((Date.now() - t0) / 1000) }); };
   tick(); const iv = setInterval(tick, 1000);
   try {
     const r = await estimateCalories({ b64: photo && photo.b64, name });
@@ -1438,7 +1694,7 @@ async function runEstimate() {
     $('aiResult').innerHTML = '';
     toast(e.message, { error: true });
   } finally {
-    clearInterval(iv); btn.disabled = false; btn.textContent = 'カロリーを推定';
+    clearInterval(iv); btn.disabled = false; btn.textContent = t('aiRun');
   }
 }
 
@@ -1452,8 +1708,8 @@ function openAiSheet(msg) {
 function closeAiSheet() { $('aiSheetBg').classList.remove('show'); $('aiSheet').classList.remove('show'); }
 function readAiForm() {
   const key = $('aiKey').value.trim();
-  if (!key) { $('aiErr').textContent = 'APIキーを入力してください'; return false; }
-  if (/\s/.test(key) || key.length < 20) { $('aiErr').textContent = 'APIキーの形式が正しくないようです。コピーし直してください'; return false; }
+  if (!key) { $('aiErr').textContent = t('keyEmpty'); return false; }
+  if (/\s/.test(key) || key.length < 20) { $('aiErr').textContent = t('keyBad'); return false; }
   aiConf = { key, model: $('aiModel').value, v: 2 };
   $('aiErr').textContent = '';
   return saveAiConf();
@@ -1463,30 +1719,30 @@ $('photoBtn').addEventListener('click', () => $('photoInput').click());
 $('photoInput').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
-  try { setPhoto(await shrinkImage(f)); $('aiResult').innerHTML = ''; $('aiHint').style.color = ''; $('aiHint').textContent = '料理名もわかれば、下の「食品名」に入れると精度が上がります。'; }
+  try { setPhoto(await shrinkImage(f)); $('aiResult').innerHTML = ''; $('aiHint').style.color = ''; $('aiHint').textContent = t('photoHint'); }
   catch (err) { toast(err.message, { error: true }); }
 });
 $('aiRun').addEventListener('click', runEstimate);
 $('openAi').addEventListener('click', () => openAiSheet());
 $('aiClose').addEventListener('click', closeAiSheet);
 $('aiSheetBg').addEventListener('click', closeAiSheet);
-$('aiSave').addEventListener('click', () => { if (readAiForm()) { closeAiSheet(); toast('AIの設定を保存しました'); } });
+$('aiSave').addEventListener('click', () => { if (readAiForm()) { closeAiSheet(); toast(t('aiSaved')); } });
 $('aiTest').addEventListener('click', async () => {
   if (!readAiForm()) return;
-  const b = $('aiTest'); b.disabled = true; b.textContent = 'テストしています…';
+  const b = $('aiTest'); b.disabled = true; b.textContent = t('testing');
   const t0 = Date.now();
   try {
-    const r = await estimateCalories({ name: 'ご飯 茶碗1杯' });
+    const r = await estimateCalories({ name: t('testDish') });
     $('aiErr').textContent = '';
-    toast(`接続できました（${((Date.now() - t0) / 1000).toFixed(1)}秒／ご飯 茶碗1杯 ≒ ${fmtInt(r.kcal)} kcal）`);
+    toast(t('testOk', { s: ((Date.now() - t0) / 1000).toFixed(1), dish: t('testDish'), n: fmtInt(r.kcal) }));
   } catch (e) { $('aiErr').textContent = e.message; }
-  finally { b.disabled = false; b.textContent = '保存して接続をテスト'; }
+  finally { b.disabled = false; b.textContent = t('aiTest'); }
 });
 $('aiDelete').addEventListener('click', () => {
   if (!aiConf.key) { closeAiSheet(); return; }
-  if (!confirm('保存しているAPIキーを削除しますか？')) return;
+  if (!confirm(t('confirmKeyDelete'))) return;
   aiConf = {}; try { localStorage.removeItem(AI_STORE); } catch (e) {}
-  $('aiKey').value = ''; closeAiSheet(); toast('APIキーを削除しました');
+  $('aiKey').value = ''; closeAiSheet(); toast(t('keyDeleted'));
 });
 
 /* =========================================================
@@ -1500,7 +1756,7 @@ function fillBmrWeight() {
   const lw = latestWeight();
   if (lw) {
     $('bWeight').value = lw.value.toFixed(1);
-    $('bWeightSrc').textContent = `体重記録（${fmtJP(lw.date)}）の値を自動入力しました`;
+    $('bWeightSrc').textContent = t('autoWeight', { d: fmtJP(lw.date) });
   } else if (state.bmr && state.bmr.weight) {
     $('bWeight').value = state.bmr.weight;
     $('bWeightSrc').textContent = '';
@@ -1520,36 +1776,36 @@ function calcBMR(sex, age, height, weight, formula) {
 
 function checkRange(id, raw, min, max, unit, label) {
   const v = parseFloat(raw);
-  if (raw === '') return setErr(id, `${label}を入力してください`), NaN;
-  if (isNaN(v)) return setErr(id, '数値を入力してください'), NaN;
-  if (v < 0) return setErr(id, '負の値は入力できません'), NaN;
-  if (v < min || v > max) return setErr(id, `${min}〜${max}${unit}の範囲で入力してください`), NaN;
+  if (raw === '') return setErr(id, t('errInput', { label })), NaN;
+  if (isNaN(v)) return setErr(id, t('errNum')), NaN;
+  if (v < 0) return setErr(id, t('errNeg')), NaN;
+  if (v < min || v > max) return setErr(id, t('errRange', { min, max, unit })), NaN;
   setErr(id, '');
   return v;
 }
 
 function doCalc() {
   const sex = document.querySelector('input[name="sex"]:checked').value;
-  const age = checkRange('bAge', $('bAge').value.trim(), LIMIT.ageMin, LIMIT.ageMax, '歳', '年齢');
-  const height = checkRange('bHeight', $('bHeight').value.trim(), LIMIT.hMin, LIMIT.hMax, 'cm', '身長');
-  const weight = checkRange('bWeight', $('bWeight').value.trim(), LIMIT.wMin, LIMIT.wMax, 'kg', '体重');
+  const age = checkRange('bAge', $('bAge').value.trim(), LIMIT.ageMin, LIMIT.ageMax, t('uAge'), t('lAge'));
+  const height = checkRange('bHeight', $('bHeight').value.trim(), LIMIT.hMin, LIMIT.hMax, 'cm', t('lHeight'));
+  const weight = checkRange('bWeight', $('bWeight').value.trim(), LIMIT.wMin, LIMIT.wMax, 'kg', t('lWeight'));
   const defRaw = $('bDeficit').value.trim();
-  const deficit = defRaw === '' ? 0 : checkRange('bDeficit', defRaw, 0, LIMIT.defMax, 'kcal', '減らすカロリー');
+  const deficit = defRaw === '' ? 0 : checkRange('bDeficit', defRaw, 0, LIMIT.defMax, 'kcal', t('lDeficit'));
   if (defRaw === '') setErr('bDeficit', '');
   if ([age, height, weight, deficit].some(isNaN)) return;
-  if (!Number.isInteger(age)) { setErr('bAge', '年齢は整数で入力してください'); return; }
+  if (!Number.isInteger(age)) { setErr('bAge', t('errAgeInt')); return; }
 
   const formula = $('bFormula').value;
   const activity = $('bActivity').value;
   const bmr = Math.round(calcBMR(sex, age, height, weight, formula));
   const tdee = Math.round(bmr * parseFloat(activity));
   const target = Math.round(tdee - deficit);
-  if (bmr <= 0 || target <= 0) { toast('計算結果が不正です。入力値を確認してください', { error: true }); return; }
+  if (bmr <= 0 || target <= 0) { toast(t('calcBad'), { error: true }); return; }
 
   state.bmr = { sex, age, height, weight, formula, activity, deficit: Math.round(deficit), bmr, tdee, targetIntake: target, updatedAt: new Date().toISOString() };
   saveState();
   renderBmrResult();
-  toast('目標摂取カロリーを保存しました（食事タブで使われます）');
+  toast(t('targetSaved'));
   $('bmrResultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -1558,22 +1814,22 @@ function renderBmrResult() {
   // 上部パネル
   if (b && b.targetIntake) {
     $('bHeroNum').innerHTML = `${fmtInt(b.targetIntake)}<small>kcal</small>`;
-    $('bHeroSub').textContent = `基礎代謝 ${fmtInt(b.bmr)}kcal／消費 ${fmtInt(b.tdee)}kcal／1日 ${fmtInt(b.deficit)}kcal減`;
+    $('bHeroSub').textContent = t('heroSub', { b: fmtInt(b.bmr), t: fmtInt(b.tdee), d: fmtInt(b.deficit) });
   } else {
     $('bHeroNum').innerHTML = '—<small>kcal</small>';
-    $('bHeroSub').textContent = '下の項目を入力して計算すると、ここに目標が出ます。食事タブの残りカロリーにも使われます。';
+    $('bHeroSub').textContent = t('heroEmpty');
   }
   if (!b || !b.bmr) { $('bmrResultCard').style.display = 'none'; return; }
   $('bmrResultCard').style.display = '';
   $('rBmr').textContent = fmtInt(b.bmr);
   $('rTdee').textContent = fmtInt(b.tdee);
-  $('rTarget').textContent = b.targetIntake ? fmtInt(b.targetIntake) : '未設定';
+  $('rTarget').textContent = b.targetIntake ? fmtInt(b.targetIntake) : t('notSet');
   const when = b.updatedAt ? new Date(b.updatedAt) : null;
-  $('rMeta').textContent = `${FORMULA_LABEL[b.formula]}／${ACTIVITY_LABEL[b.activity]}／1日 ${fmtInt(b.deficit)}kcal 減` +
-    (when ? `（${when.getMonth() + 1}/${when.getDate()} 計算）` : '');
+  $('rMeta').textContent = t('rMeta', { f: FORMULA_LABEL[b.formula], a: ACTIVITY_LABEL[b.activity], d: fmtInt(b.deficit) }) +
+    (when ? t('calcOn', { date: fmtShort(when) }) : '');
   const warns = [];
-  if (b.targetIntake && b.targetIntake < b.bmr) warns.push('目標摂取カロリーが基礎代謝を下回っています。体調を崩すおそれがあるため、減らす量を見直すことをおすすめします。');
-  if (b.deficit > 1000) warns.push('1日1000kcalを超える削減は負担が大きくなりがちです。');
+  if (b.targetIntake && b.targetIntake < b.bmr) warns.push(t('warnBelowBmr'));
+  if (b.deficit > 1000) warns.push(t('warnBig'));
   $('rWarn').innerHTML = warns.map(w => `<div class="warnbox">${w}</div>`).join('');
   $('bClearTarget').style.display = b.targetIntake ? '' : 'none';
 }
@@ -1593,8 +1849,8 @@ function restoreBmrForm() {
 $('bCalc').addEventListener('click', doCalc);
 $('bWeight').addEventListener('input', () => { bmrWeightEdited = true; $('bWeightSrc').textContent = ''; });
 $('bClearTarget').addEventListener('click', () => {
-  if (!confirm('目標摂取カロリーを解除しますか？（食事タブの残りカロリー表示が消えます）')) return;
-  state.bmr.targetIntake = null; saveState(); renderBmrResult(); toast('解除しました');
+  if (!confirm(t('confirmClearTarget'))) return;
+  state.bmr.targetIntake = null; saveState(); renderBmrResult(); toast(t('cleared'));
 });
 
 /* =========================================================
@@ -1608,7 +1864,7 @@ function backupJSON() {
   saveState();
   return JSON.stringify({ app: 'genryo', exportedAt: state.lastBackupAt, ...state }, null, 2);
 }
-function afterBackup() { renderBackupInfo(); toast('バックアップしました。スマホの外（クラウド等）に保存してください'); }
+function afterBackup() { renderBackupInfo(); toast(t('backedUp')); }
 
 /* 共有シート経由（iPhoneなら「ファイルに保存」→iCloud Drive、AndroidならGoogleドライブ等） */
 async function exportShare() {
@@ -1616,10 +1872,10 @@ async function exportShare() {
   const file = new File([json], backupFileName(), { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: '減量管理バックアップ' });
+      await navigator.share({ files: [file], title: t('shareTitle') });
       afterBackup();
     } catch (e) {
-      if (e.name !== 'AbortError') toast('共有できませんでした。ダウンロードをお試しください', { error: true });
+      if (e.name !== 'AbortError') toast(t('shareFail'), { error: true });
     }
   } else {
     exportDownload(json); // 共有非対応ならダウンロードに切り替え
@@ -1644,21 +1900,21 @@ async function exportCopy() {
     // クリップボード非対応時は復元用テキスト欄に表示して手動コピーしてもらう
     $('importTextArea').style.display = '';
     $('importText').value = json; $('importText').select();
-    toast('自動コピーできませんでした。表示されたテキストを長押ししてコピーしてください', { error: true });
+    toast(t('copyFail'), { error: true });
   }
 }
 
 function importFromText(text) {
   let data;
   try { data = normalize(JSON.parse(text)); }
-  catch (e) { toast('バックアップの読み込みに失敗しました（形式が正しくありません）', { error: true }); return; }
-  const cnt = (s) => `体重 ${Object.keys(s.weights).length}件・トレ ${Object.keys(s.workouts).length}日・食事 ${Object.values(s.foods).reduce((n, a) => n + a.length, 0)}件・お気に入り ${s.favorites.length}件`;
-  if (!confirm(`次のデータで復元します。\n${cnt(data)}\n\n現在のデータ（${cnt(state)}）は置き換えられます。よろしいですか？`)) return;
+  catch (e) { toast(t('importFail'), { error: true }); return; }
+  const cnt = (s) => t('cnt', { w: Object.keys(s.weights).length, t: Object.keys(s.workouts).length, f: Object.values(s.foods).reduce((n, a) => n + a.length, 0), v: s.favorites.length });
+  if (!confirm(t('confirmImport', { a: cnt(data), b: cnt(state) }))) return;
   state = data;
   saveState();
   renderAll();
   closeSheet();
-  toast('復元しました');
+  toast(t('restored'));
 }
 
 $('exportShare').addEventListener('click', exportShare);
@@ -1670,16 +1926,16 @@ $('importFile').addEventListener('change', (e) => {
   const f = e.target.files[0]; if (!f) return;
   const reader = new FileReader();
   reader.onload = () => importFromText(String(reader.result));
-  reader.onerror = () => toast('ファイルを読み込めませんでした', { error: true });
+  reader.onerror = () => toast(t('fileReadFail'), { error: true });
   reader.readAsText(f);
   e.target.value = ''; // 同じファイルを再選択できるように
 });
 $('importTextBtn').addEventListener('click', () => { const a = $('importTextArea'); a.style.display = a.style.display === 'none' ? '' : 'none'; });
 $('importTextDo').addEventListener('click', () => { const t = $('importText').value.trim(); if (t) importFromText(t); });
 $('resetAll').addEventListener('click', () => {
-  if (!confirm('すべての記録を削除します。元に戻せません。よろしいですか？')) return;
-  if (!confirm('本当に削除しますか？（先にバックアップすることをおすすめします）')) return;
-  state = defaultState(); saveState(); renderAll(); closeSheet(); toast('すべて削除しました');
+  if (!confirm(t('confirmReset1'))) return;
+  if (!confirm(t('confirmReset2'))) return;
+  state = defaultState(); saveState(); renderAll(); closeSheet(); toast(t('resetDone'));
 });
 
 /* シートの開閉 */
@@ -1695,16 +1951,16 @@ function renderBackupInfo() {
   const last = state.lastBackupAt ? new Date(state.lastBackupAt) : null;
   const days = last ? daysBetween(toDateStr(last), todayStr()) : null;
   $('lastBackupText').textContent = last
-    ? `最終バックアップ：${last.getFullYear()}/${last.getMonth() + 1}/${last.getDate()}（${days === 0 ? '今日' : days + '日前'}）`
-    : '最終バックアップ：まだありません';
+    ? t('lastBackup', { d: last.toLocaleDateString(LOCALE), ago: days === 0 ? t('today') : t('daysAgo', { n: days }) })
+    : t('lastBackupNone');
   const need = hasAnyData() && (days === null || days >= BACKUP_REMIND_DAYS);
   $('backupBanner').classList.toggle('show', !!need);
   $('backupBannerText').textContent = days === null
-    ? '機種変更に備えて、バックアップを保存しておきましょう'
-    : `最後のバックアップから${days}日たちました`;
+    ? t('bannerFirst')
+    : t('bannerDays', { n: days });
   if (!storageOK) {
     $('backupBanner').classList.add('show');
-    $('backupBannerText').textContent = 'このブラウザではデータを保存できません（シークレットモードなど）。通常のモードで開いてください';
+    $('backupBannerText').textContent = t('bannerNoStorage');
   }
 }
 
@@ -1723,7 +1979,33 @@ function renderAll() {
   renderBackupInfo();
 }
 
+/* 言語に応じた初期表示 */
+$('fCat').innerHTML = CATS.map(c => `<option value="${c.key}">${c.label}</option>`).join('');
 $('fCat').value = guessCat();
+$('aiHint').textContent = t('aiHint');
+$('aiRun').textContent = t('aiRun');
+$('aiTest').textContent = t('aiTest');
+$('photoBtn').setAttribute('aria-label', t('pickPhotoAria'));
+if (LANG === 'th' && !state.bmr) $('bFormula').value = 'mifflin'; // 日本人向けの式はタイ語利用時の初期値にしない
+$('langBtn').textContent = M.langBtn;
+$('langBtn').lang = LANG === 'th' ? 'ja' : 'th';
+$('langBtn').addEventListener('click', () => {
+  try { localStorage.setItem(LANG_STORE, LANG === 'th' ? 'ja' : 'th'); } catch (e) {}
+  location.href = location.pathname; // ?lang= を外して開き直す
+});
+
+/* iPhone・iPadのSafariで開いているとき（ホーム画面から起動していないとき）だけ、追加を案内 */
+(() => {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  let dismissed = false; try { dismissed = localStorage.getItem('genryo-install-dismissed') === '1'; } catch (e) {}
+  $('installBanner').classList.toggle('show', ios && !standalone && !dismissed);
+  $('installClose').addEventListener('click', () => {
+    $('installBanner').classList.remove('show');
+    try { localStorage.setItem('genryo-install-dismissed', '1'); } catch (e) {}
+  });
+})();
+
 renderAll();
 // 日付が変わったまま開きっぱなしでも「今日」がずれないよう、画面復帰時に更新
 document.addEventListener('visibilitychange', () => {
