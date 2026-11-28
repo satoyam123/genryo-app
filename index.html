@@ -84,6 +84,7 @@
   .seg button{flex:1;border:0;background:transparent;padding:8px 0;border-radius:9px;font-size:13px;color:rgba(255,255,255,.7)}
   .seg button.on{background:var(--volt);color:var(--ink);font-weight:700}
   .chart-wrap{position:relative;height:210px;margin:0 -6px}
+  .chart-wrap canvas{position:absolute;inset:0;width:100%!important;height:100%!important} /* 枠いっぱいに固定し、はみ出し・縮みを防ぐ */
   .empty{color:var(--muted);font-size:13px;text-align:center;padding:18px 0}
   .chart-wrap .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 
@@ -1338,9 +1339,27 @@ function renderChart() {
     },
   };
 
-  if (chart) { chart.data.labels = labels; chart.data.datasets = datasets; chart.options = options; chart.update(); }
-  else chart = new Chart(canvas, { type: 'line', data: { labels, datasets }, options });
+  // 毎回作り直す（設定の差し替えや、起動直後の画面サイズ・画素密度の変化で描画がずれるのを防ぐ）
+  options.devicePixelRatio = window.devicePixelRatio || 1;
+  if (chart) chart.destroy();
+  chart = new Chart(canvas, { type: 'line', data: { labels, datasets }, options });
 }
+
+/* 画面サイズ・画素密度が変わったとき、アプリに戻ったときにグラフを描き直す */
+let chartTimer = null;
+function redrawChartSoon() { clearTimeout(chartTimer); chartTimer = setTimeout(renderChart, 150); }
+window.addEventListener('resize', redrawChartSoon);
+window.addEventListener('orientationchange', redrawChartSoon);
+window.addEventListener('pageshow', redrawChartSoon);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') redrawChartSoon(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawChartSoon);
+(function watchDpr() {
+  if (!window.matchMedia) return;
+  const mq = matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+  const onChange = () => { redrawChartSoon(); watchDpr(); };
+  if (mq.addEventListener) mq.addEventListener('change', onChange, { once: true });
+  else if (mq.addListener) mq.addListener(onChange);
+})();
 
 function renderWeight() {
   renderStats();
