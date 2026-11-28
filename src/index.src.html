@@ -1964,6 +1964,12 @@ function renderAll() {
   renderBackupInfo();
 }
 
+/* 入力し直したら、その欄のエラー表示を消す */
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if (el.id && el.classList.contains('invalid') && $(el.id + 'Err')) setErr(el.id, '');
+});
+
 /* 言語に応じた初期表示 */
 $('fCat').innerHTML = CATS.map(c => `<option value="${c.key}">${c.label}</option>`).join('');
 $('fCat').value = guessCat();
