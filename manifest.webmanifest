@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "減量管理 / บันทึกลดน้ำหนัก",
-  "short_name": "減量管理",
+  "name": "BURN!!",
+  "short_name": "BURN!!",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -20,6 +20,6 @@
       "purpose": "any maskable"
     }
   ],
-  "description": "体重・食事・ジムトレの記録 / บันทึกน้ำหนัก อาหาร และการเทรน",
+  "description": "食事・体重・トレーニングの記録とAIコーチ / บันทึกอาหาร น้ำหนัก การเทรน และโค้ช AI",
   "lang": "ja"
 }
