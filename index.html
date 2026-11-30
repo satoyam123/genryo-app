@@ -37,7 +37,7 @@
   html,body{margin:0;padding:0}
   body{
     font-family:var(--f-body); background:var(--paper); color:var(--text); line-height:1.55; font-size:15px;
-    padding-bottom:calc(150px + env(safe-area-inset-bottom));
+    padding-bottom:calc(104px + env(safe-area-inset-bottom));
     -webkit-tap-highlight-color:transparent; overflow-x:clip;
   }
   button{font:inherit;cursor:pointer;color:inherit}
@@ -228,27 +228,30 @@
   .banner .btn.small{min-height:40px;background:var(--warn);font-size:13px}
 
   /* ---------- 下部ナビ：ダイヤル ----------
-     中央の丸ボタン（つまみ）の周りに4つの画面を円形に並べ、左右のスワイプで回す。
-     真上に来た画面が選択中。左右の2つは隣の画面、真下の1つはバーの下に隠れる。 */
-  :root{--dial-cy:44px;--dial-r:64px;--dial-h:140px}
-  nav.dial{position:fixed;left:0;right:0;bottom:0;z-index:20;height:calc(var(--dial-h) + env(safe-area-inset-bottom));overflow:hidden;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
-  .dial-bar{position:absolute;left:0;right:0;bottom:0;height:calc(72px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);pointer-events:auto}
-  .dial-hill{position:absolute;left:50%;bottom:calc(var(--dial-cy) + env(safe-area-inset-bottom));width:196px;height:196px;transform:translate(-50%,50%);border-radius:50%;background:var(--surface);border:1px solid var(--line);pointer-events:auto}
-  .dial-ring{position:absolute;left:50%;bottom:calc(var(--dial-cy) + env(safe-area-inset-bottom));width:0;height:0}
-  .dial-item{position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;border:0;background:transparent;padding:0;color:var(--muted);pointer-events:auto;display:flex;flex-direction:column;align-items:center}
-  .dial-item .di-ic{width:44px;height:44px;border-radius:50%;background:var(--field);display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s,transform .15s}
+     ふだんはネイビーの丸ボタン（つまみ）だけを表示。押すと半円が開き、
+     押したまま左右にスワイプすると回って、真上の画面に切り替わる。
+     タップすると開いたままになり、周りのアイコンをタップして選べる。 */
+  :root{--dial-cy:calc(46px + env(safe-area-inset-bottom));--dial-r:88px}
+  nav.dial{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(210px + env(safe-area-inset-bottom));pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+  .dial-shade{position:fixed;inset:0;z-index:29;background:rgba(22,28,54,.22);opacity:0;pointer-events:none;transition:opacity .2s}
+  body.dial-open .dial-shade{opacity:1;pointer-events:auto}
+  .dial-hill{position:absolute;left:50%;bottom:var(--dial-cy);width:272px;height:272px;margin:0 0 -136px -136px;border-radius:50%;background:var(--surface);box-shadow:0 -8px 28px rgba(22,28,54,.22);transform:scale(.25);opacity:0;transition:transform .24s cubic-bezier(.2,.9,.25,1.1),opacity .14s;pointer-events:none}
+  body.dial-open .dial-hill{transform:none;opacity:1;pointer-events:auto}
+  .dial-ring{position:absolute;left:50%;bottom:var(--dial-cy);width:0;height:0}
+  .dial-item{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border:0;background:transparent;padding:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;transition:opacity .15s}
+  body:not(.dial-open) .dial-item{opacity:0 !important;pointer-events:none !important}
+  .dial-item .di-ic{width:46px;height:46px;border-radius:50%;background:var(--field);display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s,transform .15s}
   .dial-item svg{width:22px;height:22px}
-  .dial-item .di-l{font-size:11px;line-height:1.2;margin-top:3px;white-space:nowrap;opacity:0;transition:opacity .15s}
-  .dial-item.side .di-l{opacity:1}
-  .dial-item.on .di-ic{background:var(--volt);color:var(--ink);transform:scale(1.12)}
-  .dial-knob{position:absolute;left:50%;bottom:calc(var(--dial-cy) + env(safe-area-inset-bottom));width:72px;height:72px;margin-left:-36px;margin-bottom:-36px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:0 0 0 4px var(--surface),0 0 0 6px var(--volt),0 6px 16px rgba(22,28,54,.25);pointer-events:auto;padding:0 4px;line-height:1.1}
-  .dial-knob #dialKnobLabel{max-width:46px;text-align:center;overflow:hidden}
-  .dial-knob .dk-arrow{color:var(--volt);font-size:16px;opacity:.85}
-  nav.dial.dragging .dial-knob{transform:scale(.96)}
-  @media (min-width:700px){.dial-hill{width:220px;height:220px}}
+  .dial-item .di-l{font-size:11px;line-height:1.2;margin-top:3px;white-space:nowrap}
+  .dial-item.on .di-ic{background:var(--volt);color:var(--ink);transform:scale(1.15)}
+  .dial-item.on .di-l{color:var(--ink);font-weight:700}
+  .dial-knob{position:absolute;left:50%;bottom:var(--dial-cy);width:66px;height:66px;margin:0 0 -33px -33px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 0 0 3px var(--volt),0 8px 20px rgba(22,28,54,.35);pointer-events:auto;padding:0;transition:transform .12s}
+  .dial-knob svg{width:22px;height:22px;color:var(--volt)}
+  .dial-knob #dialKnobLabel{font-size:10.5px;font-weight:700;line-height:1.1;max-width:58px;overflow:hidden;white-space:nowrap}
+  .dial-knob:active,nav.dial.dragging .dial-knob{transform:scale(.94)}
 
 
-  #toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;z-index:40;display:none;align-items:center;gap:14px;max-width:92vw;box-shadow:0 8px 24px rgba(22,28,54,.25)}
+  #toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;z-index:40;display:none;align-items:center;gap:14px;max-width:92vw;box-shadow:0 8px 24px rgba(22,28,54,.25)}
   #toast.show{display:flex}
   #toast.error{background:var(--danger)}
   #toast button{background:transparent;border:0;color:var(--volt);font-weight:700;font-size:14px;padding:0;white-space:nowrap}
@@ -320,7 +323,6 @@
   .stat-row b{font-weight:600;text-align:right;font-size:14px}
   .coach-out{white-space:pre-wrap;background:var(--field);border-radius:14px;padding:14px;margin-top:12px;font-size:14.5px;line-height:1.75}
   .hero-num.text{font-family:var(--f-body);font-size:30px;font-weight:700;line-height:1.2}
-  :root{--dial-r:70px}
 </style>
 </head>
 <body>
@@ -742,6 +744,12 @@
       </details>
 
       <details class="panel fold">
+        <summary><h2 data-i18n="fbTitle">操作音とバイブ</h2></summary>
+        <label class="check"><input type="checkbox" id="fbSound"> <span data-i18n="fbSound">画面を切り替えるときに「カチッ」と音を鳴らす</span></label>
+        <label class="check"><input type="checkbox" id="fbVib"> <span data-i18n="fbVib">画面を切り替えるときに軽く振動する</span></label>
+      </details>
+
+      <details class="panel fold">
         <summary><h2 data-i18n="language">言語</h2><span class="fold-meta" id="langSummary"></span></summary>
         <div class="seg light" id="langSeg" style="margin-top:12px">
           <button type="button" data-lang="ja" lang="ja">日本語</button>
@@ -800,8 +808,8 @@
 </main>
 
 <!-- 下部ナビ：左右にスワイプして回す「ダイヤル」。中央の丸ボタンに今の画面名を表示 -->
+<div class="dial-shade" id="dialShade"></div>
 <nav class="dial" id="dial" aria-label="画面の切り替え" data-i18n-aria="dialAria">
-  <div class="dial-bar"></div>
   <div class="dial-hill"></div>
   <div class="dial-ring" id="dialRing">
     <button type="button" class="dial-item" data-tab="food"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg></span><span class="di-l" data-i18n="navFood">食事</span></button>
@@ -811,7 +819,7 @@
     <button type="button" class="dial-item" data-tab="bmr"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="di-l" data-i18n="navBmr">基礎代謝</span></button>
     <button type="button" class="dial-item" data-tab="settings"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="di-l" data-i18n="navSettings">設定</span></button>
   </div>
-  <button type="button" class="dial-knob" id="dialKnob"><span class="dk-arrow" aria-hidden="true">‹</span><span id="dialKnobLabel"></span><span class="dk-arrow" aria-hidden="true">›</span></button>
+  <button type="button" class="dial-knob" id="dialKnob" aria-expanded="false"><span id="dialKnobIcon" aria-hidden="true"></span><span id="dialKnobLabel"></span></button>
 </nav>
 
 <div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastAct"></button></div>
@@ -909,13 +917,14 @@ const STATIC_TH = {
   contestDateAria: 'วันแข่ง', goalTitle: 'เป้าหมายและน้ำหนักเป้าหมาย', purpose: 'เป้าหมาย',
   gCut: 'ลดน้ำหนัก', gContest: 'ลดเพื่อแข่ง', gBulk: 'เพิ่มน้ำหนัก', goalWeightKg: 'น้ำหนักเป้าหมาย (kg)',
   contestHint: 'ตั้งวันแข่งได้ที่แท็บ "ประเมิน"', navTrain: 'เทรน', navEval: 'ประเมิน',
+  fbTitle: 'เสียงและการสั่น', fbSound: 'มีเสียง "แกร๊ก" เมื่อสลับหน้า', fbVib: 'สั่นเบาๆ เมื่อสลับหน้า',
 };
 
 /* プログラムから出す文言（{名前} は差し込み） */
 const MSG = {
   ja: {
-    dialKnobAria: '画面を切り替える（左右にスワイプ、またはタップで次の画面）',
-    dialHint: '下の丸いボタンを左右にスワイプすると、画面を切り替えられます',
+    dialKnobAria: '画面を切り替える（押したまま左右にスワイプ、またはタップして選ぶ）',
+    dialHint: '下の丸いボタンを押したまま左右にスワイプすると、画面を切り替えられます。タップして選ぶこともできます',
     tabNames: { food: '食事', weight: '体重', train: 'トレ', eval: '評価', bmr: '代謝', settings: '設定' },
     gTypes: { cut: '減量', contest: 'ボディビル大会減量', bulk: '増量' },
     machines: { treadmill: 'トレッドミル', stairs: '階段' },
@@ -1049,8 +1058,8 @@ const MSG = {
     bannerNoStorage: 'このブラウザではデータを保存できません（シークレットモードなど）。通常のモードで開いてください',
   },
   th: {
-    dialKnobAria: 'สลับหน้า (ปัดซ้าย-ขวา หรือแตะเพื่อไปหน้าถัดไป)',
-    dialHint: 'ปัดปุ่มวงกลมด้านล่างไปทางซ้าย-ขวาเพื่อสลับหน้า',
+    dialKnobAria: 'สลับหน้า (กดค้างแล้วปัดซ้าย-ขวา หรือแตะเพื่อเลือก)',
+    dialHint: 'กดปุ่มวงกลมด้านล่างค้างไว้แล้วปัดซ้าย-ขวาเพื่อสลับหน้า หรือแตะแล้วเลือกก็ได้',
     tabNames: { food: 'อาหาร', weight: 'น้ำหนัก', train: 'เทรน', eval: 'ประเมิน', bmr: 'BMR', settings: 'ตั้งค่า' },
     gTypes: { cut: 'ลดน้ำหนัก', contest: 'ลดน้ำหนักเพื่อแข่งเพาะกาย', bulk: 'เพิ่มน้ำหนัก' },
     machines: { treadmill: 'ลู่วิ่ง', stairs: 'เครื่องขึ้นบันได' },
@@ -1426,7 +1435,7 @@ function showTab(name, opt = {}) {
   currentTab = name;
   try { sessionStorage.setItem(TAB_STORE, name); } catch (e) {}
   document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
-  if (!opt.fromDial) dialTo(TABS.indexOf(name));
+  if (!opt.fromDial && !dialOpen) dialTo(TABS.indexOf(name));
   if (name === 'weight') renderWeight();
   if (name === 'food') renderFood();
   if (name === 'train') renderTraining();
@@ -1456,6 +1465,8 @@ function layoutDial() {
     el.setAttribute('aria-current', i === active ? 'page' : 'false');
   });
   $('dialKnobLabel').textContent = M.tabNames[TABS[active]];
+  const svg = document.querySelector(`.dial-item[data-tab="${TABS[active]}"] svg`);
+  if (svg && $('dialKnobIcon').dataset.tab !== TABS[active]) { $('dialKnobIcon').innerHTML = svg.outerHTML; $('dialKnobIcon').dataset.tab = TABS[active]; }
 }
 function dialTo(index) {
   const base = -index * DIAL_STEP;
@@ -1470,14 +1481,49 @@ function dialTo(index) {
   };
   dialAnim = requestAnimationFrame(step);
 }
+/* 切り替え時の「カチッ」という音と軽い振動（設定でオン／オフ） */
+const FB_STORE = 'genryo-feedback';
+let fb = (() => { try { return { sound: true, vib: true, ...JSON.parse(localStorage.getItem(FB_STORE) || '{}') }; } catch (e) { return { sound: true, vib: true }; } })();
+let audioCtx = null, clickBuf = null;
+function tick() {
+  if (fb.vib) { try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} }
+  if (!fb.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!clickBuf) {
+      // 短いノイズを急に減衰させて、機械的な「カチッ」という音を作る
+      const len = Math.floor(audioCtx.sampleRate * 0.018);
+      clickBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = clickBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+    }
+    const src = audioCtx.createBufferSource(), hp = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    src.buffer = clickBuf; hp.type = 'highpass'; hp.frequency.value = 2200; g.gain.value = 0.55;
+    src.connect(hp).connect(g).connect(audioCtx.destination); src.start();
+  } catch (e) { /* 音が出せない環境では何もしない */ }
+}
+
+let dialOpen = false;
+function setDialOpen(open) {
+  dialOpen = open;
+  document.body.classList.toggle('dial-open', open);
+  $('dialKnob').setAttribute('aria-expanded', String(open));
+  if (open) layoutDial();
+  else dialTo(TABS.indexOf(currentTab)); // 選ばずに閉じたら、今の画面に戻す
+}
 (() => {
   const dial = $('dial');
   let drag = null;
-  const next = (d) => showTab(TABS[mod(TABS.indexOf(currentTab) + d, TABS.length)]);
+  const select = (tab) => { if (tab !== currentTab) tick(); showTab(tab); setTimeout(() => setDialOpen(false), 160); };
   dial.addEventListener('pointerdown', (e) => {
     if (e.button !== undefined && e.button !== 0) return;
+    const onKnob = !!e.target.closest('.dial-knob');
+    if (!dialOpen && !onKnob) return;
+    e.preventDefault();
     cancelAnimationFrame(dialAnim);
-    drag = { id: e.pointerId, x0: e.clientX, rot0: dialRot, moved: false, target: e.target, last: dialIndexAt(dialRot) };
+    drag = { id: e.pointerId, x0: e.clientX, rot0: dialRot, moved: false, target: e.target, last: dialIndexAt(dialRot), wasOpen: dialOpen };
+    if (!dialOpen) setDialOpen(true);
     try { dial.setPointerCapture(e.pointerId); } catch (err) {}
   });
   dial.addEventListener('pointermove', (e) => {
@@ -1488,31 +1534,40 @@ function dialTo(index) {
     dialRot = drag.rot0 + dx * (DIAL_STEP / DIAL_PX_PER_STEP);
     layoutDial();
     const idx = dialIndexAt(dialRot);
-    if (idx !== drag.last) { drag.last = idx; try { navigator.vibrate && navigator.vibrate(8); } catch (err) {} }
+    if (idx !== drag.last) { drag.last = idx; tick(); }
   });
   const end = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null; dial.classList.remove('dragging');
-    if (!d.moved) {
-      const item = d.target.closest && d.target.closest('.dial-item');
-      if (item) showTab(item.dataset.tab);
-      else if (d.target.closest && d.target.closest('.dial-knob')) next(1);
+    if (d.moved) {
+      // スワイプして離したら、真上の画面に決めて閉じる
+      const idx = dialIndexAt(dialRot);
+      dialTo(idx);
+      if (TABS[idx] !== currentTab) showTab(TABS[idx], { fromDial: true });
+      setTimeout(() => setDialOpen(false), 200);
+      try { localStorage.setItem('genryo-dial-learned2', '1'); } catch (err) {}
       return;
     }
-    const idx = dialIndexAt(dialRot);
-    dialTo(idx);
-    if (TABS[idx] !== currentTab) showTab(TABS[idx], { fromDial: true });
-    try { localStorage.setItem('genryo-dial-learned', '1'); } catch (err) {}
+    // タップ：アイコンならその画面へ。開いていた状態でつまみをタップしたら閉じる
+    const item = d.target.closest && d.target.closest('.dial-item');
+    if (item) { select(item.dataset.tab); return; }
+    if (d.target.closest && d.target.closest('.dial-knob') && d.wasOpen) setDialOpen(false);
   };
   dial.addEventListener('pointerup', end);
-  dial.addEventListener('pointercancel', end);
+  dial.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.id) { drag = null; dial.classList.remove('dragging'); setDialOpen(false); } });
+  $('dialShade').addEventListener('click', () => setDialOpen(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dialOpen) setDialOpen(false); });
+  // キーボード操作：つまみで Enter／Space で開閉、←→ で切り替え
   $('dialKnob').addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); next(e.key === 'ArrowRight' ? 1 : -1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault(); tick();
+      showTab(TABS[mod(TABS.indexOf(currentTab) + (e.key === 'ArrowRight' ? 1 : -1), TABS.length)]);
+    }
   });
   dial.addEventListener('click', (e) => {
-    if (e.detail !== 0) return; // マウス・タッチは pointerup で処理済み
+    if (e.detail !== 0) return; // マウス・タッチは pointer イベントで処理済み
     const item = e.target.closest('.dial-item');
-    if (item) showTab(item.dataset.tab); else if (e.target.closest('.dial-knob')) next(1);
+    if (item) select(item.dataset.tab); else if (e.target.closest('.dial-knob')) setDialOpen(!dialOpen);
   });
 })();
 
@@ -2482,7 +2537,13 @@ function renderSettings() {
   $('goalSummary').textContent = state.goalWeight !== null ? `${M.gTypes[state.goalType]}・${state.goalWeight.toFixed(1)}kg` : `${M.gTypes[state.goalType]}・${t('goalNotSet')}`;
   $('langSummary').textContent = t('langName');
   $('aiSummary').textContent = aiConf.key ? t('aiKeySet') : t('aiKeyNotSet');
+  $('fbSound').checked = fb.sound; $('fbVib').checked = fb.vib;
 }
+['fbSound', 'fbVib'].forEach(id => $(id).addEventListener('change', () => {
+  fb = { sound: $('fbSound').checked, vib: $('fbVib').checked };
+  try { localStorage.setItem(FB_STORE, JSON.stringify(fb)); } catch (e) {}
+  tick(); // 設定の確認用に一度鳴らす
+}));
 $('goalType').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-g]'); if (!b) return;
   goalTypeDraft = b.dataset.g;
@@ -2665,7 +2726,7 @@ swTick();
   dialRot = -TABS.indexOf(currentTab) * DIAL_STEP;
   showTab(currentTab, { keepScroll: true });
   layoutDial();
-  let learned = false; try { learned = localStorage.getItem('genryo-dial-learned') === '1'; } catch (e) {}
+  let learned = false; try { learned = localStorage.getItem('genryo-dial-learned2') === '1'; } catch (e) {}
   if (!learned) setTimeout(() => toast(t('dialHint')), 800);
 })();
 // 日付が変わっても開きっぱなしのとき、画面に戻ったら「今日」を更新
