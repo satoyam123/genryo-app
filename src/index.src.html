@@ -37,7 +37,7 @@
   html,body{margin:0;padding:0}
   body{
     font-family:var(--f-body); background:var(--paper); color:var(--text); line-height:1.55; font-size:15px;
-    padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 20px);
+    padding-bottom:calc(150px + env(safe-area-inset-bottom));
     -webkit-tap-highlight-color:transparent; overflow-x:clip;
   }
   button{font:inherit;cursor:pointer;color:inherit}
@@ -83,6 +83,14 @@
   .seg{display:flex;background:rgba(255,255,255,.08);border-radius:12px;padding:3px;gap:2px;margin:18px 0 10px}
   .seg button{flex:1;border:0;background:transparent;padding:8px 0;border-radius:9px;font-size:13px;color:rgba(255,255,255,.7)}
   .seg button.on{background:var(--volt);color:var(--ink);font-weight:700}
+  .seg.light{background:var(--field)}
+  .seg.light button{color:var(--muted);min-height:44px;font-size:15px}
+  .seg.light button.on{background:var(--ink);color:#fff}
+  .hero-title{font-size:30px;font-weight:700;line-height:1.2;margin-top:2px}
+  .panel .info{font-size:13px;color:var(--muted);background:var(--field);border-radius:14px;padding:12px;margin-top:10px;line-height:1.7}
+  .panel .info b{color:var(--text)}
+  .panel hr{border:0;border-top:1px solid var(--line);margin:18px 0 2px}
+  .panel a{color:var(--focus)}
   .chart-wrap{position:relative;height:210px;margin:0 -6px}
   .chart-wrap canvas{position:absolute;inset:0;width:100%!important;height:100%!important} /* 枠いっぱいに固定し、はみ出し・縮みを防ぐ */
   .empty{color:var(--muted);font-size:13px;text-align:center;padding:18px 0}
@@ -199,7 +207,6 @@
   .ai-items{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
   .ai-items li{display:flex;justify-content:space-between;padding:3px 0;border-top:1px dashed var(--line)}
   .ai-items li span:last-child{font-family:var(--f-num);font-size:15px}
-  .sheet a{color:var(--focus)}
 
   /* ---------- 基礎代謝 ---------- */
   .radio{display:flex;gap:8px}
@@ -220,28 +227,28 @@
   .banner.show{display:flex}
   .banner .btn.small{min-height:40px;background:var(--warn);font-size:13px}
 
-  /* ---------- 下部ナビ（Androidの操作感に合わせたピル型表示） ---------- */
-  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-  nav.tabs .in{display:flex;max-width:640px;margin:0 auto}
-  nav.tabs button{flex:1;height:var(--navh);border:0;background:transparent;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-  nav.tabs .ic{width:60px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;transition:background .2s}
-  nav.tabs svg{width:22px;height:22px}
-  nav.tabs button.on{color:var(--ink);font-weight:700}
-  nav.tabs button.on .ic{background:var(--volt)}
+  /* ---------- 下部ナビ：ダイヤル ----------
+     中央の丸ボタン（つまみ）の周りに4つの画面を円形に並べ、左右のスワイプで回す。
+     真上に来た画面が選択中。左右の2つは隣の画面、真下の1つはバーの下に隠れる。 */
+  :root{--dial-cy:44px;--dial-r:64px;--dial-h:140px}
+  nav.dial{position:fixed;left:0;right:0;bottom:0;z-index:20;height:calc(var(--dial-h) + env(safe-area-inset-bottom));overflow:hidden;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
+  .dial-bar{position:absolute;left:0;right:0;bottom:0;height:calc(72px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);pointer-events:auto}
+  .dial-hill{position:absolute;left:50%;bottom:calc(var(--dial-cy) + env(safe-area-inset-bottom));width:196px;height:196px;transform:translate(-50%,50%);border-radius:50%;background:var(--surface);border:1px solid var(--line);pointer-events:auto}
+  .dial-ring{position:absolute;left:50%;bottom:calc(var(--dial-cy) + env(safe-area-inset-bottom));width:0;height:0}
+  .dial-item{position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;border:0;background:transparent;padding:0;color:var(--muted);pointer-events:auto;display:flex;flex-direction:column;align-items:center}
+  .dial-item .di-ic{width:44px;height:44px;border-radius:50%;background:var(--field);display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s,transform .15s}
+  .dial-item svg{width:22px;height:22px}
+  .dial-item .di-l{font-size:11px;line-height:1.2;margin-top:3px;white-space:nowrap;opacity:0;transition:opacity .15s}
+  .dial-item.side .di-l{opacity:1}
+  .dial-item.on .di-ic{background:var(--volt);color:var(--ink);transform:scale(1.12)}
+  .dial-knob{position:absolute;left:50%;bottom:calc(var(--dial-cy) + env(safe-area-inset-bottom));width:72px;height:72px;margin-left:-36px;margin-bottom:-36px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:0 0 0 4px var(--surface),0 0 0 6px var(--volt),0 6px 16px rgba(22,28,54,.25);pointer-events:auto;padding:0 4px;line-height:1.1}
+  .dial-knob #dialKnobLabel{max-width:46px;text-align:center;overflow:hidden}
+  .dial-knob .dk-arrow{color:var(--volt);font-size:16px;opacity:.85}
+  nav.dial.dragging .dial-knob{transform:scale(.96)}
+  @media (min-width:700px){.dial-hill{width:220px;height:220px}}
 
-  /* ---------- バックアップシート ---------- */
-  .sheet-bg{position:fixed;inset:0;background:rgba(22,28,54,.45);z-index:30;display:none}
-  .sheet-bg.show{display:block}
-  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#fff;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-height:88vh;overflow:auto;visibility:hidden}
-  .sheet.show{transform:none;visibility:visible}
-  .sheet::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 14px}
-  .sheet h2{margin:0 0 2px;font-size:18px}
-  .sheet .info{font-size:13px;color:var(--muted);background:var(--field);border-radius:14px;padding:12px;margin-top:12px;line-height:1.7}
-  .sheet .info b{color:var(--text)}
-  .sheet hr{border:0;border-top:1px solid var(--line);margin:18px 0 2px}
-  .sheet .btn{margin-top:10px}
 
-  #toast{position:fixed;left:50%;bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;z-index:40;display:none;align-items:center;gap:14px;max-width:92vw;box-shadow:0 8px 24px rgba(22,28,54,.25)}
+  #toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;z-index:40;display:none;align-items:center;gap:14px;max-width:92vw;box-shadow:0 8px 24px rgba(22,28,54,.25)}
   #toast.show{display:flex}
   #toast.error{background:var(--danger)}
   #toast button{background:transparent;border:0;color:var(--volt);font-weight:700;font-size:14px;padding:0;white-space:nowrap}
@@ -254,13 +261,6 @@
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M12 10l1.5-2"/></svg>
     <span data-i18n="appTitle">減量管理</span>
-  </div>
-  <div class="top-actions">
-    <button id="langBtn" class="ghost-btn" type="button" lang="th">ไทย</button>
-    <button id="openData" class="ghost-btn" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
-      <span data-i18n="backup">バックアップ</span>
-    </button>
   </div>
 </header>
 
@@ -498,72 +498,87 @@
       </p>
     </div>
   </section>
+
+  <!-- ===================== 設定タブ ===================== -->
+  <section class="tab" id="tab-settings">
+    <div class="hero">
+      <div class="hero-title" data-i18n="settingsTitle">設定</div>
+      <div class="muted" id="lastBackupText" style="margin-top:6px"></div>
+    </div>
+
+    <div class="body">
+      <div class="panel">
+        <h2 data-i18n="language">言語</h2>
+        <div class="seg light" id="langSeg" style="margin-top:12px">
+          <button type="button" data-lang="ja" lang="ja">日本語</button>
+          <button type="button" data-lang="th" lang="th">ไทย</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 data-i18n="backupTitle">バックアップと復元</h2>
+        <div class="info" data-i18n-html="backupInfoHtml">
+          記録はこのスマホのブラウザ内だけに保存されています。<b>機種変更、ブラウザのデータ削除、アプリの削除で消えます。</b>
+          ときどき「バックアップを保存」して、iCloud DriveやGoogleドライブなど<b>スマホの外</b>に置いてください。新しいスマホでは、同じURLを開いて「ファイルから復元」を選びます。
+        </div>
+        <button class="btn" type="button" id="exportShare" data-i18n="exportShare">バックアップを保存（共有・ドライブへ）</button>
+        <button class="btn sub" type="button" id="exportDownload" data-i18n="exportDownload">ファイルとしてダウンロード</button>
+        <button class="btn sub" type="button" id="exportCopy" data-i18n="exportCopy">テキストでコピー</button>
+        <hr>
+        <button class="btn sub" type="button" id="importFileBtn" data-i18n="importFile">ファイルから復元</button>
+        <input type="file" id="importFile" accept="application/json,.json,text/plain" style="display:none">
+        <button class="btn sub" type="button" id="importTextBtn" data-i18n="importText">コピーしたテキストから復元</button>
+        <div id="importTextArea" style="display:none">
+          <textarea id="importText" rows="5" style="margin-top:10px;font-size:14px" placeholder="バックアップのテキストを貼り付け" data-i18n-ph="importPh"></textarea>
+          <button class="btn" type="button" id="importTextDo" data-i18n="importDo">このテキストで復元</button>
+        </div>
+        <div class="muted" id="storageInfo" style="margin-top:12px"></div>
+      </div>
+
+      <div class="panel" id="aiPanel">
+        <h2 data-i18n="aiSheetTitle">AIの設定（Gemini）</h2>
+        <div class="info" data-i18n-html="aiInfoHtml">
+          写真と料理名を Google の Gemini API に送り、カロリーを推定します。APIキーはこのスマホ内だけに保存し、バックアップファイルには含めません。
+          <b>無料枠では、送った写真や文章がGoogleの製品改善に使われます。</b>人の顔や個人がわかるものは写さないでください。
+        </div>
+        <label for="aiKey" data-i18n="apiKey">APIキー</label>
+        <input type="password" id="aiKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza から始まる文字列" data-i18n-ph="apiKeyPh">
+        <div class="muted" style="margin-top:6px" data-i18n-html="keyHelpHtml">キーは <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> で無料で作れます。</div>
+        <label for="aiModel" data-i18n="model">モデル</label>
+        <select id="aiModel">
+          <option value="gemini-3.5-flash-lite" data-i18n="mLite">Gemini 3.5 Flash-Lite（速い・おすすめ）</option>
+          <option value="gemini-3.8-flash" data-i18n="mFlash">Gemini 3.8 Flash（少し高精度）</option>
+          <option value="gemini-flash-latest" data-i18n="mLatest">最新のFlash（自動で切り替わる）</option>
+        </select>
+        <div class="err" id="aiErr"></div>
+        <button class="btn" type="button" id="aiSave" data-i18n="aiSave">保存する</button>
+        <button class="btn sub" type="button" id="aiTest"></button>
+        <button class="btn danger" type="button" id="aiDelete" data-i18n="aiDelete">キーを削除</button>
+      </div>
+
+      <div class="panel">
+        <h2 data-i18n="dataTitle">データの削除</h2>
+        <p class="lead" data-i18n="dataLead">このスマホに保存しているすべての記録を削除します。元に戻せないので、先にバックアップしてください。</p>
+        <button class="btn danger" type="button" id="resetAll" data-i18n="resetAll">すべてのデータを削除</button>
+      </div>
+    </div>
+  </section>
 </main>
 
-<!-- 下部ナビ -->
-<nav class="tabs">
-  <div class="in">
-    <button type="button" data-tab="weight" class="on">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M12 10l1.5-2"/></svg></span><span data-i18n="navWeight">体重</span>
-    </button>
-    <button type="button" data-tab="food">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg></span><span data-i18n="navFood">食事</span>
-    </button>
-    <button type="button" data-tab="bmr">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.2 1.5 1.8 2.5 2C12 8 11.5 5.5 12 3z"/></svg></span><span data-i18n="navBmr">基礎代謝</span>
-    </button>
+<!-- 下部ナビ：左右にスワイプして回す「ダイヤル」。中央の丸ボタンに今の画面名を表示 -->
+<nav class="dial" id="dial" aria-label="画面の切り替え" data-i18n-aria="dialAria">
+  <div class="dial-bar"></div>
+  <div class="dial-hill"></div>
+  <div class="dial-ring" id="dialRing">
+    <button type="button" class="dial-item" data-tab="weight"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M12 10l1.5-2"/></svg></span><span class="di-l" data-i18n="navWeight">体重</span></button>
+    <button type="button" class="dial-item" data-tab="food"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg></span><span class="di-l" data-i18n="navFood">食事</span></button>
+    <button type="button" class="dial-item" data-tab="bmr"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.2 1.5 1.8 2.5 2C12 8 11.5 5.5 12 3z"/></svg></span><span class="di-l" data-i18n="navBmr">基礎代謝</span></button>
+    <button type="button" class="dial-item" data-tab="settings"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="di-l" data-i18n="navSettings">設定</span></button>
   </div>
+  <button type="button" class="dial-knob" id="dialKnob"><span class="dk-arrow" aria-hidden="true">‹</span><span id="dialKnobLabel"></span><span class="dk-arrow" aria-hidden="true">›</span></button>
 </nav>
 
-<!-- バックアップと復元のシート -->
-<div class="sheet-bg" id="sheetBg"></div>
-<div class="sheet" id="sheet" role="dialog" aria-label="バックアップと復元" data-i18n-aria="backupTitle">
-  <h2 data-i18n="backupTitle">バックアップと復元</h2>
-  <div class="muted" id="lastBackupText"></div>
-  <div class="info" data-i18n-html="backupInfoHtml">
-    記録はこのスマホのブラウザ内だけに保存されています。<b>機種変更、ブラウザのデータ削除、アプリの削除で消えます。</b>
-    ときどき「バックアップを保存」して、iCloud DriveやGoogleドライブなど<b>スマホの外</b>に置いてください。新しいスマホでは、同じURLを開いて「ファイルから復元」を選びます。
-  </div>
-  <button class="btn" type="button" id="exportShare" data-i18n="exportShare">バックアップを保存（共有・ドライブへ）</button>
-  <button class="btn sub" type="button" id="exportDownload" data-i18n="exportDownload">ファイルとしてダウンロード</button>
-  <button class="btn sub" type="button" id="exportCopy" data-i18n="exportCopy">テキストでコピー</button>
-  <hr>
-  <button class="btn sub" type="button" id="importFileBtn" data-i18n="importFile">ファイルから復元</button>
-  <input type="file" id="importFile" accept="application/json,.json,text/plain" style="display:none">
-  <button class="btn sub" type="button" id="importTextBtn" data-i18n="importText">コピーしたテキストから復元</button>
-  <div id="importTextArea" style="display:none">
-    <textarea id="importText" rows="5" style="margin-top:10px;font-size:14px" placeholder="バックアップのテキストを貼り付け" data-i18n-ph="importPh"></textarea>
-    <button class="btn" type="button" id="importTextDo" data-i18n="importDo">このテキストで復元</button>
-  </div>
-  <hr>
-  <button class="btn danger" type="button" id="resetAll" data-i18n="resetAll">すべてのデータを削除</button>
-  <button class="btn sub" type="button" id="closeSheet" data-i18n="close">閉じる</button>
-  <div class="muted" id="storageInfo" style="margin-top:12px"></div>
-</div>
 
-<!-- AI（Gemini）の設定シート -->
-<div class="sheet-bg" id="aiSheetBg"></div>
-<div class="sheet" id="aiSheet" role="dialog" aria-label="AIの設定" data-i18n-aria="aiSettings">
-  <h2 data-i18n="aiSheetTitle">AIの設定（Gemini）</h2>
-  <div class="info" data-i18n-html="aiInfoHtml">
-    写真と料理名を Google の Gemini API に送り、カロリーを推定します。APIキーはこのスマホ内だけに保存し、バックアップファイルには含めません。
-    <b>無料枠では、送った写真や文章がGoogleの製品改善に使われます。</b>人の顔や個人がわかるものは写さないでください。
-  </div>
-  <label for="aiKey" data-i18n="apiKey">APIキー</label>
-  <input type="password" id="aiKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza から始まる文字列" data-i18n-ph="apiKeyPh">
-  <div class="muted" style="margin-top:6px" data-i18n-html="keyHelpHtml">キーは <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> で無料で作れます。</div>
-  <label for="aiModel" data-i18n="model">モデル</label>
-  <select id="aiModel">
-    <option value="gemini-3.5-flash-lite" data-i18n="mLite">Gemini 3.5 Flash-Lite（速い・おすすめ）</option>
-    <option value="gemini-3.8-flash" data-i18n="mFlash">Gemini 3.8 Flash（少し高精度）</option>
-    <option value="gemini-flash-latest" data-i18n="mLatest">最新のFlash（自動で切り替わる）</option>
-  </select>
-  <div class="err" id="aiErr"></div>
-  <button class="btn" type="button" id="aiSave" data-i18n="aiSave">保存する</button>
-  <button class="btn sub" type="button" id="aiTest"></button>
-  <button class="btn danger" type="button" id="aiDelete" data-i18n="aiDelete">キーを削除</button>
-  <button class="btn sub" type="button" id="aiClose" data-i18n="close">閉じる</button>
-</div>
 
 <div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastAct"></button></div>
 
@@ -629,12 +644,16 @@ const STATIC_TH = {
   keyHelpHtml: 'สร้าง key ได้ฟรีที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>',
   model: 'โมเดล', mLite: 'Gemini 3.5 Flash-Lite (เร็ว・แนะนำ)', mFlash: 'Gemini 3.8 Flash (แม่นยำกว่าเล็กน้อย)',
   mLatest: 'Flash ล่าสุด (เปลี่ยนอัตโนมัติ)', aiSave: 'บันทึก', aiDelete: 'ลบ key',
+  navSettings: 'ตั้งค่า', settingsTitle: 'ตั้งค่า', language: 'ภาษา', dataTitle: 'ลบข้อมูล',
+  dataLead: 'ลบบันทึกทั้งหมดที่เก็บไว้ในมือถือเครื่องนี้ กู้คืนไม่ได้ จึงควรสำรองข้อมูลก่อน', dialAria: 'สลับหน้า',
 };
 
 /* プログラムから出す文言（{名前} は差し込み） */
 const MSG = {
   ja: {
-    langBtn: 'ไทย',
+    dialKnobAria: '画面を切り替える（左右にスワイプ、またはタップで次の画面）',
+    dialHint: '下の丸いボタンを左右にスワイプすると、画面を切り替えられます',
+    tabNames: { weight: '体重', food: '食事', bmr: '基礎代謝', settings: '設定' },
     cats: { breakfast: '朝食', lunch: '昼食', dinner: '夕食', snack: '間食' },
     parts: { chest: ['胸', '胸'], back: ['背中', '背'], shoulders: ['肩', '肩'], biceps: ['二頭', '二'], triceps: ['三頭', '三'], legs: ['脚', '脚'], abs: ['腹筋', '腹'] },
     formula: { nihn: '国立健康・栄養研究所の式', mifflin: 'Mifflin-St Jeor式' },
@@ -719,7 +738,9 @@ const MSG = {
     bannerNoStorage: 'このブラウザではデータを保存できません（シークレットモードなど）。通常のモードで開いてください',
   },
   th: {
-    langBtn: '日本語',
+    dialKnobAria: 'สลับหน้า (ปัดซ้าย-ขวา หรือแตะเพื่อไปหน้าถัดไป)',
+    dialHint: 'ปัดปุ่มวงกลมด้านล่างไปทางซ้าย-ขวาเพื่อสลับหน้า',
+    tabNames: { weight: 'น้ำหนัก', food: 'อาหาร', bmr: 'เผาผลาญ', settings: 'ตั้งค่า' },
     cats: { breakfast: 'มื้อเช้า', lunch: 'มื้อกลางวัน', dinner: 'มื้อเย็น', snack: 'ของว่าง' },
     parts: { chest: ['อก', 'อก'], back: ['หลัง', 'หลัง'], shoulders: ['ไหล่', 'ไหล่'], biceps: ['ไบเซ็ป', 'ไบ'], triceps: ['ไตรเซ็ป', 'ไตร'], legs: ['ขา', 'ขา'], abs: ['หน้าท้อง', 'ท้อง'] },
     formula: { nihn: 'สูตรของญี่ปุ่น', mifflin: 'สูตร Mifflin-St Jeor' },
@@ -1010,15 +1031,118 @@ function setErr(inputId, msg) {
 /* =========================================================
    タブ切替
    ========================================================= */
-function showTab(name) {
+const TABS = ['weight', 'food', 'bmr', 'settings']; // ダイヤル上で時計回りに並ぶ順
+let currentTab = 'weight';
+function showTab(name, opt = {}) {
+  currentTab = name;
   document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
-  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  if (!opt.fromDial) dialTo(TABS.indexOf(name));
   if (name === 'weight') renderChart();
   if (name === 'food') renderFood();
   if (name === 'bmr') fillBmrWeight();
-  window.scrollTo(0, 0);
+  if (name === 'settings') { renderBackupInfo(); requestPersist(); fillAiForm(); }
+  if (!opt.keepScroll) window.scrollTo(0, 0);
 }
-document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+/* =========================================================
+   ダイヤル式の画面切り替え
+   - つまみ・ダイヤルを左右にスワイプすると回り、真上に来た画面に切り替わる
+   - 周りのアイコンをタップするとその画面へ、つまみをタップすると次の画面へ
+   - 1画面ぶん回るごとに小さく振動（対応端末のみ）
+   ========================================================= */
+const DIAL_STEP = 360 / TABS.length; // アイコンの間隔（度）
+const DIAL_PX_PER_STEP = 110;        // 1画面ぶん回すのに必要なスワイプ量（px）
+let dialRot = 0;                     // ダイヤルの回転角（度）。選択中の画面 i のとき -i*STEP
+let dialAnim = null;
+const mod = (n, m) => ((n % m) + m) % m;
+function dialIndexAt(rot) { return mod(Math.round(-rot / DIAL_STEP), TABS.length); }
+
+/** 回転角に合わせてアイコンを円周上に並べる */
+function layoutDial() {
+  const r = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dial-r')) || 64;
+  const items = document.querySelectorAll('.dial-item');
+  const active = dialIndexAt(dialRot);
+  items.forEach((el, i) => {
+    let a = mod(i * DIAL_STEP + dialRot + 180, 360) - 180; // 真上を0度とした角度（-180〜180）
+    const rad = a * Math.PI / 180;
+    el.style.transform = `translate(${(r * Math.sin(rad)).toFixed(1)}px, ${(-r * Math.cos(rad)).toFixed(1)}px)`;
+    const abs = Math.abs(a);
+    el.style.opacity = abs > 135 ? 0 : abs > 100 ? (135 - abs) / 35 : 1; // 真下側は隠す
+    el.style.pointerEvents = abs > 120 ? 'none' : 'auto';
+    el.classList.toggle('on', i === active && abs < DIAL_STEP / 2);
+    el.classList.toggle('side', abs >= DIAL_STEP / 2 && abs <= 120);
+    el.setAttribute('aria-current', i === active ? 'page' : 'false');
+  });
+  const name = TABS[active];
+  $('dialKnobLabel').textContent = M.tabNames[name];
+}
+
+/** 指定の画面がいちばん近い向きで真上に来るよう、なめらかに回す */
+function dialTo(index) {
+  const base = -index * DIAL_STEP;
+  const target = base + 360 * Math.round((dialRot - base) / 360);
+  const from = dialRot, t0 = performance.now(), dur = 260;
+  cancelAnimationFrame(dialAnim);
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { dialRot = target; layoutDial(); return; }
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    dialRot = from + (target - from) * e; layoutDial();
+    if (k < 1) dialAnim = requestAnimationFrame(step);
+  };
+  dialAnim = requestAnimationFrame(step);
+}
+
+(() => {
+  const dial = $('dial');
+  let drag = null;
+  dial.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    cancelAnimationFrame(dialAnim);
+    drag = { id: e.pointerId, x0: e.clientX, rot0: dialRot, moved: false, target: e.target, last: dialIndexAt(dialRot) };
+    try { dial.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  dial.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x0;
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    drag.moved = true; dial.classList.add('dragging');
+    dialRot = drag.rot0 + dx * (DIAL_STEP / DIAL_PX_PER_STEP);
+    layoutDial();
+    const idx = dialIndexAt(dialRot);
+    if (idx !== drag.last) { drag.last = idx; try { navigator.vibrate && navigator.vibrate(8); } catch (err) {} }
+  });
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null; dial.classList.remove('dragging');
+    if (!d.moved) {
+      // タップ：アイコンならその画面へ、つまみなら次の画面へ
+      const item = d.target.closest && d.target.closest('.dial-item');
+      if (item) showTab(item.dataset.tab);
+      else if (d.target.closest && d.target.closest('.dial-knob')) showTab(TABS[mod(TABS.indexOf(currentTab) + 1, TABS.length)]);
+      return;
+    }
+    const idx = dialIndexAt(dialRot);
+    dialTo(idx);
+    if (TABS[idx] !== currentTab) showTab(TABS[idx], { fromDial: true });
+    try { localStorage.setItem('genryo-dial-learned', '1'); } catch (err) {}
+  };
+  dial.addEventListener('pointerup', end);
+  dial.addEventListener('pointercancel', end);
+  // キーボード操作（つまみにフォーカスして ← →）
+  $('dialKnob').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    showTab(TABS[mod(TABS.indexOf(currentTab) + (e.key === 'ArrowRight' ? 1 : -1), TABS.length)]);
+  });
+  // クリック（キーボードのEnter等）。タップはpointerupで処理済みなので、ポインター以外のときだけ
+  dial.addEventListener('click', (e) => {
+    if (e.detail !== 0) return; // マウス・タッチのクリックは無視
+    const item = e.target.closest('.dial-item');
+    if (item) showTab(item.dataset.tab);
+    else if (e.target.closest('.dial-knob')) showTab(TABS[mod(TABS.indexOf(currentTab) + 1, TABS.length)]);
+  });
+})();
 
 /* =========================================================
    機能1：体重記録
@@ -1679,7 +1803,7 @@ function renderAiResult(r) {
 }
 
 async function runEstimate() {
-  if (!aiConf.key) { openAiSheet(t('needKey')); return; }
+  if (!aiConf.key) { openAiSettings(t('needKey')); return; }
   const name = $('fName').value.trim();
   if (!photo && !name) { $('aiHint').textContent = t('needPhotoOrName'); $('aiHint').style.color = 'var(--danger)'; return; }
   if (!navigator.onLine) { toast(t('offline'), { error: true }); return; }
@@ -1702,14 +1826,17 @@ async function runEstimate() {
   }
 }
 
-/* 設定シート */
-function openAiSheet(msg) {
-  $('aiKey').value = aiConf.key || '';
+/* AIの設定（設定タブ内） */
+function fillAiForm() {
+  if (document.activeElement !== $('aiKey')) $('aiKey').value = aiConf.key || '';
   $('aiModel').value = aiConf.model || AI_DEFAULT_MODEL;
-  $('aiErr').textContent = msg || '';
-  $('aiSheetBg').classList.add('show'); $('aiSheet').classList.add('show');
 }
-function closeAiSheet() { $('aiSheetBg').classList.remove('show'); $('aiSheet').classList.remove('show'); }
+/** 食事タブの「AIの設定」から、設定タブのAI欄へ移動 */
+function openAiSettings(msg) {
+  showTab('settings');
+  $('aiErr').textContent = msg || '';
+  setTimeout(() => $('aiPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+}
 function readAiForm() {
   const key = $('aiKey').value.trim();
   if (!key) { $('aiErr').textContent = t('keyEmpty'); return false; }
@@ -1727,10 +1854,8 @@ $('photoInput').addEventListener('change', async (e) => {
   catch (err) { toast(err.message, { error: true }); }
 });
 $('aiRun').addEventListener('click', runEstimate);
-$('openAi').addEventListener('click', () => openAiSheet());
-$('aiClose').addEventListener('click', closeAiSheet);
-$('aiSheetBg').addEventListener('click', closeAiSheet);
-$('aiSave').addEventListener('click', () => { if (readAiForm()) { closeAiSheet(); toast(t('aiSaved')); } });
+$('openAi').addEventListener('click', () => openAiSettings());
+$('aiSave').addEventListener('click', () => { if (readAiForm()) toast(t('aiSaved')); });
 $('aiTest').addEventListener('click', async () => {
   if (!readAiForm()) return;
   const b = $('aiTest'); b.disabled = true; b.textContent = t('testing');
@@ -1743,10 +1868,10 @@ $('aiTest').addEventListener('click', async () => {
   finally { b.disabled = false; b.textContent = t('aiTest'); }
 });
 $('aiDelete').addEventListener('click', () => {
-  if (!aiConf.key) { closeAiSheet(); return; }
+  if (!aiConf.key) return;
   if (!confirm(t('confirmKeyDelete'))) return;
   aiConf = {}; try { localStorage.removeItem(AI_STORE); } catch (e) {}
-  $('aiKey').value = ''; closeAiSheet(); toast(t('keyDeleted'));
+  $('aiKey').value = ''; toast(t('keyDeleted'));
 });
 
 /* =========================================================
@@ -1917,7 +2042,7 @@ function importFromText(text) {
   state = data;
   saveState();
   renderAll();
-  closeSheet();
+  showTab('weight');
   toast(t('restored'));
 }
 
@@ -1939,15 +2064,11 @@ $('importTextDo').addEventListener('click', () => { const t = $('importText').va
 $('resetAll').addEventListener('click', () => {
   if (!confirm(t('confirmReset1'))) return;
   if (!confirm(t('confirmReset2'))) return;
-  state = defaultState(); saveState(); renderAll(); closeSheet(); toast(t('resetDone'));
+  state = defaultState(); saveState(); renderAll(); showTab('weight'); toast(t('resetDone'));
 });
 
 /* シートの開閉 */
-function openSheet() { renderBackupInfo(); $('sheetBg').classList.add('show'); $('sheet').classList.add('show'); requestPersist(); }
-function closeSheet() { $('sheetBg').classList.remove('show'); $('sheet').classList.remove('show'); }
-$('openData').addEventListener('click', openSheet);
-$('closeSheet').addEventListener('click', closeSheet);
-$('sheetBg').addEventListener('click', closeSheet);
+
 
 /* 最終バックアップの表示と催促バナー */
 function hasAnyData() { return Object.keys(state.weights).length || Object.keys(state.workouts).length || Object.keys(state.foods).length || state.favorites.length; }
@@ -1997,12 +2118,15 @@ $('aiRun').textContent = t('aiRun');
 $('aiTest').textContent = t('aiTest');
 $('photoBtn').setAttribute('aria-label', t('pickPhotoAria'));
 if (LANG === 'th' && !state.bmr) $('bFormula').value = 'mifflin'; // 日本人向けの式はタイ語利用時の初期値にしない
-$('langBtn').textContent = M.langBtn;
-$('langBtn').lang = LANG === 'th' ? 'ja' : 'th';
-$('langBtn').addEventListener('click', () => {
-  try { localStorage.setItem(LANG_STORE, LANG === 'th' ? 'ja' : 'th'); } catch (e) {}
-  location.href = location.pathname; // ?lang= を外して開き直す
+document.querySelectorAll('#langSeg button').forEach(b => {
+  b.classList.toggle('on', b.dataset.lang === LANG);
+  b.addEventListener('click', () => {
+    if (b.dataset.lang === LANG) return;
+    try { localStorage.setItem(LANG_STORE, b.dataset.lang); sessionStorage.setItem('genryo-open-tab', 'settings'); } catch (e) {}
+    location.href = location.pathname; // ?lang= を外して開き直す
+  });
 });
+$('dialKnob').setAttribute('aria-label', t('dialKnobAria'));
 
 /* iPhone・iPadのSafariで開いているとき（ホーム画面から起動していないとき）だけ、追加を案内 */
 (() => {
@@ -2017,6 +2141,13 @@ $('langBtn').addEventListener('click', () => {
 })();
 
 renderAll();
+layoutDial();
+(() => {
+  let open = null; try { open = sessionStorage.getItem('genryo-open-tab'); sessionStorage.removeItem('genryo-open-tab'); } catch (e) {}
+  if (open && TABS.includes(open)) showTab(open);
+  let learned = false; try { learned = localStorage.getItem('genryo-dial-learned') === '1'; } catch (e) {}
+  if (!learned) setTimeout(() => toast(t('dialHint')), 800);
+})();
 // 日付が変わったまま開きっぱなしでも「今日」がずれないよう、画面復帰時に更新
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && !editingDate && !$('wValue').value) $('wDate').value = todayStr();
