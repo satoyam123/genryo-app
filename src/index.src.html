@@ -188,7 +188,14 @@
   .check input{width:20px;height:20px;min-height:0;accent-color:var(--ink)}
 
   /* AI推定 */
-  .ai-box{background:var(--field);border-radius:16px;padding:12px;margin-top:12px}
+  .ai-box{background:var(--field);border-radius:16px;padding:14px;margin-top:22px}
+  .ai-box > summary .ai-sum{flex:1;font-size:14px}
+  .ai-photo-row{display:flex;gap:10px;margin-top:6px}
+  .ai-photo-row .photo-btn{flex:1;height:84px}
+  .photo-prev{position:relative;flex:0 0 84px;height:84px;border-radius:14px;overflow:hidden;border:2px solid var(--ink)}
+  .photo-prev img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo-clear{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(22,28,54,.75);color:#fff;font-size:16px;line-height:1;padding:0}
+  .ai-foot{display:flex;justify-content:flex-end;margin-top:4px}
   .ai-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
   .ai-head b{font-size:14px}
   .link-btn{border:0;background:none;color:var(--focus);font-size:13px;padding:6px 0;font-weight:500}
@@ -438,23 +445,27 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
           <div class="chips" id="favList" hidden></div>
         </div>
 
-        <!-- 3. 写真から（AI） -->
-        <div class="ai-box">
-          <div class="ai-head"><b data-i18n="aiTitle">写真からカロリーを推定</b><button class="link-btn" type="button" id="openAi" data-i18n="aiSettings">AIの設定</button></div>
-          <div class="ai-row">
-            <button type="button" class="photo-btn" id="photoBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-              <span data-i18n="pickPhoto">写真を選ぶ</span>
-              <img id="photoPreview" alt="" hidden>
-            </button>
-            <div class="ai-side">
-              <div class="muted" id="aiHint"></div>
-              <button class="btn" type="button" id="aiRun"></button>
+        <!-- 3. 写真から（AI）：見出しをタップで開く -->
+        <details class="ai-box fold" id="aiFold">
+          <summary><b class="ai-sum" data-i18n="aiTitle">写真からカロリーを推定</b><span class="fold-meta">AI</span></summary>
+          <div class="ai-photo-row">
+            <div class="photo-prev" id="photoPrevBox" hidden>
+              <img id="photoPreview" alt="">
+              <button type="button" class="photo-clear" id="photoClear" aria-label="写真を外す" data-i18n-aria="photoClearAria">×</button>
             </div>
+            <button type="button" class="photo-btn" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="aiCamera">カメラで撮影</span></button>
+            <button type="button" class="photo-btn" id="libBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg><span data-i18n="aiLibrary">ライブラリ</span></button>
           </div>
-          <input type="file" id="photoInput" accept="image/*" hidden>
+          <!-- capture="environment"：スマホの背面カメラをすぐ起動する -->
+          <input type="file" id="photoCam" accept="image/*" capture="environment" hidden>
+          <input type="file" id="photoLib" accept="image/*" hidden>
+          <label for="aiName" data-i18n="aiNameLabel">料理名（任意・入れると精度が上がります）</label>
+          <input type="text" id="aiName" maxlength="50" placeholder="ガパオライス 大盛り" data-i18n-ph="aiNamePh">
+          <div class="muted" id="aiHint" style="margin-top:8px"></div>
+          <button class="btn" type="button" id="aiRun" style="margin-top:10px"></button>
+          <div class="ai-foot"><button class="link-btn" type="button" id="openAi" data-i18n="aiSettings">AIの設定</button></div>
           <div id="aiResult"></div>
-        </div>
+        </details>
       </div>
 
       <div class="panel">
@@ -947,7 +958,8 @@ const STATIC_TH = {
   contestDateAria: 'วันแข่ง', goalTitle: 'เป้าหมายและน้ำหนักเป้าหมาย', purpose: 'เป้าหมาย',
   gCut: 'ลดน้ำหนัก', gContest: 'ลดเพื่อแข่ง', gBulk: 'เพิ่มน้ำหนัก', goalWeightKg: 'น้ำหนักเป้าหมาย (kg)',
   contestHint: 'ตั้งวันแข่งได้ที่แท็บ "ประเมิน"', navTrain: 'เทรน', navEval: 'ประเมิน',
-  swOpenAria: 'เปิดนาฬิกาจับเวลา', fbTitle: 'เสียงและการสั่น', fbSound: 'มีเสียง "แกร๊ก" เมื่อสลับหน้า', fbVib: 'สั่นเบาๆ เมื่อสลับหน้า',
+  swOpenAria: 'เปิดนาฬิกาจับเวลา', aiCamera: 'ถ่ายรูป', aiLibrary: 'คลังรูป', photoClearAria: 'เอารูปออก',
+  aiNameLabel: 'ชื่ออาหาร (ไม่บังคับ・ใส่แล้วแม่นยำขึ้น)', aiNamePh: 'ข้าวกะเพราไก่ไข่ดาว', fbTitle: 'เสียงและการสั่น', fbSound: 'มีเสียง "แกร๊ก" เมื่อสลับหน้า', fbVib: 'สั่นเบาๆ เมื่อสลับหน้า',
 };
 
 /* プログラムから出す文言（{名前} は差し込み） */
@@ -1050,9 +1062,9 @@ const MSG = {
     outOfRange: '推定値が範囲外でした。料理名を入れて試してください',
     approx: '約 {n}', aiFilled: '食品名・カロリー・PFCに入れました。必要なら直してから「追加する」を押してください。推定は目安です。',
     needKey: 'まずAPIキーを設定してください',
-    aiHint: '写真を選び、下の「食品名」に料理名を入れてから推定します。片方だけでも推定できます。',
-    needPhotoOrName: '写真を選ぶか、下の「食品名」に料理名を入れてください。',
-    photoHint: '料理名もわかれば、下の「食品名」に入れると精度が上がります。',
+    aiHint: '写真を撮るか選び、料理名も入れると精度が上がります。どちらか片方だけでも推定できます。',
+    needPhotoOrName: '写真を撮るか選ぶか、料理名を入れてください。',
+    photoHint: '料理名もわかれば、上の「料理名」に入れると精度が上がります。',
     offline: 'オフラインのため推定できません', aiRun: 'カロリーを推定', estimating: '推定しています… {s}秒',
     keyEmpty: 'APIキーを入力してください', keyBad: 'APIキーの形式が正しくないようです。コピーし直してください',
     aiSaved: 'AIの設定を保存しました', aiTest: '保存して接続をテスト', testing: 'テストしています…',
@@ -1185,9 +1197,9 @@ const MSG = {
     outOfRange: 'ค่าประเมินผิดปกติ กรุณาใส่ชื่ออาหารแล้วลองใหม่',
     approx: 'ประมาณ {n}', aiFilled: 'ใส่ชื่ออาหาร แคลอรี และ PFC ให้แล้ว แก้ไขได้ตามต้องการ แล้วกด "เพิ่ม" ค่านี้เป็นเพียงค่าประมาณ',
     needKey: 'กรุณาตั้งค่า API key ก่อน',
-    aiHint: 'เลือกรูป แล้วใส่ชื่ออาหารในช่อง "ชื่ออาหาร" ด้านล่างก่อนประเมิน ใส่อย่างใดอย่างหนึ่งก็ได้',
-    needPhotoOrName: 'กรุณาเลือกรูป หรือใส่ชื่ออาหารในช่อง "ชื่ออาหาร" ด้านล่าง',
-    photoHint: 'ถ้ารู้ชื่ออาหาร ใส่ในช่อง "ชื่ออาหาร" ด้านล่างจะแม่นยำขึ้น',
+    aiHint: 'ถ่ายหรือเลือกรูป และใส่ชื่ออาหารด้วยจะแม่นยำขึ้น ใส่อย่างใดอย่างหนึ่งก็ประเมินได้',
+    needPhotoOrName: 'กรุณาถ่ายหรือเลือกรูป หรือใส่ชื่ออาหาร',
+    photoHint: 'ถ้ารู้ชื่ออาหาร ใส่ในช่อง "ชื่ออาหาร" ด้านบนจะแม่นยำขึ้น',
     offline: 'ออฟไลน์อยู่ จึงประเมินไม่ได้', aiRun: 'ประเมินแคลอรี', estimating: 'กำลังประเมิน… {s} วินาที',
     keyEmpty: 'กรุณาใส่ API key', keyBad: 'รูปแบบ API key ไม่ถูกต้อง กรุณาคัดลอกใหม่',
     aiSaved: 'บันทึกการตั้งค่า AI แล้ว', aiTest: 'บันทึกและทดสอบการเชื่อมต่อ', testing: 'กำลังทดสอบ…',
@@ -2125,11 +2137,11 @@ function shrinkImage(file) {
 function setPhoto(p) {
   photo = p;
   const img = $('photoPreview');
+  $('photoPrevBox').hidden = !p;
   img.hidden = !p; if (p) img.src = p.url; else img.removeAttribute('src');
-  $('photoBtn').classList.toggle('has', !!p);
-  $('photoBtn').setAttribute('aria-label', p ? t('repickPhotoAria') : t('pickPhotoAria'));
+
 }
-function clearAi() { setPhoto(null); $('aiResult').innerHTML = ''; $('aiHint').textContent = t('aiHint'); }
+function clearAi() { setPhoto(null); $('aiName').value = ''; $('aiResult').innerHTML = ''; $('aiHint').style.color = ''; $('aiHint').textContent = t('aiHint'); }
 
 /** Gemini API を呼ぶ共通処理（思考レベルを下げて速くし、非対応モデルなら外して再試行） */
 async function callGemini(parts, generationConfig) {
@@ -2205,7 +2217,8 @@ function renderAiResult(r) {
 }
 async function runEstimate() {
   if (!aiConf.key) { openAiSettings(t('needKey')); return; }
-  const name = $('fName').value.trim();
+  // 料理名はAI欄の「料理名」を優先し、空なら上の「食品名」を使う
+  const name = $('aiName').value.trim() || $('fName').value.trim();
   if (!photo && !name) { $('aiHint').textContent = t('needPhotoOrName'); $('aiHint').style.color = 'var(--danger)'; return; }
   if (!navigator.onLine) { toast(t('offline'), { error: true }); return; }
   $('aiHint').style.color = '';
@@ -2215,7 +2228,7 @@ async function runEstimate() {
   try {
     const r = await estimateCalories({ b64: photo && photo.b64, name });
     renderAiResult(r);
-    if (!name && r.dish) $('fName').value = r.dish;
+    $('fName').value = $('aiName').value.trim() || $('fName').value.trim() || r.dish;
     $('fKcal').value = r.kcal;
     $('fP').value = r.p ?? ''; $('fF').value = r.f ?? ''; $('fC').value = r.c ?? '';
     setErr('fName', ''); setErr('fKcal', ''); $('fPfcErr').textContent = '';
@@ -2223,13 +2236,16 @@ async function runEstimate() {
   } catch (e) { $('aiResult').innerHTML = ''; toast(e.message, { error: true }); }
   finally { clearInterval(iv); btn.disabled = false; btn.textContent = t('aiRun'); }
 }
-$('photoBtn').addEventListener('click', () => $('photoInput').click());
-$('photoInput').addEventListener('change', async (e) => {
+$('camBtn').addEventListener('click', () => $('photoCam').click());
+$('libBtn').addEventListener('click', () => $('photoLib').click());
+['photoCam', 'photoLib'].forEach(id => $(id).addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
-  try { setPhoto(await shrinkImage(f)); $('aiResult').innerHTML = ''; $('aiHint').style.color = ''; $('aiHint').textContent = t('photoHint'); }
+  try { setPhoto(await shrinkImage(f)); $('aiResult').innerHTML = ''; $('aiHint').style.color = ''; $('aiHint').textContent = $('aiName').value.trim() ? t('aiHint') : t('photoHint'); }
   catch (err) { toast(err.message, { error: true }); }
-});
+}));
+$('photoClear').addEventListener('click', () => { setPhoto(null); $('aiResult').innerHTML = ''; });
+$('aiName').addEventListener('input', () => { $('aiHint').style.color = ''; $('aiHint').textContent = t('aiHint'); });
 $('aiRun').addEventListener('click', runEstimate);
 $('openAi').addEventListener('click', () => openAiSettings());
 
@@ -2812,7 +2828,6 @@ $('aiRun').textContent = t('aiRun');
 $('aiTest').textContent = t('aiTest');
 $('coachRun').textContent = t('coachRun');
 $('favEditBtn').textContent = t('favEditLabel');
-$('photoBtn').setAttribute('aria-label', t('pickPhotoAria'));
 if (LANG === 'th' && !state.bmr) $('bFormula').value = 'mifflin';
 document.querySelectorAll('#langSeg button').forEach(b => {
   b.classList.toggle('on', b.dataset.lang === LANG);
