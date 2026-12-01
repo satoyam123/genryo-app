@@ -1800,6 +1800,7 @@ function renderChart() {
   for (let d = start; d <= end; d = addDays(d, 1)) { labels.push(d); data.push(state.weights[d] !== undefined ? state.weights[d] : null); }
   $('chartEmpty').textContent = t('chartEmpty');
   $('chartEmpty').style.display = data.some(v => v !== null) ? 'none' : '';
+  const yr = weightAxisRange(data.filter(v => v !== null));
   const datasets = [{
     label: t('weight'), data, borderColor: '#D4F25A', backgroundColor: '#D4F25A',
     pointBackgroundColor: '#161C36', pointBorderColor: '#D4F25A', pointBorderWidth: 2,
@@ -1818,11 +1819,26 @@ function renderChart() {
     },
     scales: {
       x: { ticks: { maxTicksLimit: 6, maxRotation: 0, color: 'rgba(255,255,255,.5)', font: { size: 11 }, callback: (v, i) => fmtShort(parseDate(labels[i])) }, grid: { display: false }, border: { display: false } },
-      y: { grace: '8%', border: { display: false }, grid: { color: 'rgba(255,255,255,.08)' }, ticks: { maxTicksLimit: 5, color: 'rgba(255,255,255,.5)', font: { size: 11 }, callback: (v) => Number(v).toFixed(1) } },
+      y: { min: yr.min, max: yr.max, border: { display: false }, grid: { color: 'rgba(255,255,255,.08)' },
+           ticks: { stepSize: yr.step, color: 'rgba(255,255,255,.5)', font: { size: 11 }, callback: (v) => Number(v).toFixed(0) } },
     },
   };
   if (chart) chart.destroy(); // 毎回作り直す（画面サイズ・画素密度の変化で描画がずれるのを防ぐ）
   chart = new Chart($('weightChart'), { type: 'line', data: { labels, datasets }, options });
+}
+/** 縦軸の範囲：表示中の体重の上下幅に合わせて、5kg → 10kg → 15kg… と5kg単位で広げる。
+    目標体重の線は範囲に含めない（範囲外なら見えないが、凡例に目標値を表示） */
+function weightAxisRange(vals) {
+  if (!vals.length) { const lw = latestWeight(); vals = [lw ? lw.value : (state.goalWeight ?? 60)]; }
+  const lo = Math.min(...vals), hi = Math.max(...vals), pad = 0.3; // 上下の余白（点が端に張り付かないように）
+  for (let span = 5; ; span += 5) {
+    // 整数kgの下端の候補のうち、全部の点が余白つきで収まり、かつ中心にいちばん近いもの
+    const lowest = Math.ceil(hi + pad - span), highest = Math.floor(lo - pad);
+    if (lowest > highest) continue; // この幅では収まらない → 5kg広げる
+    const ideal = (lo + hi) / 2 - span / 2;
+    const min = Math.min(highest, Math.max(lowest, Math.round(ideal)));
+    return { min, max: min + span, step: span / 5 };
+  }
 }
 function renderWeight() {
   renderStats(); renderWeightList(); renderCalendar(); renderChart();
