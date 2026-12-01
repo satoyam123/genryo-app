@@ -238,13 +238,12 @@
   .dial-hill{position:absolute;left:50%;bottom:var(--dial-cy);width:272px;height:272px;margin:0 0 -136px -136px;border-radius:50%;background:var(--surface);box-shadow:0 -8px 28px rgba(22,28,54,.22);transform:scale(.25);opacity:0;transition:transform .24s cubic-bezier(.2,.9,.25,1.1),opacity .14s;pointer-events:none}
   body.dial-open .dial-hill{transform:none;opacity:1;pointer-events:auto}
   .dial-ring{position:absolute;left:50%;bottom:var(--dial-cy);width:0;height:0}
-  .dial-item{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border:0;background:transparent;padding:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;transition:opacity .15s}
+  .dial-item{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border:0;background:transparent;padding:0;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:opacity .15s}
   body:not(.dial-open) .dial-item{opacity:0 !important;pointer-events:none !important}
   .dial-item .di-ic{width:46px;height:46px;border-radius:50%;background:var(--field);display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s,transform .15s}
   .dial-item svg{width:22px;height:22px}
-  .dial-item .di-l{font-size:11px;line-height:1.2;margin-top:3px;white-space:nowrap}
+  .dial-item .di-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* 文字は表示せず、読み上げ用にだけ残す */
   .dial-item.on .di-ic{background:var(--volt);color:var(--ink);transform:scale(1.15)}
-  .dial-item.on .di-l{color:var(--ink);font-weight:700}
   .dial-knob{position:absolute;left:50%;bottom:var(--dial-cy);width:66px;height:66px;margin:0 0 -33px -33px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 0 0 3px var(--volt),0 8px 20px rgba(22,28,54,.35);pointer-events:auto;padding:0;transition:transform .12s}
   .dial-knob svg{width:22px;height:22px;color:var(--volt)}
   .dial-knob #dialKnobLabel{font-size:10.5px;font-weight:700;line-height:1.1;max-width:58px;overflow:hidden;white-space:nowrap}
