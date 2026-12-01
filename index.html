@@ -231,19 +231,21 @@
      ふだんはネイビーの丸ボタン（つまみ）だけを表示。押すと半円が開き、
      押したまま左右にスワイプすると回って、真上の画面に切り替わる。
      タップすると開いたままになり、周りのアイコンをタップして選べる。 */
-  :root{--dial-cy:calc(46px + env(safe-area-inset-bottom));--dial-r:88px}
-  nav.dial{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(210px + env(safe-area-inset-bottom));pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+  :root{--dial-cy:calc(46px + env(safe-area-inset-bottom))}
+  nav.dial{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(250px + env(safe-area-inset-bottom));pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
   .dial-shade{position:fixed;inset:0;z-index:29;background:rgba(22,28,54,.22);opacity:0;pointer-events:none;transition:opacity .2s}
   body.dial-open .dial-shade{opacity:1;pointer-events:auto}
-  .dial-hill{position:absolute;left:50%;bottom:var(--dial-cy);width:272px;height:272px;margin:0 0 -136px -136px;border-radius:50%;background:var(--surface);box-shadow:0 -8px 28px rgba(22,28,54,.22);transform:scale(.25);opacity:0;transition:transform .24s cubic-bezier(.2,.9,.25,1.1),opacity .14s;pointer-events:none}
+  .dial-hill{position:absolute;left:50%;bottom:var(--dial-cy);width:356px;height:356px;margin:0 0 -178px -178px;border-radius:50%;background:var(--surface);box-shadow:0 -8px 28px rgba(22,28,54,.22);transform:scale(.25);opacity:0;transition:transform .24s cubic-bezier(.2,.9,.25,1.1),opacity .14s;pointer-events:none}
   body.dial-open .dial-hill{transform:none;opacity:1;pointer-events:auto}
   .dial-ring{position:absolute;left:50%;bottom:var(--dial-cy);width:0;height:0}
-  .dial-item{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border:0;background:transparent;padding:0;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:opacity .15s}
-  body:not(.dial-open) .dial-item{opacity:0 !important;pointer-events:none !important}
+  .dial-item{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border:0;background:transparent;padding:0;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:transform .26s cubic-bezier(.2,.9,.25,1.15),opacity .18s}
+  body:not(.dial-open) .dial-item{opacity:0;pointer-events:none;transition-delay:0s !important}
+  body.dial-open .dial-item{pointer-events:auto}
   .dial-item .di-ic{width:46px;height:46px;border-radius:50%;background:var(--field);display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s,transform .15s}
   .dial-item svg{width:22px;height:22px}
   .dial-item .di-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* 文字は表示せず、読み上げ用にだけ残す */
-  .dial-item.on .di-ic{background:var(--volt);color:var(--ink);transform:scale(1.15)}
+  .dial-item.on .di-ic{background:var(--volt);color:var(--ink);transform:scale(1.22)}
+  .dial-item.current:not(.on) .di-ic{box-shadow:inset 0 0 0 2px var(--ink)}
   .dial-knob{position:absolute;left:50%;bottom:var(--dial-cy);width:66px;height:66px;margin:0 0 -33px -33px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 0 0 3px var(--volt),0 8px 20px rgba(22,28,54,.35);pointer-events:auto;padding:0;transition:transform .12s}
   .dial-knob svg{width:22px;height:22px;color:var(--volt)}
   .dial-knob #dialKnobLabel{font-size:10.5px;font-weight:700;line-height:1.1;max-width:58px;overflow:hidden;white-space:nowrap}
@@ -1475,7 +1477,7 @@ function showTab(name, opt = {}) {
   try { sessionStorage.setItem(TAB_STORE, name); } catch (e) {}
   document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s === newEl));
   if (!opt.noAnim && prevEl && prevEl !== newEl) slideTabs(prevEl, newEl, prevTop, prevName, name);
-  if (!opt.fromDial && !dialOpen) dialTo(TABS.indexOf(name));
+  if (!dialOpen) dialTo(TABS.indexOf(name));
   if (name === 'weight') renderWeight();
   if (name === 'food') renderFood();
   if (name === 'train') renderTraining();
@@ -1503,42 +1505,41 @@ function slideTabs(prevEl, newEl, prevTop, from, to) {
   out.onfinish = out.oncancel = () => { prevEl.classList.remove('leaving'); prevEl.style.top = ''; };
 }
 
-/* ダイヤル式の画面切り替え */
-const DIAL_STEP = 360 / TABS.length;
-const DIAL_PX_PER_STEP = 90;
-let dialRot = 0, dialAnim = null;
-function dialIndexAt(rot) { return mod(Math.round(-rot / DIAL_STEP), TABS.length); }
+/* ダイヤル：6つの画面を半円の上に左→右へ扇形に並べる。
+   ボタンを押したまま指を左右に動かすと、指の真上にあるアイコンが選ばれるので、
+   ワンスライドで端から端まですべての画面に届く */
+const FAN_DX = 50;   // アイコンの左右の間隔（px）。指の位置の判定もこの幅で区切る
+const FAN_R = 138;   // 並べる半円の半径（px）
+let dialSel = 0;     // いま光っているアイコンの番号
+function fanPos(i) {
+  const x = (i - (TABS.length - 1) / 2) * FAN_DX;
+  return { x, y: -Math.sqrt(Math.max(0, FAN_R * FAN_R - x * x)) };
+}
 function layoutDial() {
-  const r = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dial-r')) || 70;
-  const active = dialIndexAt(dialRot);
+  const open = document.body.classList.contains('dial-open');
   document.querySelectorAll('.dial-item').forEach((el) => {
-    const i = TABS.indexOf(el.dataset.tab);
-    const a = mod(i * DIAL_STEP + dialRot + 180, 360) - 180;
-    const rad = a * Math.PI / 180, abs = Math.abs(a);
-    el.style.transform = `translate(${(r * Math.sin(rad)).toFixed(1)}px, ${(-r * Math.cos(rad)).toFixed(1)}px)`;
-    el.style.opacity = abs > 110 ? 0 : abs > 75 ? (110 - abs) / 35 : 1;
-    el.style.pointerEvents = abs > 95 ? 'none' : 'auto';
-    el.classList.toggle('on', i === active && abs < DIAL_STEP / 2);
-    el.classList.toggle('side', abs >= DIAL_STEP / 2 && abs <= 95);
-    el.setAttribute('aria-current', i === active ? 'page' : 'false');
+    const i = TABS.indexOf(el.dataset.tab), p = fanPos(i);
+    // 開くときはボタンから順にポンと飛び出す（真ん中から外側へ少しずつ遅らせる）
+    el.style.transitionDelay = open ? `${Math.abs(i - (TABS.length - 1) / 2) * 25}ms` : '0ms';
+    el.style.transform = open ? `translate(${p.x}px, ${p.y}px)` : 'translate(0, 0) scale(.4)';
+    el.style.opacity = open ? 1 : 0;
+    el.classList.toggle('on', i === dialSel);
+    el.classList.toggle('current', el.dataset.tab === currentTab);
+    el.setAttribute('aria-current', el.dataset.tab === currentTab ? 'page' : 'false');
   });
-  $('dialKnobLabel').textContent = M.tabNames[TABS[active]];
-  const svg = document.querySelector(`.dial-item[data-tab="${TABS[active]}"] svg`);
-  if (svg && $('dialKnobIcon').dataset.tab !== TABS[active]) { $('dialKnobIcon').innerHTML = svg.outerHTML; $('dialKnobIcon').dataset.tab = TABS[active]; }
+  const name = TABS[dialSel];
+  $('dialKnobLabel').textContent = M.tabNames[name];
+  const svg = document.querySelector(`.dial-item[data-tab="${name}"] svg`);
+  if (svg && $('dialKnobIcon').dataset.tab !== name) { $('dialKnobIcon').innerHTML = svg.outerHTML; $('dialKnobIcon').dataset.tab = name; }
 }
-function dialTo(index) {
-  const base = -index * DIAL_STEP;
-  const target = base + 360 * Math.round((dialRot - base) / 360);
-  const from = dialRot, t0 = performance.now(), dur = 260;
-  cancelAnimationFrame(dialAnim);
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { dialRot = target; layoutDial(); return; }
-  const step = (now) => {
-    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-    dialRot = from + (target - from) * e; layoutDial();
-    if (k < 1) dialAnim = requestAnimationFrame(step);
-  };
-  dialAnim = requestAnimationFrame(step);
+function dialTo(index) { dialSel = index; layoutDial(); }
+/** 指の画面上の横位置 → アイコンの番号（扇の外側にはみ出したら端のアイコン） */
+function fanIndexAt(clientX) {
+  const kb = $('dialKnob').getBoundingClientRect(), cx = kb.left + kb.width / 2;
+  const i = Math.round((clientX - cx) / FAN_DX + (TABS.length - 1) / 2);
+  return Math.max(0, Math.min(TABS.length - 1, i));
 }
+
 /* 切り替え時の「カチッ」という音と軽い振動（設定でオン／オフ） */
 const FB_STORE = 'genryo-feedback';
 let fb = (() => { try { return { sound: true, vib: true, ...JSON.parse(localStorage.getItem(FB_STORE) || '{}') }; } catch (e) { return { sound: true, vib: true }; } })();
@@ -1567,8 +1568,8 @@ function setDialOpen(open) {
   dialOpen = open;
   document.body.classList.toggle('dial-open', open);
   $('dialKnob').setAttribute('aria-expanded', String(open));
-  if (open) layoutDial();
-  else dialTo(TABS.indexOf(currentTab)); // 選ばずに閉じたら、今の画面に戻す
+  dialSel = TABS.indexOf(currentTab); // 開いたとき・選ばずに閉じたときは、今の画面に合わせる
+  layoutDial();
 }
 (() => {
   const dial = $('dial');
@@ -1579,8 +1580,7 @@ function setDialOpen(open) {
     const onKnob = !!e.target.closest('.dial-knob');
     if (!dialOpen && !onKnob) return;
     e.preventDefault();
-    cancelAnimationFrame(dialAnim);
-    drag = { id: e.pointerId, x0: e.clientX, rot0: dialRot, moved: false, target: e.target, last: dialIndexAt(dialRot), wasOpen: dialOpen };
+    drag = { id: e.pointerId, x0: e.clientX, moved: false, target: e.target, last: dialSel, wasOpen: dialOpen };
     if (!dialOpen) setDialOpen(true);
     try { dial.setPointerCapture(e.pointerId); } catch (err) {}
   });
@@ -1589,18 +1589,15 @@ function setDialOpen(open) {
     const dx = e.clientX - drag.x0;
     if (!drag.moved && Math.abs(dx) < 6) return;
     drag.moved = true; dial.classList.add('dragging');
-    dialRot = drag.rot0 + dx * (DIAL_STEP / DIAL_PX_PER_STEP);
-    layoutDial();
-    const idx = dialIndexAt(dialRot);
-    if (idx !== drag.last) { drag.last = idx; tick(); }
+    const idx = fanIndexAt(e.clientX);
+    if (idx !== drag.last) { drag.last = idx; dialSel = idx; layoutDial(); tick(); }
   });
   const end = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null; dial.classList.remove('dragging');
     if (d.moved) {
-      // スワイプして離したら、真上の画面に決めて閉じる
-      const idx = dialIndexAt(dialRot);
-      dialTo(idx);
+      // スワイプして離したら、光っている画面に決めて閉じる
+      const idx = dialSel;
       if (TABS[idx] !== currentTab) showTab(TABS[idx], { fromDial: true });
       setTimeout(() => setDialOpen(false), 200);
       try { localStorage.setItem('genryo-dial-learned2', '1'); } catch (err) {}
@@ -2808,7 +2805,7 @@ swTick();
 (() => {
   let tab = null; try { tab = sessionStorage.getItem(TAB_STORE); } catch (e) {}
   currentTab = TABS.includes(tab) ? tab : 'food';
-  dialRot = -TABS.indexOf(currentTab) * DIAL_STEP;
+  dialSel = TABS.indexOf(currentTab);
   showTab(currentTab, { keepScroll: true, noAnim: true });
   layoutDial();
   let learned = false; try { learned = localStorage.getItem('genryo-dial-learned2') === '1'; } catch (e) {}
