@@ -250,7 +250,7 @@
   .dial-knob:active,nav.dial.dragging .dial-knob{transform:scale(.94)}
 
 
-  #toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;z-index:40;display:none;align-items:center;gap:14px;max-width:92vw;box-shadow:0 8px 24px rgba(22,28,54,.25)}
+  #toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;z-index:70;display:none;align-items:center;gap:14px;max-width:92vw;box-shadow:0 8px 24px rgba(22,28,54,.25)}
   #toast.show{display:flex}
   #toast.error{background:var(--danger)}
   #toast button{background:transparent;border:0;color:var(--volt);font-weight:700;font-size:14px;padding:0;white-space:nowrap}
@@ -296,9 +296,37 @@
   .seg.light.three button{font-size:14px}
 
   /* トレーニング */
-  .sw{font-family:var(--f-num);font-weight:600;font-size:60px;line-height:1;text-align:center;margin:10px 0 4px;font-variant-numeric:tabular-nums}
-  .sw small{font-size:28px;color:var(--muted)}
-  .sw.running{color:var(--ink)}
+  /* ストップウォッチ：ヒーロー右側の丸ボタン → 全画面 */
+  .vol-row{display:flex;align-items:flex-end;gap:12px}
+  .sw-fab{flex:0 0 auto;width:84px;height:84px;border-radius:50%;border:2px solid rgba(212,242,90,.55);background:rgba(255,255,255,.06);color:var(--volt);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin-bottom:4px;transition:transform .12s}
+  .sw-fab svg{width:32px;height:32px}
+  .sw-fab:active{transform:scale(.94)}
+  .sw-fab #swMini{font-family:var(--f-num);font-size:14px;font-weight:600;color:#fff;line-height:1;min-height:14px}
+  .sw-fab.running{background:var(--volt);color:var(--ink);border-color:var(--volt)}
+  .sw-fab.running #swMini{color:var(--ink)}
+  .sw-full{position:fixed;inset:0;z-index:60;background:var(--ink);color:#fff;
+    -webkit-clip-path:circle(0 at var(--ox,50%) var(--oy,50%));clip-path:circle(0 at var(--ox,50%) var(--oy,50%));
+    transition:clip-path .45s cubic-bezier(.2,.85,.25,1),-webkit-clip-path .45s cubic-bezier(.2,.85,.25,1)}
+  .sw-full.show{-webkit-clip-path:circle(150vmax at var(--ox,50%) var(--oy,50%));clip-path:circle(150vmax at var(--ox,50%) var(--oy,50%))}
+  .sw-inner{height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 28px);opacity:0;transform:scale(.92);transition:opacity .25s .12s,transform .35s .08s cubic-bezier(.2,.85,.25,1)}
+  .sw-full.show .sw-inner{opacity:1;transform:none}
+  .sw-top{display:flex;align-items:center;justify-content:space-between}
+  .sw-title{font-size:15px;color:rgba(255,255,255,.65);font-weight:500}
+  .sw-close{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:26px;line-height:1}
+  .sw-face{flex:1;display:flex;align-items:center;justify-content:center}
+  .sw{font-family:var(--f-num);font-weight:600;font-size:clamp(72px,24vw,150px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .sw small{font-size:.45em;color:rgba(255,255,255,.5)}
+  .sw.running{color:var(--volt)}
+  .sw.running small{color:rgba(212,242,90,.6)}
+  .sw-actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+  .sw-round{width:104px;height:104px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:17px;font-weight:700}
+  .sw-round.main{background:var(--volt);color:var(--ink)}
+  .sw-round.main.stop{background:#FF6B5E;color:#fff}
+  .sw-round:active{transform:scale(.95)}
+  .btn.sw-cardio{background:rgba(255,255,255,.1);color:#fff;margin-top:0}
+  /* タブ切り替えのスライド */
+  main{position:relative;overflow-x:clip}
+  .tab.leaving{display:block;position:absolute;left:0;right:0;pointer-events:none}
   .parts .part.single.on{box-shadow:0 0 0 3px rgba(22,28,54,.12)}
   .prev-box{background:var(--field);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13px;color:var(--muted);line-height:1.6}
   .prev-box b{color:var(--text);font-weight:500}
@@ -510,24 +538,18 @@
         <button class="icon-btn" type="button" id="tNext" data-i18n="nextDay">翌日 ▶</button>
       </div>
       <div class="today-row"><button class="today-btn" type="button" id="tToday" data-i18n="backToday">今日に戻る</button></div>
-      <div class="total-wrap">
-        <div class="hero-k" data-i18n="dayVolume">この日の総ボリューム（重量×回数）</div>
-        <div class="hero-num"><span id="tVolume">0</span><small>kg</small></div>
-        <div class="muted" id="tHeroSub" style="margin-top:6px"></div>
+      <div class="total-wrap vol-row">
+        <div class="grow">
+          <div class="hero-k" data-i18n="dayVolume">この日の総ボリューム（重量×回数）</div>
+          <div class="hero-num"><span id="tVolume">0</span><small>kg</small></div>
+          <div class="muted" id="tHeroSub" style="margin-top:6px"></div>
+        </div>
+        <!-- ストップウォッチ：押すと全画面に広がる -->
+        <button type="button" class="sw-fab" id="swOpen" aria-label="ストップウォッチを開く" data-i18n-aria="swOpenAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/></svg><span id="swMini"></span></button>
       </div>
     </div>
 
     <div class="body">
-      <!-- ストップウォッチ -->
-      <div class="panel">
-        <h2 data-i18n="stopwatch">ストップウォッチ</h2>
-        <div class="sw" id="swDisplay">00:00<small>.0</small></div>
-        <div class="row">
-          <button class="btn" type="button" id="swStart" style="margin-top:8px"></button>
-          <button class="btn sub" type="button" id="swReset" style="margin-top:8px" data-i18n="swReset">リセット</button>
-        </div>
-        <button class="btn sub" type="button" id="swToCardio" style="margin-top:8px" data-i18n="swToCardio">この時間を有酸素の「分」に入れる</button>
-      </div>
 
       <div class="panel">
         <h2 data-i18n="addTraining">トレーニングを記録</h2>
@@ -821,6 +843,22 @@
   <button type="button" class="dial-knob" id="dialKnob" aria-expanded="false"><span id="dialKnobIcon" aria-hidden="true"></span><span id="dialKnobLabel"></span></button>
 </nav>
 
+<!-- 全画面ストップウォッチ（ボタンの位置から円形に広がる） -->
+<div class="sw-full" id="swFull" role="dialog" aria-modal="true" aria-label="ストップウォッチ" data-i18n-aria="stopwatch" hidden>
+  <div class="sw-inner">
+    <div class="sw-top">
+      <span class="sw-title" data-i18n="stopwatch">ストップウォッチ</span>
+      <button type="button" class="sw-close" id="swClose" aria-label="閉じる" data-i18n-aria="close">×</button>
+    </div>
+    <div class="sw-face"><div class="sw" id="swDisplay">00:00<small>.0</small></div></div>
+    <div class="sw-actions">
+      <button type="button" class="sw-round" id="swReset" data-i18n="swReset">リセット</button>
+      <button type="button" class="sw-round main" id="swStart"></button>
+    </div>
+    <button class="btn sw-cardio" type="button" id="swToCardio" data-i18n="swToCardio">この時間を有酸素の「分」に入れる</button>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastAct"></button></div>
 
 <!-- Chart.js（オフラインでも動くよう、ファイル内に埋め込み済み） -->
@@ -916,7 +954,7 @@ const STATIC_TH = {
   contestDateAria: 'วันแข่ง', goalTitle: 'เป้าหมายและน้ำหนักเป้าหมาย', purpose: 'เป้าหมาย',
   gCut: 'ลดน้ำหนัก', gContest: 'ลดเพื่อแข่ง', gBulk: 'เพิ่มน้ำหนัก', goalWeightKg: 'น้ำหนักเป้าหมาย (kg)',
   contestHint: 'ตั้งวันแข่งได้ที่แท็บ "ประเมิน"', navTrain: 'เทรน', navEval: 'ประเมิน',
-  fbTitle: 'เสียงและการสั่น', fbSound: 'มีเสียง "แกร๊ก" เมื่อสลับหน้า', fbVib: 'สั่นเบาๆ เมื่อสลับหน้า',
+  swOpenAria: 'เปิดนาฬิกาจับเวลา', fbTitle: 'เสียงและการสั่น', fbSound: 'มีเสียง "แกร๊ก" เมื่อสลับหน้า', fbVib: 'สั่นเบาๆ เมื่อสลับหน้า',
 };
 
 /* プログラムから出す文言（{名前} は差し込み） */
@@ -1431,9 +1469,12 @@ let currentTab = 'food';
 function showTab(name, opt = {}) {
   if (!TABS.includes(name)) name = 'food';
   if (name !== currentTab) { foodDate = todayStr(); trDate = todayStr(); } // タブを離れたら今日に戻す
+  const prevName = currentTab, prevEl = document.querySelector('.tab.active'), newEl = $('tab-' + name);
+  const prevTop = prevEl ? prevEl.offsetTop - window.scrollY : 0;
   currentTab = name;
   try { sessionStorage.setItem(TAB_STORE, name); } catch (e) {}
-  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s === newEl));
+  if (!opt.noAnim && prevEl && prevEl !== newEl) slideTabs(prevEl, newEl, prevTop, prevName, name);
   if (!opt.fromDial && !dialOpen) dialTo(TABS.indexOf(name));
   if (name === 'weight') renderWeight();
   if (name === 'food') renderFood();
@@ -1442,6 +1483,24 @@ function showTab(name, opt = {}) {
   if (name === 'bmr') fillBmrWeight();
   if (name === 'settings') renderSettings();
   if (!opt.keepScroll) window.scrollTo(0, 0);
+}
+
+/* タブ切り替えのスライド：前の画面が押し出され、次の画面がヌルっと入ってくる。
+   ダイヤルを時計回り（次の画面）に回したときは右から、逆なら左から入る */
+let slideAnims = [];
+function slideTabs(prevEl, newEl, prevTop, from, to) {
+  slideAnims.forEach(a => a.finish()); slideAnims = [];
+  if (!newEl.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const d = mod(TABS.indexOf(to) - TABS.indexOf(from), TABS.length);
+  const dir = d <= TABS.length / 2 ? 1 : -1;
+  const opt = { duration: 380, easing: 'cubic-bezier(.22,.9,.24,1)' };
+  // 前の画面は、見えていた位置のまま重ねて表示し、反対側へ押し出す
+  prevEl.classList.add('leaving');
+  prevEl.style.top = `${prevTop}px`;
+  const out = prevEl.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${-dir * 45}%)`, opacity: 0 }], opt);
+  const inn = newEl.animate([{ transform: `translateX(${dir * 100}%)`, opacity: .4 }, { transform: 'translateX(0)', opacity: 1 }], opt);
+  slideAnims = [out, inn];
+  out.onfinish = out.oncancel = () => { prevEl.classList.remove('leaving'); prevEl.style.top = ''; };
 }
 
 /* ダイヤル式の画面切り替え */
@@ -2333,8 +2392,33 @@ function renderSw() {
   $('swDisplay').innerHTML = `${h ? h + ':' : ''}${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}<small>.${ds}</small>`;
   $('swDisplay').classList.toggle('running', !!sw.start);
   $('swStart').textContent = sw.start ? t('swStop') : (sw.acc ? t('swResume') : t('swStart'));
-  $('swStart').classList.toggle('sub', !!sw.start);
+  $('swStart').classList.toggle('stop', !!sw.start);
+  // 丸ボタンにも経過時間を小さく表示（動いている間は黄緑）
+  $('swMini').textContent = ms ? `${h ? h + ':' : ''}${h ? String(m).padStart(2, '0') : m}:${String(s).padStart(2, '0')}` : '';
+  $('swOpen').classList.toggle('running', !!sw.start);
 }
+/* 全画面の開閉：ボタンの中心から円形に広がる／縮む */
+function openStopwatch() {
+  const r = $('swOpen').getBoundingClientRect(), el = $('swFull');
+  el.style.setProperty('--ox', `${r.left + r.width / 2}px`);
+  el.style.setProperty('--oy', `${r.top + r.height / 2}px`);
+  el.hidden = false; document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  setTimeout(() => $('swStart').focus({ preventScroll: true }), 300);
+}
+function closeStopwatch(after) {
+  const el = $('swFull');
+  if (el.hidden) { if (after) after(); return; }
+  const r = $('swOpen').getBoundingClientRect();
+  el.style.setProperty('--ox', `${r.left + r.width / 2}px`);
+  el.style.setProperty('--oy', `${r.top + r.height / 2}px`);
+  el.classList.remove('show');
+  const done = () => { el.hidden = true; document.body.style.overflow = ''; if (after) after(); };
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 380);
+}
+$('swOpen').addEventListener('click', openStopwatch);
+$('swClose').addEventListener('click', () => closeStopwatch());
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('swFull').hidden) closeStopwatch(); });
 function swTick() { clearInterval(swTimer); if (sw.start) swTimer = setInterval(renderSw, 100); renderSw(); }
 $('swStart').addEventListener('click', () => {
   if (sw.start) { sw.acc += Date.now() - sw.start; sw.start = null; } else sw.start = Date.now();
@@ -2344,10 +2428,12 @@ $('swReset').addEventListener('click', () => { sw = { acc: 0, start: null }; swS
 $('swToCardio').addEventListener('click', () => {
   const min = round1(swElapsed() / 60000);
   if (min <= 0) { toast(t('swNoTime'), { error: true }); return; }
-  trPart = 'cardio'; renderPartPicker();
-  $('cMin').value = min; setErr('cMin', '');
-  toast(t('swFilled', { m: min }));
-  $('cMin').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  closeStopwatch(() => {
+    trPart = 'cardio'; renderPartPicker();
+    $('cMin').value = min; setErr('cMin', '');
+    toast(t('swFilled', { m: min }));
+    $('cMin').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
 });
 
 /* =========================================================
@@ -2723,7 +2809,7 @@ swTick();
   let tab = null; try { tab = sessionStorage.getItem(TAB_STORE); } catch (e) {}
   currentTab = TABS.includes(tab) ? tab : 'food';
   dialRot = -TABS.indexOf(currentTab) * DIAL_STEP;
-  showTab(currentTab, { keepScroll: true });
+  showTab(currentTab, { keepScroll: true, noAnim: true });
   layoutDial();
   let learned = false; try { learned = localStorage.getItem('genryo-dial-learned2') === '1'; } catch (e) {}
   if (!learned) setTimeout(() => toast(t('dialHint')), 800);
