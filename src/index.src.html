@@ -379,16 +379,20 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   /* ---------- v4：目標カロリーの円・体重記録ボタン・トレーニング・レコード・設定・はじめての起動 ---------- */
   .kcal-row{display:flex;align-items:center;gap:14px}
   .kcal-row .grow{min-width:0}
-  .kcal-ring{position:relative;width:136px;height:136px;flex:0 0 auto}
+  .kcal-ring{position:relative;width:min(164px,41vw);aspect-ratio:1;flex:0 0 auto;margin-right:-4px}
   .kcal-ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-  .ring-bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:9}
+  .ring-bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:10}
   .ring-bg.thin{stroke-width:4;stroke:rgba(255,255,255,.08)}
-  .ring-seg{fill:none;stroke-width:9;transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1),stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+  .ring-seg{fill:none;stroke-width:10;transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1),stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
   .ring-pro{fill:none;stroke:#FF8F86;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
   .ring-pro.done{stroke:var(--volt)}
   .ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1}
-  .ring-text b{font-family:var(--f-num);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
-  .ring-text span{font-size:10.5px;color:var(--muted)}
+  .ring-text b{font-family:var(--f-num);font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+  .ring-text span{font-size:11.5px;color:var(--muted)}
+  .kcal-row .hero-num{font-size:clamp(48px,15vw,68px)}
+  .pro-line{font-size:12.5px;color:#FF8F86;margin-top:6px}
+  .pro-line.done{color:var(--volt)}
+  .pro-line:empty{display:none}
   #kcalRingTop{margin-bottom:2px}
   .kcal-ring.over .ring-text b,.kcal-ring.over .ring-text span{color:#FF8F86}
   .kcal-ring.none .ring-text b{font-size:15px;font-family:inherit;font-weight:700;color:rgba(255,255,255,.75)}
@@ -405,7 +409,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .meal-chips[hidden]{display:none}
   .meal-chips div{flex:0 0 auto;display:flex;align-items:baseline;gap:6px;background:rgba(255,255,255,.07);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--muted)}
   .meal-chips b{font-family:var(--f-num);font-size:15px;font-weight:600;color:#fff}
-  @media (max-width:360px){.kcal-ring{width:116px;height:116px}.ring-text b{font-size:22px}.macros{gap:4px 10px}}
+  @media (max-width:360px){.ring-text b{font-size:24px}.macros{gap:4px 10px}}
   .target-msg.over{color:#FF8F86;font-weight:700}
 
   .rec-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;border:0;background:var(--volt);color:var(--ink);font-size:16px;font-weight:700;margin:6px 0 14px}
@@ -423,7 +427,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .wform .row .btn{margin-top:14px}
   .wform .btn.sub{background:rgba(255,255,255,.1);color:#fff}
 
-  .parts.scroll-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .parts.scroll-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px;scroll-snap-type:x proximity;scroll-padding:0 16px;-webkit-overflow-scrolling:touch}
   .parts.scroll-row::-webkit-scrollbar{display:none}
   .parts.scroll-row .part{flex:0 0 auto;scroll-snap-align:start}
   .gym-row{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted)}
@@ -546,6 +550,24 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   #trStrength .err:empty{display:none}
   #trCardio label{margin-top:10px}
   #trCardio .seg{margin-top:0}
+  .cal.rec .m.pd{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:40px;margin:1px 0}
+  .cal.rec .m.pd i,.rec-legend .m.pd i{width:6px;height:6px;border-radius:50%;display:inline-block}
+  .rec-legend .m.pd{gap:2px}
+  .rec-legend .m.pd i:last-of-type{margin-right:3px}
+  .ex-track{align-items:flex-start}
+  /* 食事の入力：区分はチップ、カロリーとPFCは1行 */
+  .meal-pick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px}
+  .meal-pick::-webkit-scrollbar{display:none}
+  .meal-pick button{flex:0 0 auto;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:500;color:var(--text);white-space:nowrap}
+  .meal-pick button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+  .meal-pick button.more{color:var(--muted);padding:0 12px}
+  .meal-pick button .n{font-family:var(--f-num);font-size:11.5px;color:var(--muted);margin-left:5px;font-weight:500}
+  .meal-pick button.on .n{color:rgba(255,255,255,.6)}
+  .nut-row{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:6px;margin-top:10px}
+  .nut-row label{margin:0 0 4px;font-size:11.5px;white-space:nowrap;display:flex;align-items:center}
+  .nut-row input{padding:10px 10px;font-size:18px}
+  .food-form-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .food-form-head h2{margin:0}
 </style>
 </head>
 <body>
@@ -586,14 +608,13 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
           <div class="hero-k" data-i18n="dayTotal">この日の合計</div>
           <div class="hero-num"><span id="fTotal">0</span><small>kcal</small></div>
           <div id="targetArea"></div>
+          <div class="pro-line" id="proLine"></div>
           <div class="macros" id="pfcArea"></div>
         </div>
         <div class="kcal-ring" id="kcalRing">
           <svg viewBox="0 0 100 100" aria-hidden="true">
             <circle class="ring-bg" cx="50" cy="50" r="44"/>
             <g id="kcalSegs"></g>
-            <circle class="ring-bg thin" cx="50" cy="50" r="33"/>
-            <circle class="ring-pro" id="proRing" cx="50" cy="50" r="33"/>
           </svg>
           <div class="ring-text"><span id="kcalRingTop"></span><b id="kcalRingNum"></b><span id="kcalRingLbl"></span></div>
         </div>
@@ -604,26 +625,20 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
     <div class="body">
       <div class="panel">
         <h2 data-i18n="addFood">食品を追加</h2>
+        <!-- どの食事に入れるか：チップで選ぶ（自由入力・お気に入り・写真のどれにも使う） -->
+        <div class="meal-pick" id="mealPick" role="group" aria-label="区分" data-i18n-aria="category"></div>
+        <select id="fCat" hidden aria-hidden="true" tabindex="-1"></select>
         <!-- 1. 自由入力 -->
-        <label for="fName" data-i18n="foodName">食品名</label>
-        <input type="text" id="fName" maxlength="50" placeholder="ソイプロテイン" data-i18n-ph="foodNamePh">
+        <input type="text" id="fName" maxlength="50" placeholder="食品名（例：ソイプロテイン）" data-i18n-ph="foodNamePh2" aria-label="食品名" data-i18n-aria="foodName">
         <div class="err" id="fNameErr"></div>
-        <div class="row">
-          <div>
-            <label for="fKcal" data-i18n="kcalLabel">カロリー（kcal）</label>
-            <input type="number" id="fKcal" inputmode="numeric" min="0" max="5000" placeholder="150">
-            <div class="err" id="fKcalErr"></div>
-          </div>
-          <div>
-            <label for="fCat" data-i18n="category">区分</label>
-            <select id="fCat"></select>
-          </div>
+        <!-- カロリーとPFCを1行に（PFCは任意） -->
+        <div class="nut-row">
+          <div><label for="fKcal">kcal</label><input type="number" id="fKcal" inputmode="numeric" min="0" max="5000" placeholder="150" aria-label="カロリー（kcal）" data-i18n-aria="kcalLabel"></div>
+          <div><label for="fP"><span class="pfc-dot p"></span>P</label><input type="number" id="fP" inputmode="decimal" step="0.1" min="0" placeholder="g" aria-label="P たんぱく質" data-i18n-aria="pLabel"></div>
+          <div><label for="fF"><span class="pfc-dot f"></span>F</label><input type="number" id="fF" inputmode="decimal" step="0.1" min="0" placeholder="g" aria-label="F 脂質" data-i18n-aria="fLabel"></div>
+          <div><label for="fC"><span class="pfc-dot c"></span>C</label><input type="number" id="fC" inputmode="decimal" step="0.1" min="0" placeholder="g" aria-label="C 炭水化物" data-i18n-aria="cLabel"></div>
         </div>
-        <div class="row pfc-in">
-          <div><label for="fP"><span class="pfc-dot p"></span><span data-i18n="pLabel">P たんぱく質</span></label><input type="number" id="fP" inputmode="decimal" step="0.1" min="0" placeholder="g"></div>
-          <div><label for="fF"><span class="pfc-dot f"></span><span data-i18n="fLabel">F 脂質</span></label><input type="number" id="fF" inputmode="decimal" step="0.1" min="0" placeholder="g"></div>
-          <div><label for="fC"><span class="pfc-dot c"></span><span data-i18n="cLabel">C 炭水化物</span></label><input type="number" id="fC" inputmode="decimal" step="0.1" min="0" placeholder="g"></div>
-        </div>
+        <div class="err" id="fKcalErr"></div>
         <div class="err" id="fPfcErr"></div>
         <label class="check"><input type="checkbox" id="fFav"> <span data-i18n="alsoFav">お気に入りにも保存する</span></label>
         <button class="btn" type="button" id="fAdd" data-i18n="addBtn">追加する</button>
@@ -1123,7 +1138,7 @@ const LOCALE = LANG === 'th' ? 'th-TH' : 'ja-JP';
 
 /* 画面の固定文言（タイ語のみ。日本語はHTMLに直接書いてある） */
 const STATIC_TH = {
-  exercisePh2: 'ท่า (เช่น เบนช์เพรส)', unitRep: 'ครั้ง', addSetShort: '＋ เซ็ต', partPick: 'ส่วนที่เทรน', favDone: 'เสร็จ', recordWeight: 'บันทึกน้ำหนัก', gymEdit: 'แก้ไข', gymLabel: 'ยิม', gymManage: 'แก้ไขรายชื่อยิม', gymAdd: '＋ เพิ่มยิม',
+  foodNamePh2: 'ชื่ออาหาร (เช่น ซอยโปรตีน)', exercisePh2: 'ท่า (เช่น เบนช์เพรส)', unitRep: 'ครั้ง', addSetShort: '＋ เซ็ต', partPick: 'ส่วนที่เทรน', favDone: 'เสร็จ', recordWeight: 'บันทึกน้ำหนัก', gymEdit: 'แก้ไข', gymLabel: 'ยิม', gymManage: 'แก้ไขรายชื่อยิม', gymAdd: '＋ เพิ่มยิม',
   navRecord: 'เรคคอร์ด', bmrTitle: 'BMR และแคลอรีเป้าหมาย', otherTitle: 'การตั้งค่าอื่นๆ',
   tutorialTitle: 'การตั้งค่าเริ่มต้นและวิธีใช้', tutorialLead: 'แสดงการตั้งค่าตอนเปิดแอปครั้งแรก (เป้าหมาย・ข้อมูลร่างกาย) และคำอธิบายวิธีใช้อีกครั้ง',
   tutorialReplay: 'ดูอีกครั้ง', obSkip: 'ข้าม', obBack: 'ย้อนกลับ',
@@ -1242,7 +1257,7 @@ const MSG = {
     },
     // v4：レコード・ジム・目標の円・ストップウォッチ・はじめての起動
     gymDefault: 'マイジム（ホーム）', gymNew: 'ジム {n}', gymNameAria: 'ジム {n} の名前', confirmGymDel: '「{n}」を削除しますか？（記録は残ります）',
-    gymEditOpt: 'ジムを追加・編集…', ringRemainTop: 'あと', ringNoTarget: '目標未設定', pfcOtherNote: 'グレーはPFC未入力の食品', dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
+    moreMeals: 'Mealを増やす', legParts: '部位', gymEditOpt: 'ジムを追加・編集…', ringRemainTop: 'あと', ringNoTarget: '目標未設定', pfcOtherNote: 'グレーはPFC未入力の食品', dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
     recWeight: '月の体重の増減', recKcal: '1日の平均カロリー', recVol: '総ボリューム（{n}日）', recCardio: '有酸素の合計',
     vsPrevShort: '前回比 {v}', jumpWeight: '体重', jumpFood: '食事', jumpTrain: 'トレーニング',
     ringTarget: '目標 kcal', ringOver: 'kcal オーバー',
@@ -1413,7 +1428,7 @@ const MSG = {
       bulk: 'เน้นเพิ่มกล้ามเนื้อโดยไม่ให้ไขมันเพิ่มมากเกินไป ตรวจว่าน้ำหนักเพิ่มประมาณ 0.25–0.5% ของน้ำหนักตัวต่อสัปดาห์หรือไม่ และวอลุ่มการเทรนเพิ่มขึ้นหรือไม่',
     },
     gymDefault: 'ยิมของฉัน (โฮม)', gymNew: 'ยิม {n}', gymNameAria: 'ชื่อยิม {n}', confirmGymDel: 'ลบ "{n}" ใช่ไหม? (บันทึกยังอยู่)',
-    gymEditOpt: 'เพิ่ม/แก้ไขยิม…', ringRemainTop: 'เหลือ', ringNoTarget: 'ยังไม่ตั้งเป้า', pfcOtherNote: 'สีเทาคืออาหารที่ไม่ได้ใส่ PFC', dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
+    moreMeals: 'เพิ่ม Meal', legParts: 'ส่วนที่เทรน', gymEditOpt: 'เพิ่ม/แก้ไขยิม…', ringRemainTop: 'เหลือ', ringNoTarget: 'ยังไม่ตั้งเป้า', pfcOtherNote: 'สีเทาคืออาหารที่ไม่ได้ใส่ PFC', dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
     recWeight: 'น้ำหนักเปลี่ยนในเดือนนี้', recKcal: 'แคลอรีเฉลี่ยต่อวัน', recVol: 'วอลุ่มรวม ({n} วัน)', recCardio: 'คาร์ดิโอรวม',
     vsPrevShort: 'เทียบครั้งก่อน {v}', jumpWeight: 'น้ำหนัก', jumpFood: 'อาหาร', jumpTrain: 'เทรน',
     ringTarget: 'เป้าหมาย kcal', ringOver: 'kcal เกิน',
@@ -1875,8 +1890,12 @@ function spinDialTo(target, done) {
 const FB_STORE = 'genryo-feedback';
 let fb = (() => { try { return { sound: true, vib: true, ...JSON.parse(localStorage.getItem(FB_STORE) || '{}') }; } catch (e) { return { sound: true, vib: true }; } })();
 let audioCtx = null, clickBuf = null;
+/** 記録を追加・保存したときの手応え（カチッと短く強めに） */
+function haptic() {
+  if (fb.vib) { try { navigator.vibrate && navigator.vibrate(35); } catch (e) {} }
+}
 function tick() {
-  if (fb.vib) { try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} }
+  if (fb.vib) { try { navigator.vibrate && navigator.vibrate(22); } catch (e) {} }
   if (!fb.sound) return;
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -2045,6 +2064,7 @@ function saveWeight() {
   if (editingDate && editingDate !== date) delete state.weights[editingDate];
   state.weights[date] = value;
   saveState();
+  haptic();
   toast(editingDate ? t('updated') : t('saved'));
   resetWeightForm(); setWeightForm(false);
   renderWeight();
@@ -2155,18 +2175,16 @@ function renderRecord() {
     if (items.length || (state.workouts[d] || []).length) trDays++;
     vol += v; cardio += c;
     let inner = '';
-    if (w !== undefined) {
-      const df = diffs[d];
-      inner += df === null ? `<span class="m w flat">${w.toFixed(1)}</span>` : `<span class="m w ${df < 0 ? 'down' : df > 0 ? 'up' : 'flat'}">${signed(df)}</span>`;
-    }
+    const ps = partsOn(d);
+    if (ps.length) inner += `<span class="m pd">${ps.map(p => `<i style="background:${PART[p].color}"></i>`).join('')}</span>`;
     if (k !== null) inner += `<span class="m k">${fmtK(k)}</span>`;
     if (v) inner += `<span class="m v">${fmtK(v)}</span>`;
     if (c) inner += `<span class="m c">${fmtNum(c)}${esc(t('minShort'))}</span>`;
     return { has: !!inner, inner };
   });
   const sel = $('calGrid').querySelector(`[data-date="${recSel}"]`); if (sel) sel.classList.add('sel');
-  $('calLegend').innerHTML = [['w down', t('legWeight')], ['k', t('legKcal')], ['v', t('legVol')], ['c', t('legCardio')]]
-    .map(([c, l]) => `<span class="m ${c}"><i style="background:currentColor"></i>${esc(l)}</span>`).join('');
+  $('calLegend').innerHTML = `<span class="m pd"><i style="background:${PART.chest.color}"></i><i style="background:${PART.back.color}"></i><i style="background:${PART.legs.color}"></i>${esc(t('legParts'))}</span>` +
+    [['k', t('legKcal')], ['v', t('legVol')], ['c', t('legCardio')]].map(([c, l]) => `<span class="m ${c}"><i style="background:currentColor"></i>${esc(l)}</span>`).join('');
   const wd = wIn.length >= 2 ? round1(wIn[wIn.length - 1] - wIn[0]) : null;
   $('recStats').innerHTML =
     `<div>${esc(t('recWeight'))}<b>${wd === null ? '—' : signed(wd)}<small>kg</small></b></div>` +
@@ -2264,8 +2282,22 @@ $('wOpenForm').addEventListener('click', () => {
   if (open) resetWeightForm();
   setWeightForm(open);
 });
-$('calPrev').addEventListener('click', () => { calMonth = shiftMonth(calMonth, -1); renderRecord(); });
-$('calNext').addEventListener('click', () => { calMonth = shiftMonth(calMonth, 1); renderRecord(); });
+function goMonth(dir) {
+  if (dir > 0 && calMonth >= todayStr().slice(0, 7)) return;
+  calMonth = shiftMonth(calMonth, dir); renderRecord();
+  slideEls(['#calLabel', '#recStats', '#calGrid'], dir);
+}
+$('calPrev').addEventListener('click', () => goMonth(-1));
+$('calNext').addEventListener('click', () => goMonth(1));
+(() => { // カレンダーを左右にスワイプして前月・次月へ
+  const g = $('calGrid'); let st = null, swiped = false;
+  g.addEventListener('touchstart', (e) => { const p = e.touches[0]; st = { x: p.clientX, y: p.clientY }; swiped = false; }, { passive: true });
+  g.addEventListener('touchend', (e) => {
+    if (!st) return; const p = e.changedTouches[0], dx = p.clientX - st.x, dy = p.clientY - st.y; st = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; goMonth(dx < 0 ? 1 : -1); }
+  }, { passive: true });
+  g.addEventListener('click', (e) => { if (swiped) { e.stopImmediatePropagation(); e.preventDefault(); swiped = false; } }, true);
+})();
 $('calGrid').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-date]'); if (!b || b.disabled) return;
   recSel = b.dataset.date; renderRecord();
@@ -2347,12 +2379,10 @@ function renderFood() {
     });
   }
   $('kcalSegs').innerHTML = segs;
-  // 内側の円：たんぱく質
-  const Cp = 2 * Math.PI * 33, pRate = pTarget ? pfc.p / pTarget : 0;
-  $('proRing').style.strokeDasharray = `${Cp}`;
-  $('proRing').style.strokeDashoffset = String(Cp * (1 - Math.min(1, pRate)));
-  $('proRing').classList.toggle('done', pRate >= 1);
-  $('proRing').style.display = pTarget ? '' : 'none';
+  // たんぱく質の目標は、左側に文字だけで
+  const pRate = pTarget ? pfc.p / pTarget : 0;
+  $('proLine').textContent = pTarget ? t('protein', { n: fmtNum(round1(pfc.p)), t: pTarget, p: Math.round(pRate * 100) }) : '';
+  $('proLine').classList.toggle('done', pRate >= 1);
   card.classList.toggle('over', over);
   ring.classList.toggle('over', over); ring.classList.toggle('none', !target);
   if (target) {
@@ -2371,7 +2401,7 @@ function renderFood() {
     `P ${pct(kP)}% F ${pct(kF)}% C ${pct(kC)}%`, pTarget ? t('protein', { n: fmtNum(round1(pfc.p)), t: pTarget, p: Math.round(pRate * 100) }) : ''].filter(Boolean).join(LANG === 'th' ? ' ' : '。'));
   // 左側：P（目標つき）・F・C のグラム
   $('pfcArea').innerHTML =
-    `<div><span class="pfc-dot p"></span>P<b>${fmtNum(round1(pfc.p))}${pTarget ? `<small>/${pTarget}g</small>` : '<small>g</small>'}</b></div>` +
+    `<div><span class="pfc-dot p"></span>P<b>${fmtNum(round1(pfc.p))}<small>g</small></b></div>` +
     `<div><span class="pfc-dot f"></span>F<b>${fmtNum(round1(pfc.f))}<small>g</small></b></div>` +
     `<div><span class="pfc-dot c"></span>C<b>${fmtNum(round1(pfc.c))}<small>g</small></b></div>` +
     (kOther > 0 && !over ? `<div class="note"><i></i>${esc(t('pfcOtherNote'))}</div>` : '') +
@@ -2402,6 +2432,7 @@ function renderFood() {
     list.append(h, ul);
   }
   if (!$('fCat').dataset.touched) $('fCat').value = nextMealCat();
+  renderMealPick();
   renderFavorites();
   renderKcalChart();
 }
@@ -2461,6 +2492,7 @@ function addFoodItem({ name, kcal, cat, p = null, f = null, c = null }) {
   saveState();
   $('fCat').dataset.touched = '';
   renderFood();
+  haptic();
   toast(t('foodAdded', { c: CAT_LABEL[cat], n: name }));
 }
 function addFoodFromForm() {
@@ -2507,6 +2539,23 @@ $('fToday').addEventListener('click', () => { foodDate = todayStr(); $('fCat').d
 $('fDatePicker').addEventListener('change', (e) => { if (isValidDate(e.target.value) && e.target.value <= todayStr()) { foodDate = e.target.value; $('fCat').dataset.touched = ''; renderFood(); } });
 $('fAdd').addEventListener('click', addFoodFromForm);
 $('fCat').addEventListener('change', () => { $('fCat').dataset.touched = '1'; renderFavorites(); });
+/* 区分のチップ：Meal 1〜3 と、その日に使ったMealの次までを並べ、最後に間食。「＋」で増やせる */
+let mealExtra = 0;
+function renderMealPick() {
+  const items = foodItems(), sel = $('fCat').value, meals = CAT_KEYS.filter(k => k !== 'snack');
+  const sub = {}; items.forEach(it => { sub[it.cat] = (sub[it.cat] || 0) + it.kcal; });
+  const usedMax = Math.max(-1, ...items.filter(it => it.cat !== 'snack').map(it => meals.indexOf(it.cat)));
+  const count = Math.min(meals.length, Math.max(3, usedMax + 2, meals.indexOf(sel) + 1, mealExtra));
+  const keys = [...meals.slice(0, count), 'snack'];
+  $('mealPick').innerHTML = keys.map(k => `<button type="button" data-cat="${k}" class="${k === sel ? 'on' : ''}" aria-pressed="${k === sel}">${esc(CAT_LABEL[k])}${sub[k] ? `<span class="n">${fmtInt(sub[k])}</span>` : ''}</button>`).join('') +
+    (count < meals.length ? `<button type="button" class="more" data-more="1" aria-label="${esc(t('moreMeals'))}">＋</button>` : '');
+}
+$('mealPick').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.more) { mealExtra = Math.min(8, $('mealPick').querySelectorAll('[data-cat]').length); renderMealPick(); const l = $('mealPick'); l.scrollTo({ left: l.scrollWidth, behavior: 'smooth' }); return; }
+  $('fCat').value = b.dataset.cat; $('fCat').dataset.touched = '1';
+  tick(); renderMealPick(); renderFavorites();
+});
 $('favAdd').addEventListener('click', () => {
   const f = state.favorites.find(v => v.id === $('favSelect').value);
   if (f) addFoodItem({ ...f, cat: $('fCat').value });
@@ -2697,7 +2746,11 @@ function renderPartPicker() {
   const cardio = trPart === 'cardio';
   $('trStrength').hidden = cardio; $('trCardio').hidden = !cardio;
   const on = $('trPartPicker').querySelector('.on');
-  if (on) { const box = $('trPartPicker'); const x = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; box.scrollTo({ left: Math.max(0, x), behavior: 'auto' }); }
+  if (on) { // 選んだ部位を真ん中あたりへ（左端の胸などは、左の余白をそろえたまま）
+    const box = $('trPartPicker');
+    const x = box.scrollLeft + (on.getBoundingClientRect().left - box.getBoundingClientRect().left) - (box.clientWidth - on.offsetWidth) / 2;
+    box.scrollTo({ left: Math.max(0, x), behavior: 'auto' });
+  }
   partFade();
   renderGyms();
   if (!cardio) {
@@ -2857,13 +2910,12 @@ $('gymAdd').addEventListener('click', () => {
 });
 
 /* 前日・翌日へ移るとき、左右にスワイプしたようなブレを付けて切り替える */
-function slideDay(dir) {
+function slideEls(sels, dir) {
   if (!document.body.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   const kf = [{ transform: `translateX(${dir * 56}px)`, filter: 'blur(7px)', opacity: 0.25 }, { transform: 'translateX(0)', filter: 'blur(0)', opacity: 1 }];
-  ['#tab-train .vol-row', '#tDateLabel', '#tab-train .body'].forEach(sel => {
-    const el = document.querySelector(sel); if (el) el.animate(kf, { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  });
+  sels.forEach(sel => { const el = document.querySelector(sel); if (el) el.animate(kf, { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
 }
+function slideDay(dir) { slideEls(['#tab-train .vol-row', '#tDateLabel', '#tab-train .body'], dir); }
 function goTrDate(d, dir) {
   if (d === trDate) return;
   if (dir === undefined) dir = d > trDate ? 1 : -1;
@@ -2884,6 +2936,7 @@ function addSet() {
   exKeyNow = key;
   saveState();
   renderTraining();
+  haptic();
   toast(t('setAdded', { ex, w: fmtNum(w), r }));
   $('trR').focus(); // 同じ種目・重量で次のセットを入れやすいよう、回数欄に戻る
 }
@@ -2898,6 +2951,7 @@ function addCardio() {
   saveState();
   ['cMin', 'cIncline', 'cLevel'].forEach(id => { $(id).value = ''; });
   renderTraining();
+  haptic();
   toast(t('cardioAdded'));
 }
 function deleteTraining(id) {
