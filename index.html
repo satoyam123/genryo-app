@@ -265,7 +265,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .dial-knob:active,nav.dial.dragging .dial-knob{transform:scale(.94)}
 
 
-  #toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;z-index:70;display:none;align-items:center;gap:14px;max-width:92vw;box-shadow:0 8px 24px rgba(22,28,54,.25)}
+  #toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;z-index:90;display:none;align-items:center;gap:14px;max-width:92vw;box-shadow:0 8px 24px rgba(22,28,54,.25)}
   #toast.show{display:flex}
   #toast.error{background:var(--danger)}
   #toast button{background:transparent;border:0;color:var(--volt);font-weight:700;font-size:14px;padding:0;white-space:nowrap}
@@ -365,6 +365,132 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .stat-row b{font-weight:600;text-align:right;font-size:14px}
   .coach-out{white-space:pre-wrap;background:var(--field);border-radius:14px;padding:14px;margin-top:12px;font-size:14.5px;line-height:1.75}
   .hero-num.text{font-family:var(--f-body);font-size:30px;font-weight:700;line-height:1.2}
+  /* ---------- v4：目標カロリーの円・体重記録ボタン・トレーニング・レコード・設定・はじめての起動 ---------- */
+  .kcal-row{display:flex;align-items:flex-end;gap:12px}
+  .kcal-ring{position:relative;width:108px;height:108px;flex:0 0 auto;margin-bottom:2px}
+  .kcal-ring[hidden]{display:none}
+  .kcal-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring-bg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:9}
+  .ring-fg{fill:none;stroke:var(--volt);stroke-width:9;stroke-linecap:round;stroke-dasharray:276.46;stroke-dashoffset:276.46;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+  .kcal-ring.over .ring-fg{stroke:#FF6B5E}
+  .ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+  .ring-text b{font-family:var(--f-num);font-size:23px;font-weight:600}
+  .ring-text span{font-size:10.5px;color:var(--muted);margin-top:3px}
+  .kcal-ring.over .ring-text b,.kcal-ring.over .ring-text span{color:#FF8F86}
+  .target-msg.over{color:#FF8F86}
+
+  .rec-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;border:0;background:var(--volt);color:var(--ink);font-size:16px;font-weight:700;margin:6px 0 14px}
+  .rec-btn svg{width:18px;height:18px;transition:transform .25s}
+  .rec-btn[aria-expanded="true"]{background:rgba(255,255,255,.1);color:#fff}
+  .rec-btn[aria-expanded="true"] svg{transform:rotate(45deg)}
+  .wform{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s cubic-bezier(.2,.8,.2,1)}
+  .wform.open{grid-template-rows:1fr}
+  .wform-in{overflow:hidden;min-height:0}
+  .wform.open .wform-in{padding-bottom:18px}
+  .wform-title{font-weight:700;font-size:14px;color:rgba(255,255,255,.85)}
+  .wform label{color:rgba(255,255,255,.65)}
+  .wform input{background:#fff}
+  .wform .err{color:#FF8F86}
+  .wform .row .btn{margin-top:14px}
+  .wform .btn.sub{background:rgba(255,255,255,.1);color:#fff}
+
+  .parts.scroll-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .parts.scroll-row::-webkit-scrollbar{display:none}
+  .parts.scroll-row .part{flex:0 0 auto;scroll-snap-align:start}
+  .gym-row{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted)}
+  .gym-row svg{width:18px;height:18px;flex:0 0 auto}
+  .gym-row select{flex:1;min-height:40px;padding:6px 12px;font-size:14.5px}
+  .gym-manage{background:var(--field);border-radius:14px;padding:12px;margin-top:12px}
+  .gym-item{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .gym-item input{min-height:42px;padding:8px 12px;font-size:15px;background:#fff}
+  .gym-item .home{font-size:11px;font-weight:700;color:var(--ink);background:var(--volt);border-radius:6px;padding:2px 6px;white-space:nowrap}
+
+  .ex-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .ex-head h2{margin:0}
+  .ex-count{font-family:var(--f-num);font-size:16px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .ex-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px -16px 0;padding:2px 16px 4px;scrollbar-width:none;scroll-padding:0 16px}
+  .ex-track::-webkit-scrollbar{display:none}
+  .ex-card{flex:0 0 86%;scroll-snap-align:start;background:var(--field);border-radius:16px;padding:12px 12px 10px;min-width:0;border:1.5px solid transparent;transition:border-color .2s}
+  .ex-card:only-child{flex-basis:100%}
+  .ex-card.active{border-color:var(--ink);background:#fff}
+  .ex-card .ex-no{font-size:11px;color:var(--muted);font-family:var(--f-num);letter-spacing:.02em}
+  .ex-card .tr-head .name{font-size:15.5px}
+  .ex-sum{font-size:13px;color:var(--muted);margin-top:6px}
+  .ex-card.collapsed .tr-sets,.ex-card.collapsed .tr-prev{display:none}
+  .ex-card:not(.collapsed) .ex-sum{display:none}
+  .ex-card .ex-gym{font-size:11.5px;color:var(--muted);margin-top:6px}
+  .ex-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+  .ex-dots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:background .2s,width .2s}
+  .ex-dots i.on{background:var(--ink);width:16px;border-radius:4px}
+
+  .cal-head.dark{color:#fff;margin:4px 0 12px}
+  .cal-head.dark b{font-size:22px}
+  .cal-head.dark .icon-btn{background:rgba(255,255,255,.1);color:#fff;min-height:40px;min-width:44px}
+  .rec-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.1);border-radius:14px;overflow:hidden}
+  .rec-stats div{background:var(--ink-2);padding:10px 12px;font-size:12px;color:var(--muted)}
+  .rec-stats b{display:block;font-family:var(--f-num);font-size:22px;font-weight:600;color:#fff;line-height:1.15}
+  .rec-stats b small{font-size:12px;color:var(--muted);margin-left:2px;font-weight:500}
+  .rec-legend{margin:0 0 10px}
+  .rec-legend span{display:inline-flex;align-items:center;gap:4px}
+  .rec-legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+  .cal.rec .d{min-height:80px;padding:4px 1px 3px;gap:1px;justify-content:flex-start}
+  .cal.rec .m{font-family:var(--f-num);font-size:11px;line-height:1.12;white-space:nowrap;font-weight:600}
+  .cal.rec .m.k{color:var(--text)} .cal.rec .m.v{color:#8E4EC6} .cal.rec .m.c{color:#0C7FA8}
+  .cal.rec .m.w.down{color:var(--ok)} .cal.rec .m.w.up{color:var(--danger)} .cal.rec .m.w.flat{color:var(--muted)}
+  .rec-legend .m.w{color:var(--ok)} .rec-legend .m.k{color:var(--text)} .rec-legend .m.v{color:#8E4EC6} .rec-legend .m.c{color:#0C7FA8}
+  .rec-legend .m{font-size:12px}
+  .wform #wSave{background:var(--volt);color:var(--ink)}
+  .wform-title:empty{display:none}
+  .cal.rec .d.sel{border:2px solid var(--volt);box-shadow:0 0 0 1px var(--ink)}
+  #recDay h2{margin-bottom:10px}
+  .jump-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+  .jump-row .btn{margin:0;font-size:13.5px;min-height:46px;padding:0 6px}
+
+  details.sub-fold{border-top:1px solid var(--line);padding:14px 0 2px}
+  details.sub-fold:first-of-type{margin-top:12px}
+  details.sub-fold > summary h2{font-size:15px}
+  details.sub-fold[open]{padding-bottom:12px}
+  .bmr-now{display:flex;flex-direction:column;background:var(--ink);color:#fff;border-radius:16px;padding:14px 16px;margin:6px 0 4px}
+  .bmr-now .hero-k{color:rgba(255,255,255,.6)}
+  .bmr-now b{font-family:var(--f-num);font-size:40px;font-weight:600;line-height:1.1}
+  .bmr-now b small{font-size:16px;color:rgba(255,255,255,.6);margin-left:3px}
+  .bmr-now .muted{color:rgba(255,255,255,.65)}
+  .bmr-result{margin-top:18px}
+  .sub-title{display:block;margin-bottom:8px}
+  #foldBmr .note{padding:12px 0 0}
+
+  /* はじめての起動 */
+  .onboard{position:fixed;inset:0;z-index:80;background:var(--ink);color:#fff;overflow:auto;-webkit-overflow-scrolling:touch}
+  .onboard[hidden]{display:none}
+  .ob-inner{min-height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 22px calc(env(safe-area-inset-bottom) + 22px)}
+  .ob-top{display:flex;justify-content:space-between;align-items:center;min-height:40px}
+  .ob-dots{display:flex;gap:5px}
+  .ob-dots i{width:18px;height:4px;border-radius:4px;background:rgba(255,255,255,.2);transition:background .2s}
+  .ob-dots i.on{background:var(--volt)}
+  .ob-skip{color:rgba(255,255,255,.7)}
+  .ob-body{flex:1;padding:22px 0 18px}
+  .ob-body h1{font-size:28px;line-height:1.25;margin:6px 0 10px;text-wrap:balance}
+  .ob-body p{color:rgba(255,255,255,.75);line-height:1.75;margin:0 0 6px}
+  .ob-hero{font-family:var(--f-num);font-size:64px;font-weight:600;color:var(--volt);letter-spacing:.04em;line-height:1;margin-top:18vh}
+  .ob-choice{display:block;width:100%;text-align:left;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;border-radius:18px;padding:16px 18px;margin-top:12px}
+  .ob-choice b{font-size:18px;display:block;margin-bottom:2px}
+  .ob-choice span{font-size:13px;color:rgba(255,255,255,.65);line-height:1.6}
+  .ob-choice.on{border-color:var(--volt);background:rgba(212,242,90,.12)}
+  .ob-body label{color:rgba(255,255,255,.7)}
+  .ob-body .radio label{color:#fff;border-color:rgba(255,255,255,.25)}
+  .ob-body .radio label:has(input:checked){background:var(--volt);border-color:var(--volt);color:var(--ink)}
+  .ob-body .err{color:#FF8F86}
+  .ob-res{display:grid;gap:1px;background:rgba(255,255,255,.12);border-radius:16px;overflow:hidden;margin-top:16px}
+  .ob-res div{background:var(--ink-2);padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline;color:rgba(255,255,255,.7);font-size:14px}
+  .ob-res b{font-family:var(--f-num);font-size:26px;color:#fff;font-weight:600}
+  .ob-res div.main b{color:var(--volt);font-size:32px}
+  .ob-pic{width:108px;height:108px;border-radius:32px;background:rgba(212,242,90,.12);color:var(--volt);display:flex;align-items:center;justify-content:center;margin:6vh 0 18px}
+  .ob-pic svg{width:56px;height:56px}
+  .ob-actions{display:flex;gap:10px}
+  .ob-actions .btn{margin-top:0}
+  .ob-actions .btn.sub{background:rgba(255,255,255,.1);color:#fff;flex:0 0 32%}
+  .ob-actions #obNext{background:var(--volt);color:var(--ink)}
+  .ob-note{font-size:12px;color:rgba(255,255,255,.5);margin-top:14px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -397,10 +523,17 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <button class="icon-btn" type="button" id="fNext" data-i18n="nextDay">翌日 ▶</button>
       </div>
       <div class="today-row"><button class="today-btn" type="button" id="fToday" data-i18n="backToday">今日に戻る</button></div>
-      <div class="total-wrap">
-        <div class="hero-k" data-i18n="dayTotal">この日の合計</div>
-        <div class="hero-num"><span id="fTotal">0</span><small>kcal</small></div>
-        <div id="targetArea"></div>
+      <div class="total-wrap kcal-row">
+        <div class="grow">
+          <div class="hero-k" data-i18n="dayTotal">この日の合計</div>
+          <div class="hero-num"><span id="fTotal">0</span><small>kcal</small></div>
+          <div id="targetArea"></div>
+        </div>
+        <!-- 目標摂取カロリーの円（オーバーしたら赤） -->
+        <div class="kcal-ring" id="kcalRing" hidden>
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="44"/><circle class="ring-fg" id="kcalRingFg" cx="50" cy="50" r="44"/></svg>
+          <div class="ring-text"><b id="kcalRingNum"></b><span id="kcalRingLbl"></span></div>
+        </div>
       </div>
       <!-- PFCバランス（エネルギー比）とたんぱく質の目標 -->
       <div class="pfc" id="pfcArea"></div>
@@ -484,6 +617,30 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   <!-- ===================== 体重タブ ===================== -->
   <section class="tab" id="tab-weight">
     <div class="hero">
+      <button type="button" class="rec-btn" id="wOpenForm" aria-expanded="false" aria-controls="wForm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span data-i18n="recordWeight">体重を記録</span>
+      </button>
+      <!-- 押すと、下の内容を押し下げながらフォームが開く -->
+      <div class="wform" id="wForm"><div class="wform-in">
+        <div class="wform-title" id="weightFormTitle"></div>
+        <div class="row">
+          <div>
+            <label for="wDate" data-i18n="date">日付</label>
+            <input type="date" id="wDate">
+            <div class="err" id="wDateErr"></div>
+          </div>
+          <div>
+            <label for="wValue" data-i18n="weightKg">体重（kg）</label>
+            <input type="number" id="wValue" inputmode="decimal" step="0.1" min="20" max="300" placeholder="65.4">
+            <div class="err" id="wValueErr"></div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn sub" type="button" id="wCancel" data-i18n="cancelEdit">閉じる</button>
+          <button class="btn" type="button" id="wSave"></button>
+        </div>
+      </div></div>
       <div class="hero-top">
         <div>
           <div class="hero-k" data-i18n="latestWeight">最新体重</div>
@@ -510,36 +667,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
     </div>
 
     <div class="body">
-      <div class="panel">
-        <h2 id="weightFormTitle"></h2>
-        <div class="row">
-          <div>
-            <label for="wDate" data-i18n="date">日付</label>
-            <input type="date" id="wDate">
-            <div class="err" id="wDateErr"></div>
-          </div>
-          <div>
-            <label for="wValue" data-i18n="weightKg">体重（kg）</label>
-            <input type="number" id="wValue" inputmode="decimal" step="0.1" min="20" max="300" placeholder="65.4">
-            <div class="err" id="wValueErr"></div>
-          </div>
-        </div>
-        <button class="btn" type="button" id="wSave"></button>
-        <button class="btn sub" type="button" id="wCancel" style="display:none;margin-top:8px" data-i18n="cancelEdit">編集をやめる</button>
-      </div>
 
-      <div class="panel">
-        <h2 data-i18n="calendar">カレンダー</h2>
-        <p class="lead" data-i18n="calLead">数字は前回の記録との差、色の札はその日にトレーニングした部位です。日付をタップすると、その日の体重を記録・編集できます。</p>
-        <div class="cal-head">
-          <button class="icon-btn" type="button" id="calPrev" aria-label="前の月" data-i18n-aria="prevMonth">◀</button>
-          <b id="calLabel"></b>
-          <button class="icon-btn" type="button" id="calNext" aria-label="次の月" data-i18n-aria="nextMonth">▶</button>
-        </div>
-        <div class="cal" id="calGrid"></div>
-        <div class="legend" id="calLegend"></div>
-        <div class="muted" id="calSummary" style="margin-top:8px"></div>
-      </div>
 
       <details class="panel fold" id="weightListFold">
         <summary><h2 data-i18n="recordList">記録一覧</h2><span class="fold-meta" id="weightListCount"></span></summary>
@@ -573,7 +701,14 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       <div class="panel">
         <h2 data-i18n="addTraining">トレーニングを記録</h2>
         <label data-i18n="partPick">部位</label>
-        <div class="parts" id="trPartPicker"></div>
+        <div class="parts scroll-row" id="trPartPicker"></div>
+
+        <!-- ジムの編集（追加・名前の変更・削除） -->
+        <div class="gym-manage" id="gymManage" hidden>
+          <div class="sub-head"><b data-i18n="gymManage">ジムの編集</b><button class="link-btn" type="button" id="gymDone" data-i18n="favDone">完了</button></div>
+          <div id="gymList"></div>
+          <button class="btn sub small" type="button" id="gymAdd" style="margin-top:8px" data-i18n="gymAdd">＋ ジムを追加</button>
+        </div>
 
         <!-- 筋トレ -->
         <div id="trStrength">
@@ -581,6 +716,11 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
           <input type="text" id="trEx" list="exList" maxlength="40" autocomplete="off" placeholder="ベンチプレス" data-i18n-ph="exercisePh">
           <datalist id="exList"></datalist>
           <div class="err" id="trExErr"></div>
+          <div class="gym-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
+            <select class="gym-sel" aria-label="ジム" data-i18n-aria="gymLabel"></select>
+            <button class="link-btn gym-edit" type="button" data-i18n="gymEdit">編集</button>
+          </div>
           <div class="row">
             <div>
               <label for="trW" data-i18n="liftKg">重量（kg）</label>
@@ -603,6 +743,11 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
           <div class="seg light" id="cardioMachine">
             <button type="button" data-m="treadmill" class="on" data-i18n="treadmill">トレッドミル</button>
             <button type="button" data-m="stairs" data-i18n="stairs">階段（ステアマスター）</button>
+          </div>
+          <div class="gym-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
+            <select class="gym-sel" aria-label="ジム" data-i18n-aria="gymLabel"></select>
+            <button class="link-btn gym-edit" type="button" data-i18n="gymEdit">編集</button>
           </div>
           <div class="row">
             <div>
@@ -627,21 +772,31 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       </div>
 
       <div class="panel">
-        <h2 data-i18n="dayTraining">この日のトレーニング</h2>
-        <div id="trList"></div>
+        <div class="ex-head"><h2 data-i18n="dayTraining">この日のトレーニング</h2><span class="ex-count" id="exCount"></span></div>
+        <!-- 種目ごとのカードを右へ並べる。新しい種目を始めると前の種目はたたむ -->
+        <div class="ex-track" id="trList"></div>
+        <div class="ex-dots" id="exDots"></div>
       </div>
 
-      <div class="panel">
-        <h2 data-i18n="trCalendar">トレーニングカレンダー</h2>
-        <p class="lead" data-i18n="trCalLead">日付をタップすると、その日のトレーニングを表示します。</p>
-        <div class="cal-head">
-          <button class="icon-btn" type="button" id="tCalPrev" aria-label="前の月" data-i18n-aria="prevMonth">◀</button>
-          <b id="tCalLabel"></b>
-          <button class="icon-btn" type="button" id="tCalNext" aria-label="次の月" data-i18n-aria="nextMonth">▶</button>
-        </div>
-        <div class="cal" id="tCalGrid"></div>
-        <div class="muted" id="tCalSummary" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- ===================== レコードタブ ===================== -->
+  <section class="tab" id="tab-record">
+    <div class="hero">
+      <div class="cal-head dark">
+        <button class="icon-btn" type="button" id="calPrev" aria-label="前の月" data-i18n-aria="prevMonth">◀</button>
+        <b id="calLabel"></b>
+        <button class="icon-btn" type="button" id="calNext" aria-label="次の月" data-i18n-aria="nextMonth">▶</button>
       </div>
+      <div class="rec-stats" id="recStats"></div>
+    </div>
+    <div class="body">
+      <div class="panel">
+        <div class="legend rec-legend" id="calLegend"></div>
+        <div class="cal rec" id="calGrid"></div>
+      </div>
+      <div class="panel" id="recDay"></div>
     </div>
   </section>
 
@@ -683,16 +838,38 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   </section>
 
   <!-- ===================== 基礎代謝タブ ===================== -->
-  <section class="tab" id="tab-bmr">
+
+  <!-- ===================== 設定タブ（各項目は見出しをタップで開く） ===================== -->
+  <section class="tab" id="tab-settings">
     <div class="hero">
-      <div class="hero-k" data-i18n="bmrHeroK">目標摂取カロリー（1日）</div>
-      <div class="hero-num" id="bHeroNum">—</div>
-      <div class="muted" id="bHeroSub" style="margin-top:8px"></div>
+      <div class="hero-title" data-i18n="settingsTitle">設定</div>
+      <div class="muted" id="lastBackupText" style="margin-top:6px"></div>
     </div>
 
     <div class="body">
-      <div class="panel">
-        <h2 data-i18n="yourInfo">あなたの情報</h2>
+      <details class="panel fold" id="foldGoal">
+        <summary><h2 data-i18n="goalTitle">目的と目標体重</h2><span class="fold-meta" id="goalSummary"></span></summary>
+        <label data-i18n="purpose">目的</label>
+        <div class="seg light three" id="goalType">
+          <button type="button" data-g="cut" class="on" data-i18n="gCut">減量</button>
+          <button type="button" data-g="contest" data-i18n="gContest">コンテスト調整</button>
+          <button type="button" data-g="bulk" data-i18n="gBulk">増量</button>
+        </div>
+        <label for="goalInput" data-i18n="goalWeightKg">目標体重（kg）</label>
+        <div class="row" style="align-items:center">
+          <div><input type="number" id="goalInput" inputmode="decimal" step="0.1" placeholder="70.0"></div>
+          <div style="flex:0 0 auto;display:flex;gap:6px">
+            <button class="btn small" type="button" id="goalSave" data-i18n="set">設定</button>
+            <button class="btn small sub" type="button" id="goalClear" data-i18n="clear">解除</button>
+          </div>
+        </div>
+        <div class="err" id="goalErr"></div>
+        <p class="lead" style="margin-top:8px" data-i18n="contestHint">大会日は「評価」タブで設定します。</p>
+      </details>
+
+      <details class="panel fold" id="foldBmr">
+        <summary><h2 data-i18n="bmrTitle">基礎代謝と目標カロリー</h2><span class="fold-meta" id="bmrSummary"></span></summary>
+        <div class="bmr-now"><span class="hero-k" data-i18n="bmrHeroK">目標摂取カロリー（1日）</span><b id="bHeroNum">—</b><span class="muted" id="bHeroSub"></span></div>
         <label data-i18n="sex">性別</label>
         <div class="radio">
           <label><input type="radio" name="sex" value="male" checked> <span data-i18n="male">男性</span></label>
@@ -735,10 +912,8 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <div class="err" id="bDeficitErr"></div>
 
         <button class="btn" type="button" id="bCalc" data-i18n="calcBtn">計算して目標を保存</button>
-      </div>
-
-      <div class="panel" id="bmrResultCard" style="display:none">
-        <h2 data-i18n="result">計算結果</h2>
+      <div class="bmr-result" id="bmrResultCard" style="display:none">
+        <b class="sub-title" data-i18n="result">計算結果</b>
         <p class="lead" id="rMeta"></p>
         <div class="result">
           <div class="r"><span data-i18n="rBmrL">基礎代謝（BMR）</span><span><b id="rBmr">—</b> kcal</span></div>
@@ -752,44 +927,17 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       <p class="note" data-i18n-html="noteHtml">
         ここに出る数値は、計算式による<b>推定の目安</b>です。個人差が大きく、治療・投薬・食事制限など医療的な判断には使えません。持病のある方や大きく減量したい方は、医師や管理栄養士に相談してください。
       </p>
-    </div>
-  </section>
-
-  <!-- ===================== 設定タブ（各項目は見出しをタップで開く） ===================== -->
-  <section class="tab" id="tab-settings">
-    <div class="hero">
-      <div class="hero-title" data-i18n="settingsTitle">設定</div>
-      <div class="muted" id="lastBackupText" style="margin-top:6px"></div>
-    </div>
-
-    <div class="body">
-      <details class="panel fold" id="foldGoal">
-        <summary><h2 data-i18n="goalTitle">目的と目標体重</h2><span class="fold-meta" id="goalSummary"></span></summary>
-        <label data-i18n="purpose">目的</label>
-        <div class="seg light three" id="goalType">
-          <button type="button" data-g="cut" class="on" data-i18n="gCut">減量</button>
-          <button type="button" data-g="contest" data-i18n="gContest">大会減量</button>
-          <button type="button" data-g="bulk" data-i18n="gBulk">増量</button>
-        </div>
-        <label for="goalInput" data-i18n="goalWeightKg">目標体重（kg）</label>
-        <div class="row" style="align-items:center">
-          <div><input type="number" id="goalInput" inputmode="decimal" step="0.1" placeholder="70.0"></div>
-          <div style="flex:0 0 auto;display:flex;gap:6px">
-            <button class="btn small" type="button" id="goalSave" data-i18n="set">設定</button>
-            <button class="btn small sub" type="button" id="goalClear" data-i18n="clear">解除</button>
-          </div>
-        </div>
-        <div class="err" id="goalErr"></div>
-        <p class="lead" style="margin-top:8px" data-i18n="contestHint">大会日は「評価」タブで設定します。</p>
       </details>
 
-      <details class="panel fold">
+      <details class="panel fold" id="foldOther">
+        <summary><h2 data-i18n="otherTitle">その他の設定</h2></summary>
+      <details class="fold sub-fold">
         <summary><h2 data-i18n="fbTitle">操作音とバイブ</h2></summary>
         <label class="check"><input type="checkbox" id="fbSound"> <span data-i18n="fbSound">画面を切り替えるときに「カチッ」と音を鳴らす</span></label>
         <label class="check"><input type="checkbox" id="fbVib"> <span data-i18n="fbVib">画面を切り替えるときに軽く振動する</span></label>
       </details>
 
-      <details class="panel fold">
+      <details class="fold sub-fold">
         <summary><h2 data-i18n="language">言語</h2><span class="fold-meta" id="langSummary"></span></summary>
         <div class="seg light" id="langSeg" style="margin-top:12px">
           <button type="button" data-lang="ja" lang="ja">日本語</button>
@@ -797,7 +945,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         </div>
       </details>
 
-      <details class="panel fold" id="foldBackup">
+      <details class="fold sub-fold" id="foldBackup">
         <summary><h2 data-i18n="backupTitle">バックアップと復元</h2></summary>
         <div class="info" data-i18n-html="backupInfoHtml">
           記録はこのスマホのブラウザ内だけに保存されています。<b>機種変更、ブラウザのデータ削除、アプリの削除で消えます。</b>
@@ -817,7 +965,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <div class="muted" id="storageInfo" style="margin-top:12px"></div>
       </details>
 
-      <details class="panel fold" id="aiPanel">
+      <details class="fold sub-fold" id="aiPanel">
         <summary><h2 data-i18n="aiSheetTitle">AIの設定（Gemini）</h2><span class="fold-meta" id="aiSummary"></span></summary>
         <div class="info" data-i18n-html="aiInfoHtml">
           写真と料理名、AIコーチ用の記録の要約を Google の Gemini API に送ります。APIキーはこのスマホ内だけに保存し、バックアップファイルには含めません。
@@ -838,10 +986,16 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <button class="btn danger" type="button" id="aiDelete" data-i18n="aiDelete">キーを削除</button>
       </details>
 
-      <details class="panel fold">
+      <details class="fold sub-fold">
         <summary><h2 data-i18n="dataTitle">データの削除</h2></summary>
         <p class="lead" data-i18n="dataLead">このスマホに保存しているすべての記録を削除します。元に戻せないので、先にバックアップしてください。</p>
         <button class="btn danger" type="button" id="resetAll" data-i18n="resetAll">すべてのデータを削除</button>
+      </details>
+        <details class="fold sub-fold">
+          <summary><h2 data-i18n="tutorialTitle">はじめの設定とチュートリアル</h2></summary>
+          <p class="lead" data-i18n="tutorialLead">アプリを初めて開いたときの設定（目的・体の情報）と、使い方の説明をもう一度表示します。</p>
+          <button class="btn sub" type="button" id="replayOnboard" data-i18n="tutorialReplay">もう一度見る</button>
+        </details>
       </details>
     </div>
   </section>
@@ -855,8 +1009,9 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
     <button type="button" class="dial-item" data-tab="food"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg></span><span class="di-l" data-i18n="navFood">食事</span></button>
     <button type="button" class="dial-item" data-tab="weight"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M12 10l1.5-2"/></svg></span><span class="di-l" data-i18n="navWeight">体重</span></button>
     <button type="button" class="dial-item" data-tab="train"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span><span class="di-l" data-i18n="navTrain">トレーニング</span></button>
+    <button type="button" class="dial-item" data-tab="record"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14h3M13.5 14h3M7.5 17.5h3"/></svg></span><span class="di-l" data-i18n="navRecord">レコード</span></button>
     <button type="button" class="dial-item" data-tab="eval"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="di-l" data-i18n="navEval">評価</span></button>
-    <button type="button" class="dial-item" data-tab="bmr"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="di-l" data-i18n="navBmr">基礎代謝</span></button>
+    
     <button type="button" class="dial-item" data-tab="settings"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="di-l" data-i18n="navSettings">設定</span></button>
   </div>
   <button type="button" class="dial-knob" id="dialKnob" aria-expanded="false"><span id="dialKnobIcon" aria-hidden="true"></span><span id="dialKnobLabel"></span></button>
@@ -875,6 +1030,18 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       <button type="button" class="sw-round main" id="swStart"></button>
     </div>
     <button class="btn sw-cardio" type="button" id="swToCardio" data-i18n="swToCardio">この時間を有酸素の「分」に入れる</button>
+  </div>
+</div>
+
+<!-- はじめての起動：目的・体の情報を入れて、使い方を説明する -->
+<div class="onboard" id="onboard" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle">
+  <div class="ob-inner">
+    <div class="ob-top"><div class="ob-dots" id="obDots"></div><button type="button" class="link-btn ob-skip" id="obSkip" data-i18n="obSkip">スキップ</button></div>
+    <div class="ob-body" id="obBody"></div>
+    <div class="ob-actions">
+      <button type="button" class="btn sub" id="obBack" data-i18n="obBack">戻る</button>
+      <button type="button" class="btn" id="obNext"></button>
+    </div>
   </div>
 </div>
 
@@ -922,13 +1089,17 @@ const LOCALE = LANG === 'th' ? 'th-TH' : 'ja-JP';
 
 /* 画面の固定文言（タイ語のみ。日本語はHTMLに直接書いてある） */
 const STATIC_TH = {
+  favDone: 'เสร็จ', recordWeight: 'บันทึกน้ำหนัก', gymEdit: 'แก้ไข', gymLabel: 'ยิม', gymManage: 'แก้ไขรายชื่อยิม', gymAdd: '＋ เพิ่มยิม',
+  navRecord: 'เรคคอร์ด', bmrTitle: 'BMR และแคลอรีเป้าหมาย', otherTitle: 'การตั้งค่าอื่นๆ',
+  tutorialTitle: 'การตั้งค่าเริ่มต้นและวิธีใช้', tutorialLead: 'แสดงการตั้งค่าตอนเปิดแอปครั้งแรก (เป้าหมาย・ข้อมูลร่างกาย) และคำอธิบายวิธีใช้อีกครั้ง',
+  tutorialReplay: 'ดูอีกครั้ง', obSkip: 'ข้าม', obBack: 'ย้อนกลับ',
   appTitle: 'BURN!!', backup: 'สำรองข้อมูล',
   installMsg: 'กรุณาเพิ่มแอปนี้ไปยังหน้าจอโฮมก่อนใช้งาน หากเปิดใน Safari และไม่ได้ใช้ 7 วัน ข้อมูลอาจถูกลบ แตะปุ่มแชร์ด้านล่าง → "เพิ่มไปยังหน้าจอโฮม"',
   close: 'ปิด', latestWeight: 'น้ำหนักล่าสุด', sinceStart: 'เทียบกับวันแรก', toGoal: 'เหลือถึงเป้าหมาย',
   pWeek: '1 สัปดาห์', pMonth: '1 เดือน', p3Month: '3 เดือน', pAll: 'ทั้งหมด', chartAria: 'กราฟน้ำหนัก',
   saveNow: 'สำรองเลย', date: 'วันที่', weightKg: 'น้ำหนัก (kg)',
   partsLabel: 'ส่วนที่เทรน (เลือกได้หลายส่วน)', partsHint: 'วันที่ไม่ได้ชั่งน้ำหนัก ก็บันทึกเฉพาะส่วนที่เทรนได้',
-  cancelEdit: 'ยกเลิกการแก้ไข', calendar: 'ปฏิทิน',
+  cancelEdit: 'ปิด', calendar: 'ปฏิทิน',
   calLead: 'ตัวเลขคือส่วนต่างจากครั้งก่อน ป้ายสีคือส่วนที่เทรนในวันนั้น แตะวันที่เพื่อบันทึกหรือแก้ไขน้ำหนักของวันนั้น',
   prevMonth: 'เดือนก่อน', nextMonth: 'เดือนถัดไป', goalWeight: 'น้ำหนักเป้าหมาย', goalAria: 'น้ำหนักเป้าหมาย (kg)',
   set: 'ตั้งค่า', clear: 'ยกเลิก', recordList: 'รายการบันทึก',
@@ -971,7 +1142,7 @@ const STATIC_TH = {
   weekStats: 'สรุป 7 วันล่าสุด', contestTitle: 'การแข่งขันเพาะกาย',
   contestLead: 'ตั้งวันแข่งแล้วจะแสดงจำนวนวันที่เหลือ และอัตราที่ต้องเปลี่ยนน้ำหนักต่อสัปดาห์เพื่อให้ถึงน้ำหนักเป้าหมาย',
   contestDateAria: 'วันแข่ง', goalTitle: 'เป้าหมายและน้ำหนักเป้าหมาย', purpose: 'เป้าหมาย',
-  gCut: 'ลดน้ำหนัก', gContest: 'ลดเพื่อแข่ง', gBulk: 'เพิ่มน้ำหนัก', goalWeightKg: 'น้ำหนักเป้าหมาย (kg)',
+  gCut: 'ลดน้ำหนัก', gContest: 'ปรับร่างเพื่อประกวด', gBulk: 'เพิ่มน้ำหนัก', goalWeightKg: 'น้ำหนักเป้าหมาย (kg)',
   contestHint: 'ตั้งวันแข่งได้ที่แท็บ "ประเมิน"', navTrain: 'เทรน', navEval: 'ประเมิน',
   swOpenAria: 'เปิดนาฬิกาจับเวลา', aiCamera: 'ถ่ายรูป', aiLibrary: 'คลังรูป', photoClearAria: 'เอารูปออก',
   aiNameLabel: 'ชื่ออาหาร (ไม่บังคับ・ใส่แล้วแม่นยำขึ้น)', aiNamePh: 'ข้าวกะเพราไก่ไข่ดาว', fbTitle: 'เสียงและการสั่น', fbSound: 'มีเสียง "แกร๊ก" เมื่อสลับหน้า', fbVib: 'สั่นเบาๆ เมื่อสลับหน้า',
@@ -982,8 +1153,8 @@ const MSG = {
   ja: {
     dialKnobAria: '画面を切り替える（押したまま左右にスワイプ、またはタップして選ぶ）',
     dialHint: '下の丸いボタンを押したまま左右にスワイプすると、画面を切り替えられます。タップして選ぶこともできます',
-    tabNames: { food: '食事', weight: '体重', train: 'トレ', eval: '評価', bmr: '代謝', settings: '設定' },
-    gTypes: { cut: '減量', contest: 'ボディビル大会減量', bulk: '増量' },
+    tabNames: { food: '食事', weight: '体重', train: 'トレ', record: 'レコード', eval: '評価', settings: '設定' },
+    gTypes: { cut: '減量', contest: 'コンテスト調整', bulk: '増量' },
     machines: { treadmill: 'トレッドミル', stairs: '階段' },
     exPresets: {
       chest: ['ベンチプレス', 'インクラインベンチプレス', 'ダンベルプレス', 'ダンベルフライ', 'ケーブルクロスオーバー', 'チェストプレス', 'ディップス'],
@@ -1023,11 +1194,48 @@ const MSG = {
     vProtein: '{a} g（目標 {t} g）', vProteinOnly: '{a} g', vTrain: '{n}日・ボリューム {v}kg', vCardio: '{m}分', noData: '記録なし',
     coachRun: 'コーチのコメントをもらう', coachRunning: 'コメントを作っています… {s}秒', coachAt: '{d} に作成',
     coachNoData: '記録が少ないため、まず体重・食事・トレーニングを数日分記録してください',
-    coachPrompt: (json) =>
-      'あなたはボディビル・フィジークの減量と増量に詳しいパーソナルコーチです。以下はユーザーの記録の要約（JSON）です。' +
-      'データに基づいて、(1)うまくいっている点、(2)改善したい点、(3)次の1週間の具体的な行動を、日本語で300〜500字で書いてください。' +
-      '数値を根拠として示し、励ましつつ率直に。大会日が近い場合は、その日程を踏まえてください。' +
+    coachPrompt: (json, purpose, focus) =>
+      'あなたはボディビル・フィジークの減量・コンテスト調整・増量に詳しいパーソナルコーチです。以下はユーザーの設定と記録の要約（JSON）です。' +
+      `ユーザーの目的は「${purpose}」です。${focus}` +
+      '設定値（目的、目標体重と残りの量、大会日と残り日数、性別・年齢・身長、活動レベル、基礎代謝・消費カロリー・1日の増減量・目標摂取カロリー、たんぱく質の目標）をすべて踏まえ、実際の記録と比べてください。' +
+      'そのうえで、(1)うまくいっている点、(2)改善したい点、(3)次の1週間の具体的な行動を、日本語で300〜500字で書いてください。' +
+      '数値を根拠として示し、励ましつつ率直に。設定と記録が合っていない場合（例：目標カロリーと実際の摂取量の差、体重の変化ペース）はその点を指摘してください。' +
       '医療的な診断や極端な食事制限はすすめないでください。見出しは使わず、項目の先頭に「・」を付けてください。\n\n' + json,
+    coachFocus: {
+      cut: '体脂肪を落としながら筋肉量を保つことを重視し、週あたりの減量ペースが体重の0.5〜1%程度に収まっているかを確認してください。',
+      contest: '大会日から逆算した調整として、残り日数に対して必要な減量ペース、トレーニング量の維持、大会直前の過ごし方の注意点まで考えてください。大会日が未設定なら設定をすすめてください。',
+      bulk: '脂肪の増え過ぎを抑えながら筋肉量を増やすことを重視し、週あたりの増加ペースが体重の0.25〜0.5%程度に収まっているか、トレーニングのボリュームが伸びているかを確認してください。',
+    },
+    // v4：レコード・ジム・目標の円・ストップウォッチ・はじめての起動
+    gymDefault: 'マイジム（ホーム）', gymNew: 'ジム {n}', gymNameAria: 'ジム {n} の名前', confirmGymDel: '「{n}」を削除しますか？（記録は残ります）',
+    dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
+    recWeight: '月の体重の増減', recKcal: '1日の平均カロリー', recVol: '総ボリューム（{n}日）', recCardio: '有酸素の合計',
+    vsPrevShort: '前回比 {v}', jumpWeight: '体重', jumpFood: '食事', jumpTrain: 'トレーニング',
+    ringTarget: '目標 kcal', ringOver: 'kcal オーバー',
+    exSum: '{n}セット・最高 {best}', exSumCardio: '{n}回', exCount: '{i} / {n} 種目',
+    swStarted: '計測を始めました。もう一度タップすると全画面で開きます', swNoticeTitle: 'ストップウォッチ計測中', swNoticeBody: '{t} から計測中です。タップするとアプリに戻ります',
+    surplusLabel: '1日に増やすカロリー（kcal）', deficitLabelDyn: '1日に減らすカロリー（kcal）', surplusPh: '300（空欄なら0）', deficitPhDyn: '500（空欄なら0）',
+    heroSubPlus: '基礎代謝 {b}kcal／消費 {t}kcal／1日 {d}kcal増', rMetaPlus: '{f}／{a}／1日 {d}kcal 増',
+    warnBigPlus: '1日の増やす量が大きめです。体脂肪が増えやすいため、300kcal前後から様子を見るのがおすすめです。',
+    notCalculated: '未計算', targetResynced: '目的に合わせて、目標摂取カロリーを {n} kcal に計算し直しました',
+    obSkip: 'スキップ', obSkipTour: '説明をとばす', obStart: 'はじめる', obNext: 'つぎへ', obCalc: '計算する', obUse: 'この目標で始める', obDone: '使いはじめる',
+    obSkipConfirm: '初期設定をとばしますか？あとから設定画面で入れられます。',
+    obWelcomeT: 'ようこそ', obWelcomeP: 'はじめに、目的と体の情報を入れてください。あなたに合った1日の目標カロリーを計算します。1分ほどで終わります。',
+    obPurposeT: '目的を選ぶ', obPurposeP: '目的によって、目標カロリーの計算とAIコーチのアドバイスが変わります。あとから設定画面で変えられます。',
+    obDesc_cut: '体脂肪を落として体重を減らす。消費カロリーより少なく食べます。',
+    obDesc_contest: 'ボディビル・フィジークなどの大会日に向けて仕上げる。大会日までの日数から逆算します。',
+    obDesc_bulk: '筋肉を増やすために体重を増やす。消費カロリーより少し多く食べます。',
+    obContestDate: '大会日（あとで決めてもOK）',
+    obBodyT: '体の情報', obBodyP: '基礎代謝と目標カロリーの計算に使います。データはこのスマホの中だけに保存されます。',
+    obSex: '性別', obMale: '男性', obFemale: '女性', obAge: '年齢（歳）', obHeight: '身長（cm）', obWeight: '今の体重（kg）', obGoalW: '目標体重（任意）', obGoalWLbl: '目標体重', obActivity: '活動レベル',
+    obResT: 'あなたの目標カロリー', obResP: '1日の消費カロリーから、減らす量を引いて目標を決めます。減らす量は調整できます。',
+    obResPPlus: '1日の消費カロリーに、増やす量を足して目標を決めます。増やす量は調整できます。',
+    obBmr: '基礎代謝（kcal）', obTdee: '1日の消費カロリー（kcal）', obTarget: '目標摂取カロリー（kcal）',
+    obNote: '計算式による推定の目安です。医療的な判断には使えません。入れた体重は今日の記録として保存します。', obSaved: '目標を保存しました',
+    tDialT: '画面の切り替え', tDialP: '下の丸いボタンを押したまま左右にスワイプすると、食事・体重・トレーニング・レコード・評価・設定を切り替えられます。ボタンを押してアイコンをタップしても選べます。',
+    tFoodT: '食事を記録する', tFoodP: '食品名とカロリーを入れて追加します。右上の円が目標カロリーで、超えると赤くなります。写真や料理名からAIでカロリーを推定することもできます。',
+    tTrainT: 'トレーニングを記録する', tTrainP: '部位を選び、種目・重量・回数を入れてセットを追加します。前回の記録がグレーで出ます。時計のボタンは1回タップで計測スタート、もう一度タップかダブルタップで全画面になります。',
+    tRecordT: 'レコードで振り返る', tRecordP: 'カレンダーに、体重の前回比・カロリー・トレーニングのボリューム・有酸素の分数がまとめて出ます。「評価」ではAIコーチが目的に合わせてアドバイスします。',
     goalNotSet: '未設定', aiKeySet: 'キー設定済み', aiKeyNotSet: 'キー未設定', langName: '日本語',
     errLiftRange: '重量は0〜500kgで入力してください', kcalWord: 'カロリー', favEditLabel: '編集',
     cats: { m1: 'Meal 1', m2: 'Meal 2', m3: 'Meal 3', m4: 'Meal 4', m5: 'Meal 5', m6: 'Meal 6', m7: 'Meal 7', m8: 'Meal 8', snack: '間食' },
@@ -1055,7 +1263,7 @@ const MSG = {
     monthTrain: 'この月のトレ：{n}日（{list}）', partCount: '{p}{n}回', noMonthTrain: 'この月のトレ記録はまだありません',
     chartFail: 'グラフを表示できませんでした', chartEmpty: 'この期間の記録はありません', weight: '体重',
     today: '今日', remain: '目標まであと {n} kcal', over: '目標を {n} kcal 超えています', targetSmall: '目標 {n} kcal',
-    targetHint: '「基礎代謝」タブで目標を計算すると、残りのカロリーがここに出ます',
+    targetHint: '設定の「基礎代謝と目標カロリー」で目標を計算すると、残りのカロリーがここに出ます（タップで開く）',
     noDayRecords: 'この日の記録はありません',
     favHintHas: 'タップすると、選択中の区分（{c}）に追加します',
     favHintNone: '食品を追加するときに「お気に入りにも保存する」を選ぶと、ここに並びます',
@@ -1117,8 +1325,8 @@ const MSG = {
   th: {
     dialKnobAria: 'สลับหน้า (กดค้างแล้วปัดซ้าย-ขวา หรือแตะเพื่อเลือก)',
     dialHint: 'กดปุ่มวงกลมด้านล่างค้างไว้แล้วปัดซ้าย-ขวาเพื่อสลับหน้า หรือแตะแล้วเลือกก็ได้',
-    tabNames: { food: 'อาหาร', weight: 'น้ำหนัก', train: 'เทรน', eval: 'ประเมิน', bmr: 'BMR', settings: 'ตั้งค่า' },
-    gTypes: { cut: 'ลดน้ำหนัก', contest: 'ลดน้ำหนักเพื่อแข่งเพาะกาย', bulk: 'เพิ่มน้ำหนัก' },
+    tabNames: { food: 'อาหาร', weight: 'น้ำหนัก', train: 'เทรน', record: 'เรคคอร์ด', eval: 'ประเมิน', settings: 'ตั้งค่า' },
+    gTypes: { cut: 'ลดน้ำหนัก', contest: 'ปรับร่างเพื่อประกวด', bulk: 'เพิ่มน้ำหนัก' },
     machines: { treadmill: 'ลู่วิ่ง', stairs: 'เครื่องขึ้นบันได' },
     exPresets: {
       chest: ['Bench Press', 'Incline Bench Press', 'Dumbbell Press', 'Dumbbell Fly', 'Cable Crossover', 'Chest Press', 'Dips'],
@@ -1158,11 +1366,47 @@ const MSG = {
     vProtein: '{a} g (เป้าหมาย {t} g)', vProteinOnly: '{a} g', vTrain: '{n} วัน・วอลุ่ม {v} kg', vCardio: '{m} นาที', noData: 'ไม่มีข้อมูล',
     coachRun: 'ขอคำแนะนำจากโค้ช', coachRunning: 'กำลังเขียนคำแนะนำ… {s} วินาที', coachAt: 'สร้างเมื่อ {d}',
     coachNoData: 'ข้อมูลยังน้อยเกินไป กรุณาบันทึกน้ำหนัก อาหาร และการเทรนสักสองสามวันก่อน',
-    coachPrompt: (json) =>
-      'คุณเป็นโค้ชส่วนตัวที่เชี่ยวชาญการลดและเพิ่มน้ำหนักสำหรับเพาะกายและฟิสิก ด้านล่างคือสรุปบันทึกของผู้ใช้ (JSON) ' +
-      'จากข้อมูลนี้ กรุณาเขียน (1) สิ่งที่ทำได้ดี (2) สิ่งที่ควรปรับปรุง (3) สิ่งที่ควรทำในสัปดาห์หน้าอย่างเป็นรูปธรรม เป็นภาษาไทย ความยาวประมาณ 300–500 ตัวอักษรไทย ' +
-      'อ้างอิงตัวเลขเป็นเหตุผล ให้กำลังใจแต่ตรงไปตรงมา ถ้าใกล้วันแข่งให้คำนึงถึงกำหนดการด้วย ' +
+    coachPrompt: (json, purpose, focus) =>
+      'คุณเป็นโค้ชส่วนตัวที่เชี่ยวชาญการลดน้ำหนัก การปรับร่างเพื่อประกวด และการเพิ่มน้ำหนักสำหรับเพาะกายและฟิสิก ด้านล่างคือการตั้งค่าและสรุปบันทึกของผู้ใช้ (JSON) ' +
+      `เป้าหมายของผู้ใช้คือ "${purpose}" ${focus} ` +
+      'ให้พิจารณาค่าที่ตั้งไว้ทั้งหมด (เป้าหมาย น้ำหนักเป้าหมายและส่วนที่เหลือ วันประกวดและจำนวนวันที่เหลือ เพศ อายุ ส่วนสูง ระดับกิจกรรม BMR TDEE แคลอรีที่เพิ่ม/ลดต่อวัน แคลอรีเป้าหมาย เป้าหมายโปรตีน) แล้วเทียบกับบันทึกจริง ' +
+      'จากนั้นเขียน (1) สิ่งที่ทำได้ดี (2) สิ่งที่ควรปรับปรุง (3) สิ่งที่ควรทำในสัปดาห์หน้าอย่างเป็นรูปธรรม เป็นภาษาไทย ความยาวประมาณ 300–500 ตัวอักษร ' +
+      'อ้างอิงตัวเลขเป็นเหตุผล ให้กำลังใจแต่ตรงไปตรงมา ถ้าค่าที่ตั้งไว้กับบันทึกจริงไม่ตรงกัน (เช่น แคลอรีที่กินจริงกับเป้าหมาย หรือความเร็วในการเปลี่ยนน้ำหนัก) ให้ชี้ให้เห็น ' +
       'อย่าวินิจฉัยทางการแพทย์หรือแนะนำการจำกัดอาหารแบบสุดโต่ง ไม่ต้องใช้หัวข้อ ให้ขึ้นต้นแต่ละข้อด้วย "・"\n\n' + json,
+    coachFocus: {
+      cut: 'เน้นลดไขมันโดยรักษากล้ามเนื้อ และตรวจว่าน้ำหนักลดลงประมาณ 0.5–1% ของน้ำหนักตัวต่อสัปดาห์หรือไม่',
+      contest: 'วางแผนย้อนกลับจากวันประกวด ดูความเร็วในการลดที่ต้องการเทียบกับจำนวนวันที่เหลือ การรักษาปริมาณการเทรน และข้อควรระวังช่วงก่อนประกวด ถ้ายังไม่ได้ตั้งวันประกวดให้แนะนำให้ตั้ง',
+      bulk: 'เน้นเพิ่มกล้ามเนื้อโดยไม่ให้ไขมันเพิ่มมากเกินไป ตรวจว่าน้ำหนักเพิ่มประมาณ 0.25–0.5% ของน้ำหนักตัวต่อสัปดาห์หรือไม่ และวอลุ่มการเทรนเพิ่มขึ้นหรือไม่',
+    },
+    gymDefault: 'ยิมของฉัน (โฮม)', gymNew: 'ยิม {n}', gymNameAria: 'ชื่อยิม {n}', confirmGymDel: 'ลบ "{n}" ใช่ไหม? (บันทึกยังอยู่)',
+    dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
+    recWeight: 'น้ำหนักเปลี่ยนในเดือนนี้', recKcal: 'แคลอรีเฉลี่ยต่อวัน', recVol: 'วอลุ่มรวม ({n} วัน)', recCardio: 'คาร์ดิโอรวม',
+    vsPrevShort: 'เทียบครั้งก่อน {v}', jumpWeight: 'น้ำหนัก', jumpFood: 'อาหาร', jumpTrain: 'เทรน',
+    ringTarget: 'เป้าหมาย kcal', ringOver: 'kcal เกิน',
+    exSum: '{n} เซ็ต・สูงสุด {best}', exSumCardio: '{n} ครั้ง', exCount: '{i} / {n} ท่า',
+    swStarted: 'เริ่มจับเวลาแล้ว แตะอีกครั้งเพื่อเปิดเต็มจอ', swNoticeTitle: 'กำลังจับเวลา', swNoticeBody: 'จับเวลาตั้งแต่ {t} แตะเพื่อกลับไปที่แอป',
+    surplusLabel: 'แคลอรีที่จะเพิ่มต่อวัน (kcal)', deficitLabelDyn: 'แคลอรีที่จะลดต่อวัน (kcal)', surplusPh: '300 (เว้นว่าง = 0)', deficitPhDyn: '500 (เว้นว่าง = 0)',
+    heroSubPlus: 'BMR {b} kcal / ใช้ไป {t} kcal / เพิ่มวันละ {d} kcal', rMetaPlus: '{f} / {a} / เพิ่มวันละ {d} kcal',
+    warnBigPlus: 'ปริมาณที่เพิ่มต่อวันค่อนข้างมาก ไขมันอาจเพิ่มง่าย แนะนำให้เริ่มที่ประมาณ 300 kcal',
+    notCalculated: 'ยังไม่คำนวณ', targetResynced: 'คำนวณแคลอรีเป้าหมายใหม่ตามเป้าหมายเป็น {n} kcal แล้ว',
+    obSkip: 'ข้าม', obSkipTour: 'ข้ามคำอธิบาย', obStart: 'เริ่มต้น', obNext: 'ถัดไป', obCalc: 'คำนวณ', obUse: 'เริ่มด้วยเป้าหมายนี้', obDone: 'เริ่มใช้งาน',
+    obSkipConfirm: 'ข้ามการตั้งค่าเริ่มต้นใช่ไหม? ตั้งค่าภายหลังได้ในหน้าตั้งค่า',
+    obWelcomeT: 'ยินดีต้อนรับ', obWelcomeP: 'เริ่มจากใส่เป้าหมายและข้อมูลร่างกาย แอปจะคำนวณแคลอรีเป้าหมายต่อวันที่เหมาะกับคุณ ใช้เวลาประมาณ 1 นาที',
+    obPurposeT: 'เลือกเป้าหมาย', obPurposeP: 'การคำนวณแคลอรีเป้าหมายและคำแนะนำของโค้ช AI จะเปลี่ยนตามเป้าหมาย เปลี่ยนภายหลังได้ในหน้าตั้งค่า',
+    obDesc_cut: 'ลดไขมันและน้ำหนัก กินน้อยกว่าแคลอรีที่ใช้',
+    obDesc_contest: 'เตรียมร่างให้พร้อมสำหรับวันประกวดเพาะกายหรือฟิสิก วางแผนย้อนกลับจากวันประกวด',
+    obDesc_bulk: 'เพิ่มน้ำหนักเพื่อสร้างกล้ามเนื้อ กินมากกว่าแคลอรีที่ใช้เล็กน้อย',
+    obContestDate: 'วันประกวด (ตั้งทีหลังได้)',
+    obBodyT: 'ข้อมูลร่างกาย', obBodyP: 'ใช้คำนวณ BMR และแคลอรีเป้าหมาย ข้อมูลจะเก็บไว้ในมือถือเครื่องนี้เท่านั้น',
+    obSex: 'เพศ', obMale: 'ชาย', obFemale: 'หญิง', obAge: 'อายุ (ปี)', obHeight: 'ส่วนสูง (cm)', obWeight: 'น้ำหนักตอนนี้ (kg)', obGoalW: 'น้ำหนักเป้าหมาย (ไม่บังคับ)', obGoalWLbl: 'น้ำหนักเป้าหมาย', obActivity: 'ระดับกิจกรรม',
+    obResT: 'แคลอรีเป้าหมายของคุณ', obResP: 'นำแคลอรีที่ใช้ต่อวันมาลบด้วยปริมาณที่จะลด ปรับปริมาณที่จะลดได้',
+    obResPPlus: 'นำแคลอรีที่ใช้ต่อวันมาบวกด้วยปริมาณที่จะเพิ่ม ปรับปริมาณที่จะเพิ่มได้',
+    obBmr: 'BMR (kcal)', obTdee: 'แคลอรีที่ใช้ต่อวัน (kcal)', obTarget: 'แคลอรีเป้าหมาย (kcal)',
+    obNote: 'เป็นค่าประมาณจากสูตรคำนวณ ใช้ตัดสินใจทางการแพทย์ไม่ได้ น้ำหนักที่ใส่จะบันทึกเป็นข้อมูลของวันนี้', obSaved: 'บันทึกเป้าหมายแล้ว',
+    tDialT: 'การสลับหน้า', tDialP: 'กดปุ่มกลมด้านล่างค้างไว้แล้วปัดซ้ายขวา เพื่อสลับระหว่างอาหาร น้ำหนัก เทรน เรคคอร์ด ประเมิน และตั้งค่า หรือกดปุ่มแล้วแตะไอคอนก็ได้',
+    tFoodT: 'บันทึกอาหาร', tFoodP: 'ใส่ชื่ออาหารและแคลอรีแล้วกดเพิ่ม วงกลมมุมขวาบนคือแคลอรีเป้าหมาย ถ้าเกินจะเป็นสีแดง และใช้ AI ประมาณแคลอรีจากรูปหรือชื่ออาหารได้',
+    tTrainT: 'บันทึกการเทรน', tTrainP: 'เลือกส่วนที่เทรน ใส่ท่า น้ำหนัก และจำนวนครั้งแล้วเพิ่มเซ็ต บันทึกครั้งก่อนจะแสดงเป็นสีเทา ปุ่มนาฬิกา แตะครั้งเดียวเพื่อเริ่มจับเวลา แตะอีกครั้งหรือแตะสองครั้งเพื่อเปิดเต็มจอ',
+    tRecordT: 'ดูย้อนหลังในเรคคอร์ด', tRecordP: 'ปฏิทินจะแสดงน้ำหนักเทียบครั้งก่อน แคลอรี วอลุ่มการเทรน และนาทีคาร์ดิโอรวมกัน ในหน้า "ประเมิน" โค้ช AI จะให้คำแนะนำตามเป้าหมายของคุณ',
     goalNotSet: 'ยังไม่ตั้ง', aiKeySet: 'ตั้งค่า key แล้ว', aiKeyNotSet: 'ยังไม่ได้ตั้งค่า key', langName: 'ไทย',
     errLiftRange: 'ใส่น้ำหนักได้ 0–500 kg', kcalWord: 'แคลอรี', favEditLabel: 'แก้ไข',
     cats: { m1: 'Meal 1', m2: 'Meal 2', m3: 'Meal 3', m4: 'Meal 4', m5: 'Meal 5', m6: 'Meal 6', m7: 'Meal 7', m8: 'Meal 8', snack: 'ของว่าง' },
@@ -1190,7 +1434,7 @@ const MSG = {
     monthTrain: 'เดือนนี้เทรน {n} วัน ({list})', partCount: '{p} {n} ครั้ง', noMonthTrain: 'เดือนนี้ยังไม่มีบันทึกการเทรน',
     chartFail: 'แสดงกราฟไม่ได้', chartEmpty: 'ไม่มีบันทึกในช่วงนี้', weight: 'น้ำหนัก',
     today: 'วันนี้', remain: 'เหลืออีก {n} kcal ถึงเป้าหมาย', over: 'เกินเป้าหมาย {n} kcal', targetSmall: 'เป้าหมาย {n} kcal',
-    targetHint: 'คำนวณเป้าหมายในแท็บ "เผาผลาญ" แล้วแคลอรีที่เหลือจะแสดงที่นี่',
+    targetHint: 'คำนวณเป้าหมายใน "BMR และแคลอรีเป้าหมาย" ในหน้าตั้งค่า แล้วแคลอรีที่เหลือจะแสดงที่นี่ (แตะเพื่อเปิด)',
     noDayRecords: 'ยังไม่มีบันทึกของวันนี้',
     favHintHas: 'แตะเพื่อเพิ่มในมื้อที่เลือก ({c})',
     favHintNone: 'ติ๊ก "บันทึกเป็นรายการโปรดด้วย" ตอนเพิ่มอาหาร แล้วรายการจะแสดงที่นี่',
@@ -1335,7 +1579,8 @@ const mod = (n, m) => ((n % m) + m) % m;
    ========================================================= */
 function defaultState() {
   return { version: 3, weights: {}, workouts: {}, training: {}, goalWeight: null, goalType: 'cut', contestDate: null,
-           foods: {}, favorites: [], bmr: null, coach: null, lastBackupAt: null };
+           foods: {}, favorites: [], bmr: null, coach: null, lastBackupAt: null,
+           gyms: [{ id: 'home', name: M.gymDefault }], gymSel: 'home', onboarded: false };
 }
 
 /** 読み込んだデータ（保存済み・インポート）を検査して、正しい形に整える。旧版のデータもここで移行する */
@@ -1377,6 +1622,8 @@ function normalize(obj) {
         if (!ex || !(w >= 0 && w <= LIMIT.liftMax) || !(r >= 1 && r <= LIMIT.repMax)) return null;
         return { id, part: it.part, ex, w: Math.round(w * 100) / 100, r: Math.round(r) };
       }).filter(Boolean);
+      // ジム（あれば引き継ぐ）
+      arr.forEach((o, i) => { if (o && typeof o.gym === 'string') { const x = items.find(v => v.id === o.id); if (x) x.gym = o.gym.slice(0, 40); } });
       if (items.length) s.training[d] = items;
     }
   }
@@ -1414,8 +1661,17 @@ function normalize(obj) {
       bmr: num(b.bmr) || null, tdee: num(b.tdee) || null,
       targetIntake: num(b.targetIntake) > 0 ? Math.round(num(b.targetIntake)) : null,
       updatedAt: typeof b.updatedAt === 'string' ? b.updatedAt : null,
+      dir: b.dir === 'plus' ? 'plus' : 'minus', // 増量は維持カロリーに足す
     };
   }
+  // ジム（最低1つ。最初のジムがホーム）
+  if (Array.isArray(obj.gyms)) {
+    const gs = obj.gyms.filter(g => g && typeof g.id === 'string' && g.id && String(g.name ?? '').trim())
+      .map(g => ({ id: g.id.slice(0, 40), name: String(g.name).trim().slice(0, 30) }));
+    if (gs.length) s.gyms = gs;
+  }
+  s.gymSel = s.gyms.some(g => g.id === obj.gymSel) ? obj.gymSel : s.gyms[0].id;
+  s.onboarded = obj.onboarded === true;
   if (obj.coach && typeof obj.coach.text === 'string') s.coach = { text: obj.coach.text.slice(0, 4000), at: String(obj.coach.at || '') };
   if (typeof obj.lastBackupAt === 'string') s.lastBackupAt = obj.lastBackupAt;
   return s;
@@ -1483,7 +1739,7 @@ function checkNum(id, { min, max, unit = '', label, optional = false, integer = 
    - 起動時は食事タブ。引っぱって再読み込みしたときは、同じタブのまま
    - 別のタブへ移ると、食事・トレーニングの日付は今日に戻す
    ========================================================= */
-const TABS = ['food', 'weight', 'train', 'eval', 'bmr', 'settings']; // ダイヤル上で時計回り
+const TABS = ['food', 'weight', 'train', 'record', 'eval', 'settings']; // ダイヤル上で時計回り
 const TAB_STORE = 'genryo-current-tab'; // sessionStorage：再読み込みでは残り、アプリを閉じると消える
 let currentTab = 'food';
 function showTab(name, opt = {}) {
@@ -1499,8 +1755,8 @@ function showTab(name, opt = {}) {
   if (name === 'weight') renderWeight();
   if (name === 'food') renderFood();
   if (name === 'train') renderTraining();
+  if (name === 'record') renderRecord();
   if (name === 'eval') renderEval();
-  if (name === 'bmr') fillBmrWeight();
   if (name === 'settings') renderSettings();
   if (!opt.keepScroll) window.scrollTo(0, 0);
 }
@@ -1691,10 +1947,16 @@ function resetWeightForm() {
   editingDate = null;
   $('wDate').value = todayStr();
   $('wValue').value = '';
-  $('weightFormTitle').textContent = t('formTitle');
+  $('weightFormTitle').textContent = '';
   $('wSave').textContent = t('recordBtn');
-  $('wCancel').style.display = 'none';
   setErr('wDate', ''); setErr('wValue', '');
+}
+/** 「体重を記録」ボタン：押すとフォームが開き、下の内容を押し下げる */
+function setWeightForm(open, focus = true) {
+  $('wForm').classList.toggle('open', open);
+  $('wForm').inert = !open;
+  $('wOpenForm').setAttribute('aria-expanded', String(open));
+  if (open && focus) setTimeout(() => $('wValue').focus({ preventScroll: true }), 120);
 }
 function saveWeight() {
   const date = $('wDate').value;
@@ -1720,7 +1982,7 @@ function saveWeight() {
   state.weights[date] = value;
   saveState();
   toast(editingDate ? t('updated') : t('saved'));
-  resetWeightForm();
+  resetWeightForm(); setWeightForm(false);
   renderWeight();
 }
 function editWeight(date) {
@@ -1729,15 +1991,14 @@ function editWeight(date) {
   $('wValue').value = state.weights[date] !== undefined ? state.weights[date].toFixed(1) : '';
   $('weightFormTitle').textContent = editingDate ? t('formTitleEdit', { d: fmtJP(date) }) : t('formTitleOn', { d: fmtJP(date) });
   $('wSave').textContent = editingDate ? t('updateBtn') : t('recordBtn');
-  $('wCancel').style.display = '';
   setErr('wDate', ''); setErr('wValue', '');
-  window.scrollTo({ top: $('weightFormTitle').closest('.panel').offsetTop - 20, behavior: 'smooth' });
-  $('wValue').focus({ preventScroll: true });
+  setWeightForm(true);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function deleteWeight(date) {
   if (!confirm(t('confirmDeleteDay', { d: fmtJP(date), desc: `${state.weights[date].toFixed(1)}kg` }))) return;
   delete state.weights[date];
-  if (editingDate === date) resetWeightForm();
+  if (editingDate === date) { resetWeightForm(); setWeightForm(false); }
   saveState(); renderWeight(); toast(t('deleted'));
 }
 
@@ -1809,28 +2070,73 @@ function calendarHTML(ym, cellFn) {
   }
   return html;
 }
-function renderCalendar() {
+/* =========================================================
+   レコード：1つのカレンダーに、体重の前回比・摂取カロリー・トレーニングのボリューム・有酸素の分数をまとめる
+   ========================================================= */
+let recSel = todayStr();
+const fmtK = (v) => v >= 10000 ? `${(v / 1000).toFixed(v >= 100000 ? 0 : 1)}k` : fmtInt(v);
+function dayKcal(d) { const it = foodItems(d); return it.length ? it.reduce((s, x) => s + x.kcal, 0) : null; }
+function dayCardio(d) { return trItems(d).filter(it => it.part === 'cardio').reduce((s, it) => s + it.min, 0); }
+function renderRecord() {
   const [y, m] = calMonth.split('-').map(Number);
   $('calLabel').textContent = monthLabel(y, m);
   $('calNext').disabled = calMonth >= todayStr().slice(0, 7);
   const diffs = weightDiffs();
-  const count = Object.fromEntries(PARTS.map(p => [p.key, 0]));
-  let trainDays = 0;
+  let kSum = 0, kDays = 0, vol = 0, cardio = 0, trDays = 0;
+  const wIn = [];
   $('calGrid').innerHTML = calendarHTML(calMonth, (d) => {
-    const w = state.weights[d], parts = partsOn(d);
-    if (parts.length) { trainDays++; parts.forEach(k => count[k]++); }
-    let df = '';
+    const w = state.weights[d], k = dayKcal(d), items = trItems(d), v = dayVolume(items), c = dayCardio(d);
+    if (w !== undefined) wIn.push(w);
+    if (k !== null) { kSum += k; kDays++; }
+    if (items.length || (state.workouts[d] || []).length) trDays++;
+    vol += v; cardio += c;
+    let inner = '';
     if (w !== undefined) {
-      const v = diffs[d];
-      df = v === null ? `<span class="df flat">${w.toFixed(1)}</span>` : `<span class="df ${v < 0 ? 'down' : v > 0 ? 'up' : 'flat'}">${signed(v)}</span>`;
+      const df = diffs[d];
+      inner += df === null ? `<span class="m w flat">${w.toFixed(1)}</span>` : `<span class="m w ${df < 0 ? 'down' : df > 0 ? 'up' : 'flat'}">${signed(df)}</span>`;
     }
-    return { has: w !== undefined || parts.length > 0, inner: `${df}<span class="tg">${partTags(parts, true)}</span>` };
+    if (k !== null) inner += `<span class="m k">${fmtK(k)}</span>`;
+    if (v) inner += `<span class="m v">${fmtK(v)}</span>`;
+    if (c) inner += `<span class="m c">${fmtNum(c)}${esc(t('minShort'))}</span>`;
+    return { has: !!inner, inner };
   });
-  $('calLegend').innerHTML = PARTS.map(p => `<span><span class="tags"><i style="background:${p.color}">${p.short}</i></span> ${p.label}</span>`).join('');
-  $('calSummary').textContent = trainDays
-    ? t('monthTrain', { n: trainDays, list: PARTS.filter(p => count[p.key]).map(p => t('partCount', { p: p.label, n: count[p.key] })).join(M.sep) })
-    : t('noMonthTrain');
+  const sel = $('calGrid').querySelector(`[data-date="${recSel}"]`); if (sel) sel.classList.add('sel');
+  $('calLegend').innerHTML = [['w down', t('legWeight')], ['k', t('legKcal')], ['v', t('legVol')], ['c', t('legCardio')]]
+    .map(([c, l]) => `<span class="m ${c}"><i style="background:currentColor"></i>${esc(l)}</span>`).join('');
+  const wd = wIn.length >= 2 ? round1(wIn[wIn.length - 1] - wIn[0]) : null;
+  $('recStats').innerHTML =
+    `<div>${esc(t('recWeight'))}<b>${wd === null ? '—' : signed(wd)}<small>kg</small></b></div>` +
+    `<div>${esc(t('recKcal'))}<b>${kDays ? fmtInt(kSum / kDays) : '—'}<small>kcal</small></b></div>` +
+    `<div>${esc(t('recVol', { n: trDays }))}<b>${fmtInt(vol)}<small>kg</small></b></div>` +
+    `<div>${esc(t('recCardio'))}<b>${fmtNum(round1(cardio))}<small>${esc(t('uMin'))}</small></b></div>`;
+  renderRecDay();
 }
+/** 選んだ日の詳細と、各画面へのジャンプ */
+function renderRecDay() {
+  const d = recSel, w = state.weights[d], df = weightDiffs()[d], k = dayKcal(d), items = trItems(d);
+  const strength = items.filter(it => it.part !== 'cardio'), c = dayCardio(d), target = state.bmr && state.bmr.targetIntake;
+  const exs = [...new Set(strength.map(it => it.ex))];
+  const row = (label, val) => `<div class="stat-row"><span>${esc(label)}</span><b>${val}</b></div>`;
+  const pfc = sumPfc(foodItems(d));
+  let html = `<h2>${esc(fmtJP(d, true))}${d === todayStr() ? `<span class="badge">${esc(t('today'))}</span>` : ''}</h2>`;
+  html += row(t('dWeight'), w === undefined ? esc(t('noData')) : `${w.toFixed(1)} kg${df != null ? ` <span class="muted">(${esc(t('vsPrevShort', { v: signed(df) }))})</span>` : ''}`);
+  html += row(t('dKcal'), k === null ? esc(t('noData')) : `${fmtInt(k)} kcal${target ? ` <span class="muted">/ ${fmtInt(target)}</span>` : ''}` +
+    (pfc.has ? `<br><span class="muted">P ${fmtNum(round1(pfc.p))} / F ${fmtNum(round1(pfc.f))} / C ${fmtNum(round1(pfc.c))} g</span>` : ''));
+  html += row(t('dTrain'), strength.length ? `${fmtInt(dayVolume(items))} kg <span class="tags">${partTags(partsOn(d), true)}</span><br><span class="muted">${esc(exs.join(M.descSep))}</span>` : (partsOn(d).length ? `<span class="tags">${partTags(partsOn(d), true)}</span>` : esc(t('noData'))));
+  html += row(t('dCardio'), c ? esc(t('vCardio', { m: fmtNum(round1(c)) })) : esc(t('noData')));
+  html += `<div class="jump-row"><button class="btn sub" type="button" data-jump="weight">${esc(t('jumpWeight'))}</button>` +
+    `<button class="btn sub" type="button" data-jump="food">${esc(t('jumpFood'))}</button>` +
+    `<button class="btn sub" type="button" data-jump="train">${esc(t('jumpTrain'))}</button></div>`;
+  $('recDay').innerHTML = html;
+}
+$('recDay').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-jump]'); if (!b) return;
+  const d = recSel, to = b.dataset.jump;
+  showTab(to);
+  if (to === 'weight') editWeight(d);
+  if (to === 'food') { foodDate = d; $('fCat').dataset.touched = ''; renderFood(); }
+  if (to === 'train') { trDate = d; renderTraining(); }
+});
 /* 体重グラフ（1か月／3か月／全期間） */
 function renderChart() {
   if (typeof Chart === 'undefined') { $('chartEmpty').textContent = t('chartFail'); $('chartEmpty').style.display = ''; return; }
@@ -1884,14 +2190,23 @@ function weightAxisRange(vals) {
   }
 }
 function renderWeight() {
-  renderStats(); renderWeightList(); renderCalendar(); renderChart();
+  renderStats(); renderWeightList(); renderChart();
 }
 $('wSave').addEventListener('click', saveWeight);
 $('wValue').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveWeight(); });
-$('wCancel').addEventListener('click', resetWeightForm);
-$('calPrev').addEventListener('click', () => { calMonth = shiftMonth(calMonth, -1); renderCalendar(); });
-$('calNext').addEventListener('click', () => { calMonth = shiftMonth(calMonth, 1); renderCalendar(); });
-$('calGrid').addEventListener('click', (e) => { const b = e.target.closest('button[data-date]'); if (b && !b.disabled) editWeight(b.dataset.date); });
+$('wCancel').addEventListener('click', () => { resetWeightForm(); setWeightForm(false); });
+$('wOpenForm').addEventListener('click', () => {
+  const open = !$('wForm').classList.contains('open');
+  if (open) resetWeightForm();
+  setWeightForm(open);
+});
+$('calPrev').addEventListener('click', () => { calMonth = shiftMonth(calMonth, -1); renderRecord(); });
+$('calNext').addEventListener('click', () => { calMonth = shiftMonth(calMonth, 1); renderRecord(); });
+$('calGrid').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-date]'); if (!b || b.disabled) return;
+  recSel = b.dataset.date; renderRecord();
+  $('recDay').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
 $('periodSeg').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-p]'); if (!b) return;
   period = b.dataset.p;
@@ -1918,10 +2233,10 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawChar
 let foodDate = todayStr();
 let kcalChart = null;
 function foodItems(date = foodDate) { return state.foods[date] || []; }
-/** 区分の初期値：その日にまだ使っていない、いちばん小さい番号のMeal */
+/** 区分の初期値：その日に最後に記録した区分（追加しても次のMealへは進まない）。まだなければMeal 1 */
 function nextMealCat(date = foodDate) {
-  const used = new Set(foodItems(date).map(it => it.cat));
-  return CAT_KEYS.slice(0, 8).find(k => !used.has(k)) || 'snack';
+  const items = foodItems(date);
+  return items.length ? items[items.length - 1].cat : 'm1';
 }
 function sumPfc(items) {
   return items.reduce((a, it) => ({ p: a.p + (it.p || 0), f: a.f + (it.f || 0), c: a.c + (it.c || 0), has: a.has || it.p != null || it.f != null || it.c != null }), { p: 0, f: 0, c: 0, has: false });
@@ -1945,16 +2260,22 @@ function renderFood() {
   $('subtotals').hidden = !usedCats.length;
 
   const target = state.bmr && state.bmr.targetIntake;
-  const card = $('totalCard');
+  const card = $('totalCard'), ring = $('kcalRing');
   if (target) {
-    const remain = target - total, pct = Math.min(100, total / target * 100);
-    card.classList.toggle('over', remain < 0);
-    $('targetArea').innerHTML = `<div class="bar"><div style="width:${pct}%"></div></div>` +
-      `<div class="target-msg">${remain >= 0 ? t('remain', { n: fmtInt(remain) }) : t('over', { n: fmtInt(-remain) })}</div>` +
-      `<div class="muted" style="font-size:12.5px">${t('targetSmall', { n: fmtInt(target) })}</div>`;
+    // 右上の円：目標摂取カロリーに対する割合。超えたら赤くして、超えた分を表示
+    const remain = target - total, over = remain < 0, C = 2 * Math.PI * 44;
+    card.classList.toggle('over', over);
+    ring.hidden = false; ring.classList.toggle('over', over);
+    $('kcalRingFg').style.strokeDashoffset = String(C * (1 - Math.min(1, total / target)));
+    $('kcalRingNum').textContent = over ? `+${fmtInt(-remain)}` : fmtInt(target);
+    $('kcalRingLbl').textContent = over ? t('ringOver') : t('ringTarget');
+    ring.setAttribute('role', 'img');
+    ring.setAttribute('aria-label', over ? t('over', { n: fmtInt(-remain) }) : t('targetSmall', { n: fmtInt(target) }));
+    $('targetArea').innerHTML = `<div class="target-msg${over ? ' over' : ''}">${remain >= 0 ? t('remain', { n: fmtInt(remain) }) : t('over', { n: fmtInt(-remain) })}</div>`;
   } else {
-    card.classList.remove('over');
-    $('targetArea').innerHTML = `<div class="muted" style="margin-top:8px;font-size:12.5px">${t('targetHint')}</div>`;
+    card.classList.remove('over'); ring.hidden = true;
+    $('targetArea').innerHTML = `<button type="button" class="link-btn" id="goBmr" style="margin-top:8px;font-size:12.5px;color:var(--muted);text-align:left">${t('targetHint')}</button>`;
+    $('goBmr').onclick = openBmrSettings;
   }
 
   // PFCバランス（エネルギー比：P・Cは4kcal/g、Fは9kcal/g）とたんぱく質の目標
@@ -2270,7 +2591,8 @@ $('openAi').addEventListener('click', () => openAiSettings());
 let trDate = todayStr();
 let trPart = 'chest';
 let cardioMachine = 'treadmill';
-let trCalMonth = todayStr().slice(0, 7);
+let exOpen = new Set();      // 自分で開いた（たたまない）種目
+let exKeyNow = null;         // いま記録中の種目（最後にセットを入れた種目）
 function trItems(date = trDate) { return state.training[date] || []; }
 function dayVolume(items) { return items.filter(it => it.part !== 'cardio').reduce((s, it) => s + it.w * it.r, 0); }
 
@@ -2299,6 +2621,9 @@ function renderPartPicker() {
     `<button type="button" class="part single${trPart === p.key ? ' on' : ''}" data-part="${p.key}" style="--pc:${p.color}" aria-pressed="${trPart === p.key}">${esc(p.label)}</button>`).join('');
   const cardio = trPart === 'cardio';
   $('trStrength').hidden = cardio; $('trCardio').hidden = !cardio;
+  const on = $('trPartPicker').querySelector('.on');
+  if (on) { const box = $('trPartPicker'); const x = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; box.scrollTo({ left: Math.max(0, x), behavior: 'auto' }); }
+  renderGyms();
   if (!cardio) {
     // 種目の候補：その部位のプリセット＋これまでに使った種目
     const used = new Set();
@@ -2334,9 +2659,9 @@ function renderTraining() {
   $('tVolume').textContent = fmtInt(dayVolume(items));
   $('tHeroSub').textContent = t('tHeroSub', { n: new Set(strength.map(it => it.ex)).size, s: strength.length, m: fmtNum(cardio.reduce((s, it) => s + it.min, 0)) });
 
-  // 種目ごとにまとめて表示。前回の記録をグレーで添える
+  // 種目ごとのカードを右へ並べる。いま記録中の種目以外はたたむ（タップで開く）
   const box = $('trList'); box.innerHTML = '';
-  if (!items.length) box.innerHTML = `<div class="empty">${t('noTraining')}</div>`;
+  if (!items.length) box.innerHTML = `<div class="empty" style="flex:1">${t('noTraining')}</div>`;
   const groups = [];
   items.forEach(it => {
     const key = it.part === 'cardio' ? 'cardio:' + it.machine : 'ex:' + it.ex;
@@ -2344,12 +2669,22 @@ function renderTraining() {
     if (!g) { g = { key, part: it.part, title: it.part === 'cardio' ? M.machines[it.machine] : it.ex, items: [] }; groups.push(g); }
     g.items.push(it);
   });
-  for (const g of groups) {
-    const el = document.createElement('div'); el.className = 'tr-group';
-    const isCardio = g.part === 'cardio';
+  const lastKey = items.length ? (items[items.length - 1].part === 'cardio' ? 'cardio:' + items[items.length - 1].machine : 'ex:' + items[items.length - 1].ex) : null;
+  const activeKey = groups.some(g => g.key === exKeyNow) ? exKeyNow : lastKey;
+  const gymName = (id) => (state.gyms.find(g => g.id === id) || {}).name;
+  groups.forEach((g, gi) => {
+    const el = document.createElement('div');
+    const isCardio = g.part === 'cardio', active = g.key === activeKey;
+    el.className = 'ex-card' + (active ? ' active' : '') + (!active && !exOpen.has(g.key) ? ' collapsed' : '');
+    el.dataset.key = g.key;
     const vol = isCardio ? `${fmtNum(g.items.reduce((s, it) => s + it.min, 0))} ${t('uMin')}` : t('volume', { v: fmtInt(dayVolume(g.items)) });
-    el.innerHTML = `<div class="tr-head"><span class="tags">${partTags([g.part], true)}</span><span class="name"></span><span class="vol">${esc(vol)}</span></div><ul class="tr-sets"></ul><div class="tr-prev"></div>`;
+    const best = isCardio ? null : g.items.reduce((a, b) => (b.w > a.w || (b.w === a.w && b.r > a.r)) ? b : a);
+    const sum = isCardio ? t('exSumCardio', { n: g.items.length }) : t('exSum', { n: g.items.length, best: fmtSet(best) });
+    el.innerHTML = `<div class="ex-no">${gi + 1} / ${groups.length}</div><div class="tr-head" role="button" tabindex="0"><span class="tags">${partTags([g.part], true)}</span><span class="name"></span><span class="vol">${esc(vol)}</span></div>` +
+      `<div class="ex-sum">${esc(sum)}</div><ul class="tr-sets"></ul><div class="tr-prev"></div><div class="ex-gym"></div>`;
     el.querySelector('.name').textContent = g.title;
+    const gyms = [...new Set(g.items.map(it => gymName(it.gym)).filter(Boolean))];
+    if (gyms.length) el.querySelector('.ex-gym').textContent = gyms.join(M.sep); else el.querySelector('.ex-gym').remove();
     const ul = el.querySelector('.tr-sets');
     g.items.forEach((it, i) => {
       const li = document.createElement('li');
@@ -2362,23 +2697,96 @@ function renderTraining() {
     const pv = el.querySelector('.tr-prev');
     if (prev) pv.textContent = t('prevLabel', { d: fmtJP(prev.date) }) + COLON + (isCardio ? prev.sets.map(fmtCardio).join(SL) : prev.sets.map(fmtSet).join(M.descSep) + SL + t('volume', { v: fmtInt(dayVolume(prev.sets)) }));
     else pv.remove();
+    // 見出しをタップ：たたむ／開く。開いた種目はフォームにも読み込み、続きのセットを入れやすくする
+    const head = el.querySelector('.tr-head');
+    const toggle = () => {
+      if (el.classList.contains('collapsed')) {
+        exOpen.add(g.key); el.classList.remove('collapsed');
+        if (!isCardio) { trPart = g.part; $('trEx').value = g.title; setErr('trEx', ''); }
+        else { trPart = 'cardio'; cardioMachine = g.items[0].machine; }
+        renderPartPicker();
+      } else if (!active) { exOpen.delete(g.key); el.classList.add('collapsed'); }
+    };
+    head.onclick = toggle;
+    head.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
     box.appendChild(el);
-  }
-  renderPartPicker();
-  renderTrCalendar();
-}
-function renderTrCalendar() {
-  const [y, m] = trCalMonth.split('-').map(Number);
-  $('tCalLabel').textContent = monthLabel(y, m);
-  $('tCalNext').disabled = trCalMonth >= todayStr().slice(0, 7);
-  let days = 0;
-  $('tCalGrid').innerHTML = calendarHTML(trCalMonth, (d) => {
-    const items = trItems(d), parts = sortParts([...new Set(items.map(it => it.part))]);
-    if (items.length) days++;
-    const v = dayVolume(items);
-    return { has: items.length > 0, selected: d === trDate && d !== todayStr(), inner: `${v ? `<span class="vol">${fmtInt(v)}</span>` : ''}<span class="tg">${partTags(parts, true)}</span>` };
   });
-  $('tCalSummary').textContent = t('trMonth', { n: days });
+  $('exDots').innerHTML = groups.length > 1 ? groups.map(() => '<i></i>').join('') : '';
+  const ai = Math.max(0, groups.findIndex(g => g.key === activeKey));
+  requestAnimationFrame(() => { const c = box.children[ai]; if (c && c.classList.contains('ex-card')) box.scrollTo({ left: c.offsetLeft - box.offsetLeft - 16, behavior: 'auto' }); updateExCount(); });
+  updateExCount(ai);
+  renderPartPicker();
+}
+/** 何番目の種目を見ているか（右上の「2 / 3種目」と下の点） */
+function updateExCount(force) {
+  const box = $('trList'), cards = [...box.querySelectorAll('.ex-card')];
+  if (!cards.length) { $('exCount').textContent = ''; return; }
+  let idx = force;
+  if (idx === undefined) {
+    const x = box.scrollLeft;
+    let best = Infinity; cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft - box.offsetLeft - 16 - x); if (d < best) { best = d; idx = i; } });
+    if (box.scrollLeft + box.clientWidth >= box.scrollWidth - 4) idx = cards.length - 1;
+  }
+  $('exCount').textContent = t('exCount', { i: idx + 1, n: cards.length });
+  [...$('exDots').children].forEach((d, i) => d.classList.toggle('on', i === idx));
+}
+$('trList').addEventListener('scroll', () => updateExCount(), { passive: true });
+
+/* ジム（種目の下で選ぶ。初期値は「マイジム（ホーム）」。追加・名前の変更・削除ができる） */
+function renderGyms() {
+  document.querySelectorAll('.gym-sel').forEach(sel => {
+    sel.innerHTML = state.gyms.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+    sel.value = state.gymSel;
+  });
+}
+function renderGymManage() {
+  const box = $('gymList'); box.innerHTML = '';
+  state.gyms.forEach((g, i) => {
+    const row = document.createElement('div'); row.className = 'gym-item';
+    const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 30; inp.value = g.name;
+    inp.setAttribute('aria-label', t('gymNameAria', { n: i + 1 }));
+    inp.onchange = () => { const v = inp.value.trim(); if (!v) { inp.value = g.name; return; } g.name = v.slice(0, 30); saveState(); renderGyms(); renderTraining(); };
+    row.appendChild(inp);
+    if (state.gyms.length > 1) {
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'icon-btn del'; x.textContent = t('del');
+      x.onclick = () => {
+        if (!confirm(t('confirmGymDel', { n: g.name }))) return;
+        state.gyms = state.gyms.filter(v => v.id !== g.id);
+        if (state.gymSel === g.id) state.gymSel = state.gyms[0].id;
+        saveState(); renderGymManage(); renderGyms(); renderTraining();
+      };
+      row.appendChild(x);
+    }
+    box.appendChild(row);
+  });
+}
+document.querySelectorAll('.gym-sel').forEach(sel => sel.addEventListener('change', () => { state.gymSel = sel.value; saveState(); renderGyms(); }));
+document.querySelectorAll('.gym-edit').forEach(b => b.addEventListener('click', () => {
+  const m = $('gymManage'); m.hidden = !m.hidden;
+  if (!m.hidden) { renderGymManage(); m.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+}));
+$('gymDone').addEventListener('click', () => { $('gymManage').hidden = true; });
+$('gymAdd').addEventListener('click', () => {
+  const g = { id: uid(), name: t('gymNew', { n: state.gyms.length + 1 }) };
+  state.gyms.push(g); state.gymSel = g.id; saveState();
+  renderGymManage(); renderGyms();
+  const inputs = $('gymList').querySelectorAll('input'); const last = inputs[inputs.length - 1];
+  if (last) { last.focus(); last.select(); }
+});
+
+/* 前日・翌日へ移るとき、左右にスワイプしたようなブレを付けて切り替える */
+function slideDay(dir) {
+  if (!document.body.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const kf = [{ transform: `translateX(${dir * 56}px)`, filter: 'blur(7px)', opacity: 0.25 }, { transform: 'translateX(0)', filter: 'blur(0)', opacity: 1 }];
+  ['#tab-train .vol-row', '#tDateLabel', '#tab-train .body'].forEach(sel => {
+    const el = document.querySelector(sel); if (el) el.animate(kf, { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+}
+function goTrDate(d, dir) {
+  if (d === trDate) return;
+  if (dir === undefined) dir = d > trDate ? 1 : -1;
+  trDate = d; exOpen = new Set(); exKeyNow = null;
+  renderTraining(); slideDay(dir);
 }
 function addSet() {
   const ex = $('trEx').value.trim();
@@ -2388,7 +2796,10 @@ function addSet() {
   const r = checkNum('trR', { min: 1, max: LIMIT.repMax, unit: t('uRep'), label: t('lReps'), integer: true });
   if (!ok || isNaN(w) || isNaN(r)) return;
   if (!state.training[trDate]) state.training[trDate] = [];
-  state.training[trDate].push({ id: uid(), part: trPart, ex: ex.slice(0, 40), w: Math.round(w * 100) / 100, r });
+  state.training[trDate].push({ id: uid(), part: trPart, ex: ex.slice(0, 40), w: Math.round(w * 100) / 100, r, gym: state.gymSel });
+  const key = 'ex:' + ex.slice(0, 40);
+  if (exKeyNow !== key) exOpen.delete(key); // 新しい種目を始めたら、前の種目はたたむ
+  exKeyNow = key;
   saveState();
   renderTraining();
   toast(t('setAdded', { ex, w: fmtNum(w), r }));
@@ -2400,7 +2811,8 @@ function addCardio() {
   const level = checkNum('cLevel', { min: 0, max: 50, label: t('lLevel'), optional: true });
   if ([min, incline, level].some(v => v !== null && isNaN(v))) return;
   if (!state.training[trDate]) state.training[trDate] = [];
-  state.training[trDate].push({ id: uid(), part: 'cardio', machine: cardioMachine, min: round1(min), incline: incline === null ? null : round1(incline), level: level === null ? null : round1(level) });
+  state.training[trDate].push({ id: uid(), part: 'cardio', machine: cardioMachine, min: round1(min), incline: incline === null ? null : round1(incline), level: level === null ? null : round1(level), gym: state.gymSel });
+  exKeyNow = 'cardio:' + cardioMachine;
   saveState();
   ['cMin', 'cIncline', 'cLevel'].forEach(id => { $(id).value = ''; });
   renderTraining();
@@ -2418,17 +2830,10 @@ function deleteTraining(id) {
     saveState(); renderTraining();
   } });
 }
-$('tPrev').addEventListener('click', () => { trDate = addDays(trDate, -1); trCalMonth = trDate.slice(0, 7); renderTraining(); });
-$('tNext').addEventListener('click', () => { if (trDate < todayStr()) { trDate = addDays(trDate, 1); trCalMonth = trDate.slice(0, 7); renderTraining(); } });
-$('tToday').addEventListener('click', () => { trDate = todayStr(); trCalMonth = trDate.slice(0, 7); renderTraining(); });
-$('tDatePicker').addEventListener('change', (e) => { if (isValidDate(e.target.value) && e.target.value <= todayStr()) { trDate = e.target.value; trCalMonth = trDate.slice(0, 7); renderTraining(); } });
-$('tCalPrev').addEventListener('click', () => { trCalMonth = shiftMonth(trCalMonth, -1); renderTrCalendar(); });
-$('tCalNext').addEventListener('click', () => { trCalMonth = shiftMonth(trCalMonth, 1); renderTrCalendar(); });
-$('tCalGrid').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-date]'); if (!b || b.disabled) return;
-  trDate = b.dataset.date; renderTraining();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
+$('tPrev').addEventListener('click', () => goTrDate(addDays(trDate, -1), -1));
+$('tNext').addEventListener('click', () => { if (trDate < todayStr()) goTrDate(addDays(trDate, 1), 1); });
+$('tToday').addEventListener('click', () => goTrDate(todayStr(), 1));
+$('tDatePicker').addEventListener('change', (e) => { if (isValidDate(e.target.value) && e.target.value <= todayStr()) goTrDate(e.target.value); });
 $('trPartPicker').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-part]'); if (!b) return;
   if (trPart !== b.dataset.part) { trPart = b.dataset.part; $('trEx').value = ''; setErr('trEx', ''); }
@@ -2460,13 +2865,24 @@ function renderSw() {
 /* 全画面の開閉：ボタンの中心から円形に広がる／縮む */
 function openStopwatch() {
   const r = $('swOpen').getBoundingClientRect(), el = $('swFull');
+  if (!el.hidden) return;
+  // 端からのスワイプ（戻る操作）で、アプリを閉じずに全画面だけ閉じるため、履歴を1つ積む
+  try { history.pushState({ overlay: 'sw' }, ''); } catch (e) {}
   el.style.setProperty('--ox', `${r.left + r.width / 2}px`);
   el.style.setProperty('--oy', `${r.top + r.height / 2}px`);
   el.hidden = false; document.body.style.overflow = 'hidden';
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
   setTimeout(() => $('swStart').focus({ preventScroll: true }), 300);
 }
+let swAfter = null;
 function closeStopwatch(after) {
+  const el = $('swFull');
+  if (el.hidden) { if (after) after(); return; }
+  // 積んだ履歴があれば戻す（popstate で実際に閉じる）
+  if (history.state && history.state.overlay === 'sw') { swAfter = after || null; history.back(); return; }
+  hideStopwatch(after);
+}
+function hideStopwatch(after) {
   const el = $('swFull');
   if (el.hidden) { if (after) after(); return; }
   const r = $('swOpen').getBoundingClientRect();
@@ -2476,15 +2892,58 @@ function closeStopwatch(after) {
   const done = () => { el.hidden = true; document.body.style.overflow = ''; if (after) after(); };
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 380);
 }
-$('swOpen').addEventListener('click', openStopwatch);
+window.addEventListener('popstate', () => {
+  if (!$('swFull').hidden) { const a = swAfter; swAfter = null; hideStopwatch(a); }
+});
+/* 丸ボタン：1回目のタップで計測スタート、動いている間のタップで全画面。ダブルタップでも全画面 */
+let swTapTimer = null;
+$('swOpen').addEventListener('click', () => {
+  askNotifyPermission();
+  if (swTapTimer) { clearTimeout(swTapTimer); swTapTimer = null; openStopwatch(); return; }
+  swTapTimer = setTimeout(() => {
+    swTapTimer = null;
+    if (sw.start) { openStopwatch(); return; }
+    swStartStop(); toast(t('swStarted'));
+  }, 260);
+});
 $('swClose').addEventListener('click', () => closeStopwatch());
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('swFull').hidden) closeStopwatch(); });
 function swTick() { clearInterval(swTimer); if (sw.start) swTimer = setInterval(renderSw, 100); renderSw(); }
-$('swStart').addEventListener('click', () => {
+function swStartStop() {
   if (sw.start) { sw.acc += Date.now() - sw.start; sw.start = null; } else sw.start = Date.now();
-  swSave(); swTick();
-});
-$('swReset').addEventListener('click', () => { sw = { acc: 0, start: null }; swSave(); swTick(); });
+  swSave(); swTick(); if (!sw.start) clearSwNotice();
+}
+$('swStart').addEventListener('click', () => { askNotifyPermission(); swStartStop(); });
+$('swReset').addEventListener('click', () => { sw = { acc: 0, start: null }; swSave(); swTick(); clearSwNotice(); });
+
+/* アプリを最小化している間、計測中であることを通知に出す（Androidは Service Worker 経由でのみ表示できる）。
+   通知の中身は自動で進まないため、「何時から計測中」を表示し、タップでアプリに戻る */
+const SW_TAG = 'burn-stopwatch';
+let swReg = null;
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+}
+function askNotifyPermission() {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'default' || localStorage.getItem('genryo-notify-asked')) return;
+    localStorage.setItem('genryo-notify-asked', '1');
+    Notification.requestPermission().catch(() => {});
+  } catch (e) {}
+}
+async function showSwNotice() {
+  try {
+    if (!sw.start || !swReg || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const began = new Date(sw.start - sw.acc);
+    await swReg.showNotification(t('swNoticeTitle'), {
+      body: t('swNoticeBody', { t: began.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' }) }),
+      tag: SW_TAG, timestamp: began.getTime(), silent: true, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: location.href },
+    });
+  } catch (e) {}
+}
+async function clearSwNotice() {
+  try { if (swReg && swReg.getNotifications) (await swReg.getNotifications({ tag: SW_TAG })).forEach(n => n.close()); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') showSwNotice(); else clearSwNotice(); });
 $('swToCardio').addEventListener('click', () => {
   const min = round1(swElapsed() / 60000);
   if (min <= 0) { toast(t('swNoTime'), { error: true }); return; }
@@ -2574,11 +3033,17 @@ function coachPayload() {
     }
     return Object.keys(row).length > 1 ? row : null;
   }).filter(Boolean);
+  const b = state.bmr, ds = sortedWeightDates();
   return {
-    today: end, goal: { type: state.goalType, targetWeightKg: state.goalWeight, contestDate: state.contestDate,
-      daysToContest: state.contestDate ? daysBetween(end, state.contestDate) : null },
-    profile: state.bmr ? { sex: state.bmr.sex, age: state.bmr.age, heightCm: state.bmr.height, bmr: state.bmr.bmr, tdee: state.bmr.tdee, targetIntakeKcal: state.bmr.targetIntake } : null,
-    latestWeightKg: lw ? lw.value : null, proteinTargetG: proteinTarget(),
+    today: end,
+    // 設定画面の内容をすべて渡す（目的・目標体重・大会日・体の情報・目標カロリー）
+    goal: { purpose: state.goalType, purposeLabel: MSG.ja.gTypes[state.goalType], targetWeightKg: state.goalWeight,
+      remainingKg: state.goalWeight !== null && lw ? round1(state.goalWeight - lw.value) : null,
+      contestDate: state.contestDate, daysToContest: state.contestDate ? daysBetween(end, state.contestDate) : null },
+    profile: b ? { sex: b.sex, age: b.age, heightCm: b.height, weightAtCalcKg: b.weight, formula: b.formula, activityFactor: Number(b.activity),
+      bmrKcal: b.bmr, tdeeKcal: b.tdee, dailyCalorieAdjustKcal: (b.dir === 'plus' ? 1 : -1) * (b.deficit || 0), targetIntakeKcal: b.targetIntake } : null,
+    latestWeightKg: lw ? lw.value : null, startWeightKg: ds.length ? state.weights[ds[0]] : null, startDate: ds[0] || null,
+    proteinTargetG: proteinTarget(), proteinRuleGPerKg: PROTEIN_PER_KG,
     last7days: weeklySummary(end), dailyLast28days: daily,
   };
 }
@@ -2591,7 +3056,7 @@ async function runCoach() {
   const t0 = Date.now(), tick = () => { btn.textContent = t('coachRunning', { s: Math.floor((Date.now() - t0) / 1000) }); };
   tick(); const iv = setInterval(tick, 1000);
   try {
-    const text = await callGemini([{ text: M.coachPrompt(JSON.stringify(payload)) }], { temperature: 0.6 });
+    const text = await callGemini([{ text: M.coachPrompt(JSON.stringify(payload), M.gTypes[state.goalType], M.coachFocus[state.goalType]) }], { temperature: 0.6 });
     state.coach = { text: text.trim().slice(0, 4000), at: new Date().toISOString() };
     saveState();
   } catch (e) { toast(e.message, { error: true }); }
@@ -2633,25 +3098,45 @@ function doCalc() {
   if ([age, height, weight, deficit].some(isNaN)) return;
   if (!Number.isInteger(age)) { setErr('bAge', t('errAgeInt')); return; }
   const formula = $('bFormula').value, activity = $('bActivity').value;
-  const bmr = Math.round(calcBMR(sex, age, height, weight, formula)), tdee = Math.round(bmr * parseFloat(activity)), target = Math.round(tdee - deficit);
-  if (bmr <= 0 || target <= 0) { toast(t('calcBad'), { error: true }); return; }
-  state.bmr = { sex, age, height, weight, formula, activity, deficit: Math.round(deficit), bmr, tdee, targetIntake: target, updatedAt: new Date().toISOString() };
-  saveState(); renderBmrResult(); toast(t('targetSaved'));
+  const r = computeTarget({ sex, age, height, weight, formula, activity, amount: deficit, goal: state.goalType });
+  if (r.bmr <= 0 || r.targetIntake <= 0) { toast(t('calcBad'), { error: true }); return; }
+  state.bmr = { sex, age, height, weight, formula, activity, ...r, updatedAt: new Date().toISOString() };
+  saveState(); renderBmrResult(); renderSettingsSummary(); toast(t('targetSaved'));
   $('bmrResultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+/** 目標摂取カロリー：減量・コンテスト調整は維持カロリーから引き、増量は足す */
+function computeTarget({ sex, age, height, weight, formula, activity, amount, goal }) {
+  const bmr = Math.round(calcBMR(sex, age, height, weight, formula)), tdee = Math.round(bmr * parseFloat(activity));
+  const dir = goal === 'bulk' ? 'plus' : 'minus', a = Math.round(amount || 0);
+  return { bmr, tdee, deficit: a, dir, targetIntake: Math.round(dir === 'plus' ? tdee + a : tdee - a) };
+}
+/** 目的が変わったら、増やす／減らすの向きを合わせて目標を計算し直す */
+function syncTargetToGoal() {
+  const b = state.bmr; if (!b || !b.tdee || !b.targetIntake) return false;
+  const dir = state.goalType === 'bulk' ? 'plus' : 'minus';
+  if (b.dir === dir) return false;
+  b.dir = dir; b.targetIntake = dir === 'plus' ? b.tdee + (b.deficit || 0) : b.tdee - (b.deficit || 0);
+  return true;
+}
+function updateDeficitLabel() {
+  const bulk = state.goalType === 'bulk';
+  const l = document.querySelector('label[for="bDeficit"]'); if (l) l.textContent = bulk ? t('surplusLabel') : t('deficitLabelDyn');
+  $('bDeficit').placeholder = bulk ? t('surplusPh') : t('deficitPhDyn');
 }
 function renderBmrResult() {
   const b = state.bmr;
-  if (b && b.targetIntake) { $('bHeroNum').innerHTML = `${fmtInt(b.targetIntake)}<small>kcal</small>`; $('bHeroSub').textContent = t('heroSub', { b: fmtInt(b.bmr), t: fmtInt(b.tdee), d: fmtInt(b.deficit) }); }
+  if (b && b.targetIntake) { $('bHeroNum').innerHTML = `${fmtInt(b.targetIntake)}<small>kcal</small>`; $('bHeroSub').textContent = t(b.dir === 'plus' ? 'heroSubPlus' : 'heroSub', { b: fmtInt(b.bmr), t: fmtInt(b.tdee), d: fmtInt(b.deficit) }); }
   else { $('bHeroNum').innerHTML = '—<small>kcal</small>'; $('bHeroSub').textContent = t('heroEmpty'); }
   if (!b || !b.bmr) { $('bmrResultCard').style.display = 'none'; return; }
   $('bmrResultCard').style.display = '';
   $('rBmr').textContent = fmtInt(b.bmr); $('rTdee').textContent = fmtInt(b.tdee);
   $('rTarget').textContent = b.targetIntake ? fmtInt(b.targetIntake) : t('notSet');
   const when = b.updatedAt ? new Date(b.updatedAt) : null;
-  $('rMeta').textContent = t('rMeta', { f: FORMULA_LABEL[b.formula], a: ACTIVITY_LABEL[b.activity], d: fmtInt(b.deficit) }) + (when ? t('calcOn', { date: fmtShort(when) }) : '');
+  $('rMeta').textContent = t(b.dir === 'plus' ? 'rMetaPlus' : 'rMeta', { f: FORMULA_LABEL[b.formula], a: ACTIVITY_LABEL[b.activity], d: fmtInt(b.deficit) }) + (when ? t('calcOn', { date: fmtShort(when) }) : '');
   const warns = [];
   if (b.targetIntake && b.targetIntake < b.bmr) warns.push(t('warnBelowBmr'));
-  if (b.deficit > 1000) warns.push(t('warnBig'));
+  if (b.dir !== 'plus' && b.deficit > 1000) warns.push(t('warnBig'));
+  if (b.dir === 'plus' && b.deficit > 700) warns.push(t('warnBigPlus'));
   $('rWarn').innerHTML = warns.map(w => `<div class="warnbox">${esc(w)}</div>`).join('');
   $('bClearTarget').style.display = b.targetIntake ? '' : 'none';
 }
@@ -2667,15 +3152,25 @@ $('bCalc').addEventListener('click', doCalc);
 $('bWeight').addEventListener('input', () => { bmrWeightEdited = true; $('bWeightSrc').textContent = ''; });
 $('bClearTarget').addEventListener('click', () => {
   if (!confirm(t('confirmClearTarget'))) return;
-  state.bmr.targetIntake = null; saveState(); renderBmrResult(); toast(t('cleared'));
+  state.bmr.targetIntake = null; saveState(); renderBmrResult(); renderSettingsSummary(); toast(t('cleared'));
 });
 
 /* =========================================================
    設定：目的と目標体重、言語、バックアップ、AI、データ削除
    ========================================================= */
 let goalTypeDraft = state.goalType;
+function renderSettingsSummary() {
+  const b = state.bmr;
+  $('bmrSummary').textContent = b && b.targetIntake ? `${fmtInt(b.targetIntake)} kcal` : t('notCalculated');
+}
+function openBmrSettings() {
+  showTab('settings');
+  $('foldBmr').open = true;
+  setTimeout(() => $('foldBmr').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+}
 function renderSettings() {
   renderBackupInfo(); requestPersist(); fillAiForm();
+  fillBmrWeight(); renderBmrResult(); renderSettingsSummary(); updateDeficitLabel();
   goalTypeDraft = state.goalType;
   document.querySelectorAll('#goalType button').forEach(b => b.classList.toggle('on', b.dataset.g === goalTypeDraft));
   if (document.activeElement !== $('goalInput')) $('goalInput').value = state.goalWeight !== null ? state.goalWeight.toFixed(1) : '';
@@ -2694,7 +3189,10 @@ $('goalType').addEventListener('click', (e) => {
   goalTypeDraft = b.dataset.g;
   document.querySelectorAll('#goalType button').forEach(x => x.classList.toggle('on', x === b));
   // 目的だけ変えた場合も保存する（目標体重は「設定」で保存）
-  state.goalType = goalTypeDraft; saveState(); renderSettings(); renderStats();
+  state.goalType = goalTypeDraft;
+  const changed = syncTargetToGoal();
+  saveState(); renderSettings(); renderStats();
+  if (changed) toast(t('targetResynced', { n: fmtInt(state.bmr.targetIntake) }));
 });
 $('goalSave').addEventListener('click', () => {
   const raw = $('goalInput').value.trim(), g = parseFloat(raw);
@@ -2722,7 +3220,7 @@ function fillAiForm() {
 }
 function openAiSettings(msg) {
   showTab('settings');
-  $('aiPanel').open = true;
+  $('foldOther').open = true; $('aiPanel').open = true;
   $('aiErr').textContent = msg || '';
   setTimeout(() => $('aiPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
 }
@@ -2752,6 +3250,144 @@ $('aiDelete').addEventListener('click', () => {
   aiConf = {}; try { localStorage.removeItem(AI_STORE); } catch (e) {}
   $('aiKey').value = ''; renderSettings(); toast(t('keyDeleted'));
 });
+
+/* =========================================================
+   はじめての起動：目的 → 体の情報 → 目標カロリー → 使い方の説明
+   設定画面の「はじめの設定とチュートリアル」から、もう一度見られる
+   ========================================================= */
+const OB_STEPS = ['welcome', 'purpose', 'body', 'result', 'tDial', 'tFood', 'tTrain', 'tRecord'];
+let ob = null;
+function needOnboarding() { return !state.onboarded && !hasAnyData() && !state.bmr; }
+function openOnboarding() {
+  const b = state.bmr || {}, lw = latestWeight();
+  ob = { step: 0, goal: state.goalType, contest: state.contestDate || '', sex: b.sex || 'male', age: b.age || '', height: b.height || '',
+         weight: lw ? lw.value.toFixed(1) : (b.weight || ''), goalW: state.goalWeight !== null ? state.goalWeight.toFixed(1) : '',
+         activity: b.activity || '1.375', amount: b.deficit ? String(b.deficit) : '', saved: false };
+  if (dialOpen) setDialOpen(false);
+  $('onboard').hidden = false; document.body.style.overflow = 'hidden';
+  renderOnboarding();
+}
+function closeOnboarding() {
+  $('onboard').hidden = true; document.body.style.overflow = '';
+  state.onboarded = true; saveState();
+  try { localStorage.setItem('genryo-dial-learned2', '1'); } catch (e) {}
+  ob = null;
+  renderAll(); showTab('food', { noAnim: true });
+}
+const obDefaultAmount = (g) => g === 'bulk' ? 300 : 500;
+const obIcon = (tab) => { const sv = document.querySelector(`.dial-item[data-tab="${tab}"] svg`); return sv ? sv.outerHTML : ''; };
+function obResult() {
+  const amount = ob.amount === '' ? obDefaultAmount(ob.goal) : Number(ob.amount);
+  return computeTarget({ sex: ob.sex, age: Number(ob.age), height: Number(ob.height), weight: Number(ob.weight),
+    formula: (state.bmr && state.bmr.formula) || (LANG === 'th' ? 'mifflin' : 'nihn'), activity: ob.activity, amount, goal: ob.goal });
+}
+function renderOnboarding() {
+  const step = OB_STEPS[ob.step], body = $('obBody');
+  $('obDots').innerHTML = OB_STEPS.map((_, i) => `<i class="${i <= ob.step ? 'on' : ''}"></i>`).join('');
+  $('obBack').hidden = ob.step === 0;
+  $('obSkip').textContent = ob.step >= 4 ? t('obSkipTour') : t('obSkip');
+  const next = { welcome: 'obStart', purpose: 'obNext', body: 'obCalc', result: 'obUse', tRecord: 'obDone' }[step] || 'obNext';
+  $('obNext').textContent = t(next);
+  let h = '';
+  if (step === 'welcome') {
+    h = `<div class="ob-hero">BURN!!</div><h1 id="obTitle">${esc(t('obWelcomeT'))}</h1><p>${esc(t('obWelcomeP'))}</p>`;
+  } else if (step === 'purpose') {
+    h = `<h1 id="obTitle">${esc(t('obPurposeT'))}</h1><p>${esc(t('obPurposeP'))}</p>` +
+      ['cut', 'contest', 'bulk'].map(g => `<button type="button" class="ob-choice${ob.goal === g ? ' on' : ''}" data-g="${g}" aria-pressed="${ob.goal === g}"><b>${esc(M.gTypes[g])}</b><span>${esc(t('obDesc_' + g))}</span></button>`).join('') +
+      `<div id="obContestWrap"${ob.goal === 'contest' ? '' : ' hidden'}><label for="obContest">${esc(t('obContestDate'))}</label><input type="date" id="obContest" value="${esc(ob.contest)}" min="${todayStr()}"><div class="err" id="obContestErr"></div></div>`;
+  } else if (step === 'body') {
+    h = `<h1 id="obTitle">${esc(t('obBodyT'))}</h1><p>${esc(t('obBodyP'))}</p>` +
+      `<label>${esc(t('obSex'))}</label><div class="radio">` +
+      `<label><input type="radio" name="obSex" value="male"${ob.sex === 'male' ? ' checked' : ''}> <span>${esc(t('obMale'))}</span></label>` +
+      `<label><input type="radio" name="obSex" value="female"${ob.sex === 'female' ? ' checked' : ''}> <span>${esc(t('obFemale'))}</span></label></div>` +
+      `<div class="row"><div><label for="obAge">${esc(t('obAge'))}</label><input type="number" id="obAge" inputmode="numeric" placeholder="35" value="${esc(ob.age)}"><div class="err" id="obAgeErr"></div></div>` +
+      `<div><label for="obHeight">${esc(t('obHeight'))}</label><input type="number" id="obHeight" inputmode="decimal" step="0.1" placeholder="170" value="${esc(ob.height)}"><div class="err" id="obHeightErr"></div></div></div>` +
+      `<div class="row"><div><label for="obWeight">${esc(t('obWeight'))}</label><input type="number" id="obWeight" inputmode="decimal" step="0.1" placeholder="70.0" value="${esc(ob.weight)}"><div class="err" id="obWeightErr"></div></div>` +
+      `<div><label for="obGoalW">${esc(t('obGoalW'))}</label><input type="number" id="obGoalW" inputmode="decimal" step="0.1" placeholder="65.0" value="${esc(ob.goalW)}"><div class="err" id="obGoalWErr"></div></div></div>` +
+      `<label for="obAct">${esc(t('obActivity'))}</label><select id="obAct">${$('bActivity').innerHTML}</select>`;
+  } else if (step === 'result') {
+    const r = obResult(), plus = ob.goal === 'bulk';
+    h = `<h1 id="obTitle">${esc(t('obResT'))}</h1><p>${esc(t(plus ? 'obResPPlus' : 'obResP'))}</p>` +
+      `<div class="ob-res"><div><span>${esc(t('obBmr'))}</span><b id="obRBmr">${fmtInt(r.bmr)}</b></div><div><span>${esc(t('obTdee'))}</span><b id="obRTdee">${fmtInt(r.tdee)}</b></div>` +
+      `<div class="main"><span>${esc(t('obTarget'))}</span><b id="obRTarget">${fmtInt(r.targetIntake)}</b></div></div>` +
+      `<label for="obAmount">${esc(t(plus ? 'surplusLabel' : 'deficitLabelDyn'))}</label><input type="number" id="obAmount" inputmode="numeric" value="${esc(ob.amount === '' ? obDefaultAmount(ob.goal) : ob.amount)}"><div class="err" id="obAmountErr"></div>` +
+      `<p class="ob-note">${esc(t('obNote'))}</p>`;
+  } else {
+    const tab = { tDial: null, tFood: 'food', tTrain: 'train', tRecord: 'record' }[step];
+    const pic = tab ? obIcon(tab) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="17" r="4.5"/><path d="M4.5 11a9 9 0 0 1 15 0M8 7.5l-1.5-2M16 7.5l1.5-2M12 6V3.5"/></svg>';
+    h = `<div class="ob-pic">${pic}</div><h1 id="obTitle">${esc(t(step + 'T'))}</h1><p>${esc(t(step + 'P'))}</p>`;
+  }
+  body.innerHTML = h;
+  if (step === 'body') $('obAct').value = ob.activity;
+  body.scrollTop = 0; $('onboard').scrollTop = 0;
+  // 目的の選択
+  body.querySelectorAll('.ob-choice').forEach(b => b.onclick = () => {
+    ob.goal = b.dataset.g; ob.amount = '';
+    body.querySelectorAll('.ob-choice').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+    $('obContestWrap').hidden = ob.goal !== 'contest';
+  });
+  if (step === 'result') $('obAmount').addEventListener('input', () => {
+    const v = $('obAmount').value.trim();
+    if (v === '' || isNaN(+v) || +v < 0 || +v > LIMIT.defMax) return;
+    ob.amount = v; const r = obResult();
+    $('obRBmr').textContent = fmtInt(r.bmr); $('obRTdee').textContent = fmtInt(r.tdee); $('obRTarget').textContent = fmtInt(r.targetIntake);
+  });
+}
+/** 入力を読み取り、検査する。問題があれば false */
+function obCollect(validate) {
+  const step = OB_STEPS[ob.step];
+  if (step === 'purpose') {
+    ob.contest = $('obContest').value;
+    if (validate && ob.goal === 'contest' && ob.contest) {
+      if (!isValidDate(ob.contest)) { setErr('obContest', t('errDateBad')); return false; }
+      if (ob.contest < todayStr()) { setErr('obContest', t('errContestPast')); return false; }
+    }
+  }
+  if (step === 'body') {
+    ob.sex = (document.querySelector('input[name="obSex"]:checked') || {}).value || 'male';
+    ob.age = $('obAge').value.trim(); ob.height = $('obHeight').value.trim(); ob.weight = $('obWeight').value.trim();
+    ob.goalW = $('obGoalW').value.trim(); ob.activity = $('obAct').value;
+    if (!validate) return true;
+    const age = checkNum('obAge', { min: LIMIT.ageMin, max: LIMIT.ageMax, unit: t('uAge'), label: t('lAge'), integer: true });
+    const hi = checkNum('obHeight', { min: LIMIT.hMin, max: LIMIT.hMax, unit: 'cm', label: t('lHeight') });
+    const w = checkNum('obWeight', { min: LIMIT.wMin, max: LIMIT.wMax, unit: 'kg', label: t('lWeight') });
+    const gw = checkNum('obGoalW', { min: LIMIT.wMin, max: LIMIT.wMax, unit: 'kg', label: t('obGoalWLbl'), optional: true });
+    if ([age, hi, w, gw].some(v => v !== null && isNaN(v))) return false;
+  }
+  if (step === 'result') {
+    const a = checkNum('obAmount', { min: 0, max: LIMIT.defMax, unit: 'kcal', label: t('lDeficit'), optional: true });
+    if (validate && a !== null && isNaN(a)) return false;
+    ob.amount = a === null ? '0' : String(Math.round(a));
+    const r = obResult();
+    if (validate && (r.bmr <= 0 || r.targetIntake <= 0)) { toast(t('calcBad'), { error: true }); return false; }
+  }
+  return true;
+}
+/** 目的・体の情報・目標カロリーを保存する */
+function obSave() {
+  const r = obResult(), today = todayStr(), w = round1(Number(ob.weight));
+  state.goalType = ob.goal;
+  if (ob.goal === 'contest' && ob.contest && isValidDate(ob.contest) && ob.contest >= today) state.contestDate = ob.contest;
+  if (ob.goalW !== '') state.goalWeight = round1(Number(ob.goalW));
+  state.bmr = { sex: ob.sex, age: Number(ob.age), height: Number(ob.height), weight: w,
+    formula: (state.bmr && state.bmr.formula) || (LANG === 'th' ? 'mifflin' : 'nihn'), activity: ob.activity, ...r, updatedAt: new Date().toISOString() };
+  if (state.weights[today] === undefined) state.weights[today] = w; // 入れた体重を今日の記録にする
+  state.onboarded = true; ob.saved = true;
+  saveState(); bmrWeightEdited = false; restoreBmrForm();
+}
+$('obNext').addEventListener('click', () => {
+  if (!obCollect(true)) return;
+  if (OB_STEPS[ob.step] === 'result') { obSave(); toast(t('obSaved')); }
+  if (ob.step >= OB_STEPS.length - 1) { closeOnboarding(); return; }
+  ob.step++; renderOnboarding();
+});
+$('obBack').addEventListener('click', () => { obCollect(false); if (ob.step > 0) { ob.step--; renderOnboarding(); } });
+$('obSkip').addEventListener('click', () => {
+  // 設定の途中なら、入力は保存せずに閉じる（あとで設定画面から入れられる）
+  if (ob.step < 4 && !ob.saved) { if (!confirm(t('obSkipConfirm'))) return; }
+  closeOnboarding();
+});
+$('replayOnboard').addEventListener('click', openOnboarding);
 
 /* バックアップ（エクスポート）／復元（インポート） */
 function backupFileName() { return `burn-backup-${todayStr().replace(/-/g, '')}.json`; }
@@ -2806,7 +3442,7 @@ $('importTextDo').addEventListener('click', () => { const tx = $('importText').v
 $('resetAll').addEventListener('click', () => {
   if (!confirm(t('confirmReset1'))) return;
   if (!confirm(t('confirmReset2'))) return;
-  state = defaultState(); saveState(); renderAll(); showTab('food'); toast(t('resetDone'));
+  state = defaultState(); state.onboarded = true; saveState(); renderAll(); showTab('food'); toast(t('resetDone'));
 });
 function hasAnyData() { return Object.keys(state.weights).length || Object.keys(state.training).length || Object.keys(state.foods).length || state.favorites.length; }
 function renderBackupInfo() {
@@ -2823,7 +3459,7 @@ function renderBackupInfo() {
    初期化
    ========================================================= */
 function renderAll() {
-  resetWeightForm();
+  resetWeightForm(); setWeightForm(false, false);
   renderWeight();
   bmrWeightEdited = false;
   restoreBmrForm(); fillBmrWeight(); renderBmrResult();
@@ -2871,7 +3507,8 @@ swTick();
   showTab(currentTab, { keepScroll: true, noAnim: true });
   layoutDial();
   let learned = false; try { learned = localStorage.getItem('genryo-dial-learned2') === '1'; } catch (e) {}
-  if (!learned) setTimeout(() => toast(t('dialHint')), 800);
+  if (needOnboarding()) openOnboarding();
+  else if (!learned) setTimeout(() => toast(t('dialHint')), 800);
 })();
 // 日付が変わっても開きっぱなしのとき、画面に戻ったら「今日」を更新
 let lastToday = todayStr();
