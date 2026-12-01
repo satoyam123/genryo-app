@@ -520,6 +520,32 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .ob-actions .btn.sub{background:rgba(255,255,255,.1);color:#fff;flex:0 0 32%}
   .ob-actions #obNext{background:var(--volt);color:var(--ink)}
   .ob-note{font-size:12px;color:rgba(255,255,255,.5);margin-top:14px;line-height:1.6}
+  /* トレーニングの入力：コンパクトに */
+  .tr-form-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .tr-form-head h2{margin:0;white-space:nowrap}
+  .gym-chip{position:relative;display:flex;align-items:center;gap:5px;margin:0;min-width:0;max-width:52%;background:var(--field);border-radius:999px;padding:0 10px 0 10px;height:34px;color:var(--muted)}
+  .gym-chip svg{width:15px;height:15px;flex:0 0 auto}
+  .gym-chip select{min-height:0;height:34px;padding:0 16px 0 0;background:transparent;border:0;box-shadow:none;font-size:13px;font-weight:600;color:var(--text);text-overflow:ellipsis;-webkit-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236B7192' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center;background-size:9px}
+  .gym-chip select:focus{box-shadow:none;background-color:transparent}
+  .gym-chip:focus-within{box-shadow:0 0 0 2px var(--focus)}
+  .parts.scroll-row.compact{gap:6px;padding-bottom:2px;margin-bottom:12px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .parts.scroll-row.compact.end{-webkit-mask-image:none;mask-image:none}
+  .parts.compact .part{min-height:34px;padding:0 13px;font-size:13.5px;border-width:1px;gap:5px}
+  .parts.compact .part::before{width:7px;height:7px}
+  .parts.compact .part.single.on{box-shadow:none;font-weight:700}
+  .parts.compact .part.on::before{background:#fff}
+  .set-row{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .unit-in{position:relative;flex:1;min-width:0}
+  .unit-in input{padding-right:34px}
+  .unit-in span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);pointer-events:none}
+  .times{color:var(--muted);font-size:15px}
+  .btn.add-set{flex:0 0 auto;width:auto;margin:0;min-height:48px;padding:0 16px;font-size:15px;white-space:nowrap}
+  .prev-line{margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.5}
+  .prev-line b{color:var(--text);font-weight:500}
+  #trStrength .err:empty{display:none}
+  #trCardio label{margin-top:10px}
+  #trCardio .seg{margin-top:0}
 </style>
 </head>
 <body>
@@ -734,9 +760,12 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
     <div class="body">
 
       <div class="panel">
-        <h2 data-i18n="addTraining">トレーニングを記録</h2>
-        <label data-i18n="partPick">部位</label>
-        <div class="parts scroll-row" id="trPartPicker"></div>
+        <!-- 見出しの右にジム（タップで切り替え・編集） -->
+        <div class="tr-form-head">
+          <h2 data-i18n="addTraining">トレーニングを記録</h2>
+          <label class="gym-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg><select class="gym-sel" aria-label="ジム" data-i18n-aria="gymLabel"></select></label>
+        </div>
+        <div class="parts scroll-row compact" id="trPartPicker" role="group" aria-label="部位" data-i18n-aria="partPick"></div>
 
         <!-- ジムの編集（追加・名前の変更・削除） -->
         <div class="gym-manage" id="gymManage" hidden>
@@ -747,29 +776,18 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 
         <!-- 筋トレ -->
         <div id="trStrength">
-          <label for="trEx" data-i18n="exercise">種目</label>
-          <input type="text" id="trEx" list="exList" maxlength="40" autocomplete="off" placeholder="ベンチプレス" data-i18n-ph="exercisePh">
+          <input type="text" id="trEx" list="exList" maxlength="40" autocomplete="off" placeholder="種目（例：ベンチプレス）" data-i18n-ph="exercisePh2" aria-label="種目" data-i18n-aria="exercise">
           <datalist id="exList"></datalist>
           <div class="err" id="trExErr"></div>
-          <div class="gym-row">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
-            <select class="gym-sel" aria-label="ジム" data-i18n-aria="gymLabel"></select>
-            <button class="link-btn gym-edit" type="button" data-i18n="gymEdit">編集</button>
+          <!-- 重量 × 回数 ＋ 追加ボタンを1行に -->
+          <div class="set-row">
+            <div class="unit-in"><input type="number" id="trW" inputmode="decimal" step="0.25" min="0" placeholder="60" aria-label="重量（kg）" data-i18n-aria="liftKg"><span>kg</span></div>
+            <span class="times" aria-hidden="true">×</span>
+            <div class="unit-in"><input type="number" id="trR" inputmode="numeric" min="1" max="200" placeholder="10" aria-label="回数（REP）" data-i18n-aria="reps"><span data-i18n="unitRep">回</span></div>
+            <button class="btn add-set" type="button" id="trAddSet" data-i18n="addSetShort">＋ セット</button>
           </div>
-          <div class="row">
-            <div>
-              <label for="trW" data-i18n="liftKg">重量（kg）</label>
-              <input type="number" id="trW" inputmode="decimal" step="0.25" min="0" placeholder="60">
-              <div class="err" id="trWErr"></div>
-            </div>
-            <div>
-              <label for="trR" data-i18n="reps">回数（REP）</label>
-              <input type="number" id="trR" inputmode="numeric" min="1" max="200" placeholder="10">
-              <div class="err" id="trRErr"></div>
-            </div>
-          </div>
-          <div class="prev-box" id="trPrevBox" hidden></div>
-          <button class="btn" type="button" id="trAddSet" data-i18n="addSet">セットを追加</button>
+          <div class="err" id="trWErr"></div><div class="err" id="trRErr"></div>
+          <div class="prev-line" id="trPrevBox" hidden></div>
         </div>
 
         <!-- 有酸素 -->
@@ -778,11 +796,6 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
           <div class="seg light" id="cardioMachine">
             <button type="button" data-m="treadmill" class="on" data-i18n="treadmill">トレッドミル</button>
             <button type="button" data-m="stairs" data-i18n="stairs">階段（ステアマスター）</button>
-          </div>
-          <div class="gym-row">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
-            <select class="gym-sel" aria-label="ジム" data-i18n-aria="gymLabel"></select>
-            <button class="link-btn gym-edit" type="button" data-i18n="gymEdit">編集</button>
           </div>
           <div class="row">
             <div>
@@ -801,7 +814,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
               <div class="err" id="cLevelErr"></div>
             </div>
           </div>
-          <div class="prev-box" id="cPrevBox" hidden></div>
+          <div class="prev-line" id="cPrevBox" hidden></div>
           <button class="btn" type="button" id="cAdd" data-i18n="addCardio">有酸素を追加</button>
         </div>
       </div>
@@ -1125,7 +1138,7 @@ const LOCALE = LANG === 'th' ? 'th-TH' : 'ja-JP';
 
 /* 画面の固定文言（タイ語のみ。日本語はHTMLに直接書いてある） */
 const STATIC_TH = {
-  favDone: 'เสร็จ', recordWeight: 'บันทึกน้ำหนัก', gymEdit: 'แก้ไข', gymLabel: 'ยิม', gymManage: 'แก้ไขรายชื่อยิม', gymAdd: '＋ เพิ่มยิม',
+  exercisePh2: 'ท่า (เช่น เบนช์เพรส)', unitRep: 'ครั้ง', addSetShort: '＋ เซ็ต', partPick: 'ส่วนที่เทรน', favDone: 'เสร็จ', recordWeight: 'บันทึกน้ำหนัก', gymEdit: 'แก้ไข', gymLabel: 'ยิม', gymManage: 'แก้ไขรายชื่อยิม', gymAdd: '＋ เพิ่มยิม',
   navRecord: 'เรคคอร์ด', bmrTitle: 'BMR และแคลอรีเป้าหมาย', otherTitle: 'การตั้งค่าอื่นๆ',
   tutorialTitle: 'การตั้งค่าเริ่มต้นและวิธีใช้', tutorialLead: 'แสดงการตั้งค่าตอนเปิดแอปครั้งแรก (เป้าหมาย・ข้อมูลร่างกาย) และคำอธิบายวิธีใช้อีกครั้ง',
   tutorialReplay: 'ดูอีกครั้ง', obSkip: 'ข้าม', obBack: 'ย้อนกลับ',
@@ -1244,7 +1257,7 @@ const MSG = {
     },
     // v4：レコード・ジム・目標の円・ストップウォッチ・はじめての起動
     gymDefault: 'マイジム（ホーム）', gymNew: 'ジム {n}', gymNameAria: 'ジム {n} の名前', confirmGymDel: '「{n}」を削除しますか？（記録は残ります）',
-    ringRemainTop: 'あと', ringNoTarget: '目標未設定', pfcOtherNote: 'グレーはPFC未入力の食品', dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
+    gymEditOpt: 'ジムを追加・編集…', ringRemainTop: 'あと', ringNoTarget: '目標未設定', pfcOtherNote: 'グレーはPFC未入力の食品', dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
     recWeight: '月の体重の増減', recKcal: '1日の平均カロリー', recVol: '総ボリューム（{n}日）', recCardio: '有酸素の合計',
     vsPrevShort: '前回比 {v}', jumpWeight: '体重', jumpFood: '食事', jumpTrain: 'トレーニング',
     ringTarget: '目標 kcal', ringOver: 'kcal オーバー',
@@ -1415,7 +1428,7 @@ const MSG = {
       bulk: 'เน้นเพิ่มกล้ามเนื้อโดยไม่ให้ไขมันเพิ่มมากเกินไป ตรวจว่าน้ำหนักเพิ่มประมาณ 0.25–0.5% ของน้ำหนักตัวต่อสัปดาห์หรือไม่ และวอลุ่มการเทรนเพิ่มขึ้นหรือไม่',
     },
     gymDefault: 'ยิมของฉัน (โฮม)', gymNew: 'ยิม {n}', gymNameAria: 'ชื่อยิม {n}', confirmGymDel: 'ลบ "{n}" ใช่ไหม? (บันทึกยังอยู่)',
-    ringRemainTop: 'เหลือ', ringNoTarget: 'ยังไม่ตั้งเป้า', pfcOtherNote: 'สีเทาคืออาหารที่ไม่ได้ใส่ PFC', dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
+    gymEditOpt: 'เพิ่ม/แก้ไขยิม…', ringRemainTop: 'เหลือ', ringNoTarget: 'ยังไม่ตั้งเป้า', pfcOtherNote: 'สีเทาคืออาหารที่ไม่ได้ใส่ PFC', dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
     recWeight: 'น้ำหนักเปลี่ยนในเดือนนี้', recKcal: 'แคลอรีเฉลี่ยต่อวัน', recVol: 'วอลุ่มรวม ({n} วัน)', recCardio: 'คาร์ดิโอรวม',
     vsPrevShort: 'เทียบครั้งก่อน {v}', jumpWeight: 'น้ำหนัก', jumpFood: 'อาหาร', jumpTrain: 'เทรน',
     ringTarget: 'เป้าหมาย kcal', ringOver: 'kcal เกิน',
@@ -2690,7 +2703,7 @@ function prevHTML(prev) {
   if (!prev) return esc(t('prevNone'));
   const body = prev.sets[0].part === 'cardio' ? prev.sets.map(fmtCardio).join(SL)
     : prev.sets.map(fmtSet).join(M.descSep) + SL + t('volume', { v: fmtInt(dayVolume(prev.sets)) });
-  return `${esc(t('prevLabel', { d: fmtJP(prev.date) }))}<br><b>${esc(body)}</b>`;
+  return `${esc(t('prevLabel', { d: fmtJP(prev.date) }))}${esc(COLON)}<b>${esc(body)}</b>`;
 }
 
 function renderPartPicker() {
@@ -2700,6 +2713,7 @@ function renderPartPicker() {
   $('trStrength').hidden = cardio; $('trCardio').hidden = !cardio;
   const on = $('trPartPicker').querySelector('.on');
   if (on) { const box = $('trPartPicker'); const x = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; box.scrollTo({ left: Math.max(0, x), behavior: 'auto' }); }
+  partFade();
   renderGyms();
   if (!cardio) {
     // 種目の候補：その部位のプリセット＋これまでに使った種目
@@ -2716,13 +2730,13 @@ function updatePrevBox() {
     $('cInclineWrap').hidden = cardioMachine === 'stairs';
     $('cLevelLabel').textContent = cardioMachine === 'stairs' ? t('levelStairs') : t('levelTreadmill');
     const prev = previousOf(it => it.part === 'cardio' && it.machine === cardioMachine, trDate);
-    $('cPrevBox').hidden = false; $('cPrevBox').innerHTML = prevHTML(prev);
+    $('cPrevBox').hidden = !prev; $('cPrevBox').innerHTML = prev ? prevHTML(prev) : '';
     return;
   }
   const ex = $('trEx').value.trim();
   if (!ex) { $('trPrevBox').hidden = true; return; }
   const prev = previousOf(it => it.part !== 'cardio' && it.ex === ex, trDate);
-  $('trPrevBox').hidden = false; $('trPrevBox').innerHTML = prevHTML(prev);
+  $('trPrevBox').hidden = !prev; $('trPrevBox').innerHTML = prev ? prevHTML(prev) : ''; // 前回がなければ出さない
 }
 
 function renderTraining() {
@@ -2808,11 +2822,14 @@ function updateExCount(force) {
   [...$('exDots').children].forEach((d, i) => d.classList.toggle('on', i === idx));
 }
 $('trList').addEventListener('scroll', () => updateExCount(), { passive: true });
+/** 部位の列：右端までスクロールしたら、右側のぼかしを消す */
+function partFade() { const b = $('trPartPicker'); b.classList.toggle('end', b.scrollLeft + b.clientWidth >= b.scrollWidth - 2); }
+$('trPartPicker').addEventListener('scroll', partFade, { passive: true });
 
 /* ジム（種目の下で選ぶ。初期値は「マイジム（ホーム）」。追加・名前の変更・削除ができる） */
 function renderGyms() {
   document.querySelectorAll('.gym-sel').forEach(sel => {
-    sel.innerHTML = state.gyms.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+    sel.innerHTML = state.gyms.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('') + `<option value="__edit">${esc(t('gymEditOpt'))}</option>`;
     sel.value = state.gymSel;
   });
 }
@@ -2837,7 +2854,10 @@ function renderGymManage() {
     box.appendChild(row);
   });
 }
-document.querySelectorAll('.gym-sel').forEach(sel => sel.addEventListener('change', () => { state.gymSel = sel.value; saveState(); renderGyms(); }));
+document.querySelectorAll('.gym-sel').forEach(sel => sel.addEventListener('change', () => {
+  if (sel.value === '__edit') { sel.value = state.gymSel; $('gymManage').hidden = false; renderGymManage(); $('gymManage').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+  state.gymSel = sel.value; saveState(); renderGyms();
+}));
 document.querySelectorAll('.gym-edit').forEach(b => b.addEventListener('click', () => {
   const m = $('gymManage'); m.hidden = !m.hidden;
   if (!m.hidden) { renderGymManage(); m.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
