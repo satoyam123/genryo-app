@@ -232,20 +232,24 @@
      押したまま左右にスワイプすると回って、真上の画面に切り替わる。
      タップすると開いたままになり、周りのアイコンをタップして選べる。 */
   :root{--dial-cy:calc(46px + env(safe-area-inset-bottom))}
-  nav.dial{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(250px + env(safe-area-inset-bottom));pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
-  .dial-shade{position:fixed;inset:0;z-index:29;background:rgba(22,28,54,.22);opacity:0;pointer-events:none;transition:opacity .2s}
+  nav.dial{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(220px + env(safe-area-inset-bottom));pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+  .dial-shade{position:fixed;inset:0;z-index:29;background:rgba(22,28,54,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .22s}
   body.dial-open .dial-shade{opacity:1;pointer-events:auto}
-  .dial-hill{position:absolute;left:50%;bottom:var(--dial-cy);width:356px;height:356px;margin:0 0 -178px -178px;border-radius:50%;background:var(--surface);box-shadow:0 -8px 28px rgba(22,28,54,.22);transform:scale(.25);opacity:0;transition:transform .24s cubic-bezier(.2,.9,.25,1.1),opacity .14s;pointer-events:none}
+  /* すりガラス風のポップアップ（つまみの上に開く） */
+  .dial-hill{position:absolute;left:50%;bottom:calc(var(--dial-cy) + 44px);width:344px;height:76px;margin-left:-172px;border-radius:38px;
+    background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+    border:1px solid rgba(255,255,255,.7);box-shadow:0 14px 40px rgba(22,28,54,.28);
+    transform:translateY(14px) scale(.86);transform-origin:50% 100%;opacity:0;transition:transform .26s cubic-bezier(.2,.9,.25,1.12),opacity .16s;pointer-events:none}
   body.dial-open .dial-hill{transform:none;opacity:1;pointer-events:auto}
   .dial-ring{position:absolute;left:50%;bottom:var(--dial-cy);width:0;height:0}
   .dial-item{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border:0;background:transparent;padding:0;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:transform .26s cubic-bezier(.2,.9,.25,1.15),opacity .18s}
   body:not(.dial-open) .dial-item{opacity:0;pointer-events:none;transition-delay:0s !important}
   body.dial-open .dial-item{pointer-events:auto}
-  .dial-item .di-ic{width:46px;height:46px;border-radius:50%;background:var(--field);display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s,transform .15s}
+  .dial-item .di-ic{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.7);color:var(--ink);display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s,transform .15s}
   .dial-item svg{width:22px;height:22px}
   .dial-item .di-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* 文字は表示せず、読み上げ用にだけ残す */
   .dial-item.on .di-ic{background:var(--volt);color:var(--ink);transform:scale(1.22)}
-  .dial-item.current:not(.on) .di-ic{box-shadow:inset 0 0 0 2px var(--ink)}
+  .dial-item.current:not(.on) .di-ic{box-shadow:inset 0 0 0 2px rgba(22,28,54,.55)}
   .dial-knob{position:absolute;left:50%;bottom:var(--dial-cy);width:66px;height:66px;margin:0 0 -33px -33px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 0 0 3px var(--volt),0 8px 20px rgba(22,28,54,.35);pointer-events:auto;padding:0;transition:transform .12s}
   .dial-knob svg{width:22px;height:22px;color:var(--volt)}
   .dial-knob #dialKnobLabel{font-size:10.5px;font-weight:700;line-height:1.1;max-width:58px;overflow:hidden;white-space:nowrap}
@@ -1490,15 +1494,14 @@ function slideTabs(prevEl, newEl, prevTop, from, to) {
   out.onfinish = out.oncancel = () => { prevEl.classList.remove('leaving'); prevEl.style.top = ''; };
 }
 
-/* ダイヤル：6つの画面を半円の上に左→右へ扇形に並べる。
+/* ダイヤル：ボタンを押すと、すりガラス風のポップアップに6つの画面を左→右に並べる。
    ボタンを押したまま指を左右に動かすと、指の真上にあるアイコンが選ばれるので、
    ワンスライドで端から端まですべての画面に届く */
-const FAN_DX = 50;   // アイコンの左右の間隔（px）。指の位置の判定もこの幅で区切る
-const FAN_R = 138;   // 並べる半円の半径（px）
+const FAN_DX = 54;   // アイコンの左右の間隔（px）。指の位置の判定もこの幅で区切る
+const FAN_Y = 82;    // アイコンの列の高さ（つまみの中心からの距離 px）
 let dialSel = 0;     // いま光っているアイコンの番号
 function fanPos(i) {
-  const x = (i - (TABS.length - 1) / 2) * FAN_DX;
-  return { x, y: -Math.sqrt(Math.max(0, FAN_R * FAN_R - x * x)) };
+  return { x: (i - (TABS.length - 1) / 2) * FAN_DX, y: -FAN_Y }; // ポップアップの中に横一列
 }
 function layoutDial() {
   const open = document.body.classList.contains('dial-open');
