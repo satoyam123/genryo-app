@@ -319,10 +319,12 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .sw-fab #swMini{font-family:var(--f-num);font-size:14px;font-weight:600;color:#fff;line-height:1;min-height:14px}
   .sw-fab.running{background:var(--volt);color:var(--ink);border-color:var(--volt)}
   .sw-fab.running #swMini{color:var(--ink)}
-  .sw-full{position:fixed;inset:0;z-index:60;background:var(--ink);color:#fff;
-    -webkit-clip-path:circle(0 at var(--ox,50%) var(--oy,50%));clip-path:circle(0 at var(--ox,50%) var(--oy,50%));
-    transition:clip-path .45s cubic-bezier(.2,.85,.25,1),-webkit-clip-path .45s cubic-bezier(.2,.85,.25,1)}
-  .sw-full.show{-webkit-clip-path:circle(150vmax at var(--ox,50%) var(--oy,50%));clip-path:circle(150vmax at var(--ox,50%) var(--oy,50%))}
+  .sw-full{position:fixed;inset:0;z-index:60;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:contain}
+  .sw-full:not(.show){pointer-events:none}
+  .sw-bubble{position:absolute;left:var(--ox,50%);top:var(--oy,50%);width:var(--d,200vmax);height:var(--d,200vmax);margin:calc(var(--d,200vmax) / -2) 0 0 calc(var(--d,200vmax) / -2);
+    border-radius:50%;background:var(--ink);transform:scale(var(--s0,0));will-change:transform;transition:transform .42s cubic-bezier(.2,.85,.25,1)}
+  .sw-full.show .sw-bubble{transform:scale(1)}
+  .sw-inner{position:relative}
   .sw-inner{height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 28px);opacity:0;transform:scale(.92);transition:opacity .25s .12s,transform .35s .08s cubic-bezier(.2,.85,.25,1)}
   .sw-full.show .sw-inner{opacity:1;transform:none}
   .sw-top{display:flex;align-items:center;justify-content:space-between}
@@ -1019,6 +1021,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 
 <!-- 全画面ストップウォッチ（ボタンの位置から円形に広がる） -->
 <div class="sw-full" id="swFull" role="dialog" aria-modal="true" aria-label="ストップウォッチ" data-i18n-aria="stopwatch" hidden>
+  <div class="sw-bubble" aria-hidden="true"></div>
   <div class="sw-inner">
     <div class="sw-top">
       <span class="sw-title" data-i18n="stopwatch">ストップウォッチ</span>
@@ -1198,7 +1201,7 @@ const MSG = {
     vsPrevShort: '前回比 {v}', jumpWeight: '体重', jumpFood: '食事', jumpTrain: 'トレーニング',
     ringTarget: '目標 kcal', ringOver: 'kcal オーバー',
     exSum: '{n}セット・最高 {best}', exSumCardio: '{n}回', exCount: '{i} / {n} 種目',
-    swStarted: '計測を始めました。もう一度タップすると全画面で開きます', swNoticeTitle: 'ストップウォッチ計測中', swNoticeBody: '{t} から計測中です。タップするとアプリに戻ります',
+    swStarted: '計測を始めました（もう一度タップでストップ・ダブルタップで全画面）', swStopped: '計測を止めました',
     surplusLabel: '1日に増やすカロリー（kcal）', deficitLabelDyn: '1日に減らすカロリー（kcal）', surplusPh: '300（空欄なら0）', deficitPhDyn: '500（空欄なら0）',
     heroSubPlus: '基礎代謝 {b}kcal／消費 {t}kcal／1日 {d}kcal増', rMetaPlus: '{f}／{a}／1日 {d}kcal 増',
     warnBigPlus: '1日の増やす量が大きめです。体脂肪が増えやすいため、300kcal前後から様子を見るのがおすすめです。',
@@ -1219,7 +1222,7 @@ const MSG = {
     obNote: '計算式による推定の目安です。医療的な判断には使えません。入れた体重は今日の記録として保存します。', obSaved: '目標を保存しました',
     tDialT: '画面の切り替え', tDialP: '下の丸いボタンを押したまま左右にスワイプすると、食事・体重・トレーニング・レコード・評価・設定を切り替えられます。ボタンを押してアイコンをタップしても選べます。',
     tFoodT: '食事を記録する', tFoodP: '食品名とカロリーを入れて追加します。右上の円が目標カロリーで、超えると赤くなります。写真や料理名からAIでカロリーを推定することもできます。',
-    tTrainT: 'トレーニングを記録する', tTrainP: '部位を選び、種目・重量・回数を入れてセットを追加します。前回の記録がグレーで出ます。時計のボタンは1回タップで計測スタート、もう一度タップかダブルタップで全画面になります。',
+    tTrainT: 'トレーニングを記録する', tTrainP: '部位を選び、種目・重量・回数を入れてセットを追加します。前回の記録がグレーで出ます。時計のボタンはワンタップで計測スタート／ストップ、ダブルタップで全画面になります。',
     tRecordT: 'レコードで振り返る', tRecordP: 'カレンダーに、体重の前回比・カロリー・トレーニングのボリューム・有酸素の分数がまとめて出ます。「評価」ではAIコーチが目的に合わせてアドバイスします。',
     goalNotSet: '未設定', aiKeySet: 'キー設定済み', aiKeyNotSet: 'キー未設定', langName: '日本語',
     errLiftRange: '重量は0〜500kgで入力してください', kcalWord: 'カロリー', favEditLabel: '編集',
@@ -1369,7 +1372,7 @@ const MSG = {
     vsPrevShort: 'เทียบครั้งก่อน {v}', jumpWeight: 'น้ำหนัก', jumpFood: 'อาหาร', jumpTrain: 'เทรน',
     ringTarget: 'เป้าหมาย kcal', ringOver: 'kcal เกิน',
     exSum: '{n} เซ็ต・สูงสุด {best}', exSumCardio: '{n} ครั้ง', exCount: '{i} / {n} ท่า',
-    swStarted: 'เริ่มจับเวลาแล้ว แตะอีกครั้งเพื่อเปิดเต็มจอ', swNoticeTitle: 'กำลังจับเวลา', swNoticeBody: 'จับเวลาตั้งแต่ {t} แตะเพื่อกลับไปที่แอป',
+    swStarted: 'เริ่มจับเวลาแล้ว (แตะอีกครั้งเพื่อหยุด・แตะสองครั้งเพื่อเปิดเต็มจอ)', swStopped: 'หยุดจับเวลาแล้ว',
     surplusLabel: 'แคลอรีที่จะเพิ่มต่อวัน (kcal)', deficitLabelDyn: 'แคลอรีที่จะลดต่อวัน (kcal)', surplusPh: '300 (เว้นว่าง = 0)', deficitPhDyn: '500 (เว้นว่าง = 0)',
     heroSubPlus: 'BMR {b} kcal / ใช้ไป {t} kcal / เพิ่มวันละ {d} kcal', rMetaPlus: '{f} / {a} / เพิ่มวันละ {d} kcal',
     warnBigPlus: 'ปริมาณที่เพิ่มต่อวันค่อนข้างมาก ไขมันอาจเพิ่มง่าย แนะนำให้เริ่มที่ประมาณ 300 kcal',
@@ -1390,7 +1393,7 @@ const MSG = {
     obNote: 'เป็นค่าประมาณจากสูตรคำนวณ ใช้ตัดสินใจทางการแพทย์ไม่ได้ น้ำหนักที่ใส่จะบันทึกเป็นข้อมูลของวันนี้', obSaved: 'บันทึกเป้าหมายแล้ว',
     tDialT: 'การสลับหน้า', tDialP: 'กดปุ่มกลมด้านล่างค้างไว้แล้วปัดซ้ายขวา เพื่อสลับระหว่างอาหาร น้ำหนัก เทรน เรคคอร์ด ประเมิน และตั้งค่า หรือกดปุ่มแล้วแตะไอคอนก็ได้',
     tFoodT: 'บันทึกอาหาร', tFoodP: 'ใส่ชื่ออาหารและแคลอรีแล้วกดเพิ่ม วงกลมมุมขวาบนคือแคลอรีเป้าหมาย ถ้าเกินจะเป็นสีแดง และใช้ AI ประมาณแคลอรีจากรูปหรือชื่ออาหารได้',
-    tTrainT: 'บันทึกการเทรน', tTrainP: 'เลือกส่วนที่เทรน ใส่ท่า น้ำหนัก และจำนวนครั้งแล้วเพิ่มเซ็ต บันทึกครั้งก่อนจะแสดงเป็นสีเทา ปุ่มนาฬิกา แตะครั้งเดียวเพื่อเริ่มจับเวลา แตะอีกครั้งหรือแตะสองครั้งเพื่อเปิดเต็มจอ',
+    tTrainT: 'บันทึกการเทรน', tTrainP: 'เลือกส่วนที่เทรน ใส่ท่า น้ำหนัก และจำนวนครั้งแล้วเพิ่มเซ็ต บันทึกครั้งก่อนจะแสดงเป็นสีเทา ปุ่มนาฬิกา แตะครั้งเดียวเพื่อเริ่ม/หยุดจับเวลา แตะสองครั้งเพื่อเปิดเต็มจอ',
     tRecordT: 'ดูย้อนหลังในเรคคอร์ด', tRecordP: 'ปฏิทินจะแสดงน้ำหนักเทียบครั้งก่อน แคลอรี วอลุ่มการเทรน และนาทีคาร์ดิโอรวมกัน ในหน้า "ประเมิน" โค้ช AI จะให้คำแนะนำตามเป้าหมายของคุณ',
     goalNotSet: 'ยังไม่ตั้ง', aiKeySet: 'ตั้งค่า key แล้ว', aiKeyNotSet: 'ยังไม่ได้ตั้งค่า key', langName: 'ไทย',
     errLiftRange: 'ใส่น้ำหนักได้ 0–500 kg', kcalWord: 'แคลอรี', favEditLabel: 'แก้ไข',
@@ -2853,10 +2856,10 @@ function openStopwatch() {
   if (!el.hidden) return;
   // 端からのスワイプ（戻る操作）で、アプリを閉じずに全画面だけ閉じるため、履歴を1つ積む
   try { history.pushState({ overlay: 'sw' }, ''); } catch (e) {}
-  el.style.setProperty('--ox', `${r.left + r.width / 2}px`);
-  el.style.setProperty('--oy', `${r.top + r.height / 2}px`);
-  el.hidden = false; document.body.style.overflow = 'hidden';
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  setBubble(r);
+  el.classList.remove('show'); el.hidden = false;
+  void el.offsetWidth; // 縮んだ状態を一度確定させてから広げる（いきなり全面が映らないように）
+  requestAnimationFrame(() => el.classList.add('show'));
   setTimeout(() => $('swStart').focus({ preventScroll: true }), 300);
 }
 let swAfter = null;
@@ -2867,28 +2870,31 @@ function closeStopwatch(after) {
   if (history.state && history.state.overlay === 'sw') { swAfter = after || null; history.back(); return; }
   hideStopwatch(after);
 }
+/** 丸ボタンの中心から画面の一番遠い角まで届く円を用意し、最初はボタンと同じ大きさにしておく */
+function setBubble(r) {
+  const el = $('swFull'), x = r.left + r.width / 2, y = r.top + r.height / 2, W = innerWidth, H = innerHeight;
+  const d = 2 * Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, H - y))) + 4;
+  el.style.setProperty('--ox', `${x}px`); el.style.setProperty('--oy', `${y}px`);
+  el.style.setProperty('--d', `${d}px`); el.style.setProperty('--s0', String(Math.max(0.001, r.width / d)));
+}
 function hideStopwatch(after) {
   const el = $('swFull');
   if (el.hidden) { if (after) after(); return; }
-  const r = $('swOpen').getBoundingClientRect();
-  el.style.setProperty('--ox', `${r.left + r.width / 2}px`);
-  el.style.setProperty('--oy', `${r.top + r.height / 2}px`);
+  setBubble($('swOpen').getBoundingClientRect());
   el.classList.remove('show');
-  const done = () => { el.hidden = true; document.body.style.overflow = ''; if (after) after(); };
+  const done = () => { el.hidden = true; if (after) after(); };
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 380);
 }
 window.addEventListener('popstate', () => {
   if (!$('swFull').hidden) { const a = swAfter; swAfter = null; hideStopwatch(a); }
 });
-/* 丸ボタン：1回目のタップで計測スタート、動いている間のタップで全画面。ダブルタップでも全画面 */
+/* 丸ボタン：ワンタップでスタート／ストップ、ダブルタップで全画面 */
 let swTapTimer = null;
 $('swOpen').addEventListener('click', () => {
-  askNotifyPermission();
   if (swTapTimer) { clearTimeout(swTapTimer); swTapTimer = null; openStopwatch(); return; }
   swTapTimer = setTimeout(() => {
     swTapTimer = null;
-    if (sw.start) { openStopwatch(); return; }
-    swStartStop(); toast(t('swStarted'));
+    swStartStop(); toast(sw.start ? t('swStarted') : t('swStopped'));
   }, 260);
 });
 $('swClose').addEventListener('click', () => closeStopwatch());
@@ -2896,39 +2902,18 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('swFu
 function swTick() { clearInterval(swTimer); if (sw.start) swTimer = setInterval(renderSw, 100); renderSw(); }
 function swStartStop() {
   if (sw.start) { sw.acc += Date.now() - sw.start; sw.start = null; } else sw.start = Date.now();
-  swSave(); swTick(); if (!sw.start) clearSwNotice();
+  swSave(); swTick();
 }
-$('swStart').addEventListener('click', () => { askNotifyPermission(); swStartStop(); });
-$('swReset').addEventListener('click', () => { sw = { acc: 0, start: null }; swSave(); swTick(); clearSwNotice(); });
+$('swStart').addEventListener('click', swStartStop);
+$('swReset').addEventListener('click', () => { sw = { acc: 0, start: null }; swSave(); swTick(); });
 
-/* アプリを最小化している間、計測中であることを通知に出す（Androidは Service Worker 経由でのみ表示できる）。
-   通知の中身は自動で進まないため、「何時から計測中」を表示し、タップでアプリに戻る */
-const SW_TAG = 'burn-stopwatch';
-let swReg = null;
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+/* 以前の版で登録した通知用の Service Worker を解除する（通知は使わない） */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => {
+    if (r.getNotifications) r.getNotifications().then(ns => ns.forEach(n => n.close())).catch(() => {});
+    r.unregister();
+  })).catch(() => {});
 }
-function askNotifyPermission() {
-  try {
-    if (!('Notification' in window) || Notification.permission !== 'default' || localStorage.getItem('genryo-notify-asked')) return;
-    localStorage.setItem('genryo-notify-asked', '1');
-    Notification.requestPermission().catch(() => {});
-  } catch (e) {}
-}
-async function showSwNotice() {
-  try {
-    if (!sw.start || !swReg || !('Notification' in window) || Notification.permission !== 'granted') return;
-    const began = new Date(sw.start - sw.acc);
-    await swReg.showNotification(t('swNoticeTitle'), {
-      body: t('swNoticeBody', { t: began.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' }) }),
-      tag: SW_TAG, timestamp: began.getTime(), silent: true, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: location.href },
-    });
-  } catch (e) {}
-}
-async function clearSwNotice() {
-  try { if (swReg && swReg.getNotifications) (await swReg.getNotifications({ tag: SW_TAG })).forEach(n => n.close()); } catch (e) {}
-}
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') showSwNotice(); else clearSwNotice(); });
 $('swToCardio').addEventListener('click', () => {
   const min = round1(swElapsed() / 60000);
   if (min <= 0) { toast(t('swNoTime'), { error: true }); return; }
