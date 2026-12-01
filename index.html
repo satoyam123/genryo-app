@@ -53,6 +53,9 @@
     background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:space-between;
     padding:calc(env(safe-area-inset-top) + 12px) 18px 6px; max-width:640px; margin:0 auto;
   }
+  .hdr-btn{width:44px;height:44px;margin-right:-10px;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center}
+  .hdr-btn svg{width:22px;height:22px}
+  .hdr-btn.on{color:var(--volt)}
   .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;letter-spacing:.02em}
   .brand svg{width:22px;height:22px}
   .ghost-btn{display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;border-radius:999px;padding:7px 12px;font-size:13px}
@@ -256,7 +259,13 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .dial-item svg{width:22px;height:22px}
   /* 画面名は、真上（選択中）のアイコンの下にだけ表示する */
   .dial-item .di-l{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:0;font-size:8px;font-weight:700;color:var(--ink);white-space:nowrap;opacity:0;transition:opacity .12s}
-  .dial-item.on .di-l{opacity:1}
+  .dial-item .di-l{display:none}
+  .dial-label{position:absolute;left:50%;bottom:calc(var(--dial-cy) + 44px);transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+  body.dial-open .dial-label{opacity:1}
+  @keyframes knobNudge{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-6deg)}40%{transform:translateX(7px) rotate(6deg)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+  .dial-knob.nudge{animation:knobNudge .9s ease-in-out 2}
+  @keyframes knobFlick{0%{transform:translateX(0)}40%{transform:translateX(var(--fx,0))}100%{transform:translateX(0)}}
+  .dial-knob.flick{animation:knobFlick .28s ease-out}
   .dial-item.on .di-ic{background:var(--volt);color:var(--ink)}
   .dial-item.current:not(.on) .di-ic{box-shadow:inset 0 0 0 2px rgba(22,28,54,.55)}
   .dial-knob{position:absolute;left:50%;bottom:var(--dial-cy);width:66px;height:66px;margin:0 0 -33px -33px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 0 0 3px var(--volt),0 8px 20px rgba(22,28,54,.35);pointer-events:auto;padding:0;transition:transform .12s}
@@ -368,18 +377,36 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .coach-out{white-space:pre-wrap;background:var(--field);border-radius:14px;padding:14px;margin-top:12px;font-size:14.5px;line-height:1.75}
   .hero-num.text{font-family:var(--f-body);font-size:30px;font-weight:700;line-height:1.2}
   /* ---------- v4：目標カロリーの円・体重記録ボタン・トレーニング・レコード・設定・はじめての起動 ---------- */
-  .kcal-row{display:flex;align-items:flex-end;gap:12px}
-  .kcal-ring{position:relative;width:108px;height:108px;flex:0 0 auto;margin-bottom:2px}
-  .kcal-ring[hidden]{display:none}
-  .kcal-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-  .ring-bg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:9}
-  .ring-fg{fill:none;stroke:var(--volt);stroke-width:9;stroke-linecap:round;stroke-dasharray:276.46;stroke-dashoffset:276.46;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
-  .kcal-ring.over .ring-fg{stroke:#FF6B5E}
+  .kcal-row{display:flex;align-items:center;gap:14px}
+  .kcal-row .grow{min-width:0}
+  .kcal-ring{position:relative;width:136px;height:136px;flex:0 0 auto}
+  .kcal-ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+  .ring-bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:9}
+  .ring-bg.thin{stroke-width:4;stroke:rgba(255,255,255,.08)}
+  .ring-seg{fill:none;stroke-width:9;transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1),stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+  .ring-pro{fill:none;stroke:#FF8F86;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+  .ring-pro.done{stroke:var(--volt)}
   .ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1}
-  .ring-text b{font-family:var(--f-num);font-size:23px;font-weight:600}
-  .ring-text span{font-size:10.5px;color:var(--muted);margin-top:3px}
+  .ring-text b{font-family:var(--f-num);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+  .ring-text span{font-size:10.5px;color:var(--muted)}
+  #kcalRingTop{margin-bottom:2px}
   .kcal-ring.over .ring-text b,.kcal-ring.over .ring-text span{color:#FF8F86}
-  .target-msg.over{color:#FF8F86}
+  .kcal-ring.none .ring-text b{font-size:15px;font-family:inherit;font-weight:700;color:rgba(255,255,255,.75)}
+  .target-msg{font-size:13px;color:var(--muted);margin-top:2px}
+  .macros{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 14px;margin-top:12px}
+  .macros div{font-size:11px;color:var(--muted);white-space:nowrap}
+  .macros b{display:block;font-family:var(--f-num);font-size:17px;font-weight:600;color:#fff;line-height:1.15;font-variant-numeric:tabular-nums}
+  .macros b small{font-size:11px;color:var(--muted);font-weight:500;margin-left:1px}
+  .macros .pfc-dot{margin-right:4px}
+  .macros .note{grid-column:1/-1;font-size:10.5px;white-space:normal;line-height:1.4}
+  .macros .note i{display:inline-block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4);margin-right:4px;vertical-align:0}
+  .meal-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:16px -16px 0;padding:0 16px}
+  .meal-chips::-webkit-scrollbar{display:none}
+  .meal-chips[hidden]{display:none}
+  .meal-chips div{flex:0 0 auto;display:flex;align-items:baseline;gap:6px;background:rgba(255,255,255,.07);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--muted)}
+  .meal-chips b{font-family:var(--f-num);font-size:15px;font-weight:600;color:#fff}
+  @media (max-width:360px){.kcal-ring{width:116px;height:116px}.ring-text b{font-size:22px}.macros{gap:4px 10px}}
+  .target-msg.over{color:#FF8F86;font-weight:700}
 
   .rec-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;border:0;background:var(--volt);color:var(--ink);font-size:16px;font-weight:700;margin:6px 0 14px}
   .rec-btn svg{width:18px;height:18px;transition:transform .25s}
@@ -502,6 +529,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.2 1.5 1.8 2.5 2C12 8 11.5 5.5 12 3z"/></svg>
     <span class="brand-name">BURN!!</span>
   </div>
+  <button type="button" class="hdr-btn" id="hdrSettings" aria-label="設定" data-i18n-aria="navSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
 <main>
@@ -525,21 +553,26 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <button class="icon-btn" type="button" id="fNext" data-i18n="nextDay">翌日 ▶</button>
       </div>
       <div class="today-row"><button class="today-btn" type="button" id="fToday" data-i18n="backToday">今日に戻る</button></div>
+      <!-- 合計・PFC・たんぱく質を1つの円にまとめる。
+           外側の太い円＝目標カロリーに対する摂取量（P・F・Cの割合で色分け）、内側の細い円＝たんぱく質の目標 -->
       <div class="total-wrap kcal-row">
         <div class="grow">
           <div class="hero-k" data-i18n="dayTotal">この日の合計</div>
           <div class="hero-num"><span id="fTotal">0</span><small>kcal</small></div>
           <div id="targetArea"></div>
+          <div class="macros" id="pfcArea"></div>
         </div>
-        <!-- 目標摂取カロリーの円（オーバーしたら赤） -->
-        <div class="kcal-ring" id="kcalRing" hidden>
-          <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="44"/><circle class="ring-fg" id="kcalRingFg" cx="50" cy="50" r="44"/></svg>
-          <div class="ring-text"><b id="kcalRingNum"></b><span id="kcalRingLbl"></span></div>
+        <div class="kcal-ring" id="kcalRing">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="ring-bg" cx="50" cy="50" r="44"/>
+            <g id="kcalSegs"></g>
+            <circle class="ring-bg thin" cx="50" cy="50" r="33"/>
+            <circle class="ring-pro" id="proRing" cx="50" cy="50" r="33"/>
+          </svg>
+          <div class="ring-text"><span id="kcalRingTop"></span><b id="kcalRingNum"></b><span id="kcalRingLbl"></span></div>
         </div>
       </div>
-      <!-- PFCバランス（エネルギー比）とたんぱく質の目標 -->
-      <div class="pfc" id="pfcArea"></div>
-      <div class="subtotals" id="subtotals"></div>
+      <div class="meal-chips" id="subtotals"></div>
     </div>
 
     <div class="body">
@@ -1014,8 +1047,8 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
     <button type="button" class="dial-item" data-tab="record"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14h3M13.5 14h3M7.5 17.5h3"/></svg></span><span class="di-l" data-i18n="navRecord">レコード</span></button>
     <button type="button" class="dial-item" data-tab="eval"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="di-l" data-i18n="navEval">評価</span></button>
     
-    <button type="button" class="dial-item" data-tab="settings"><span class="di-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="di-l" data-i18n="navSettings">設定</span></button>
   </div>
+ <div class="dial-label" id="dialLabel" aria-hidden="true"></div>
   <button type="button" class="dial-knob" id="dialKnob" aria-expanded="false"><span id="dialKnobIcon" aria-hidden="true"></span><span id="dialKnobLabel"></span></button>
 </nav>
 
@@ -1154,8 +1187,8 @@ const STATIC_TH = {
 /* プログラムから出す文言（{名前} は差し込み） */
 const MSG = {
   ja: {
-    dialKnobAria: '画面を切り替える（押したまま左右にスワイプ、またはタップして選ぶ）',
-    dialHint: '下の丸いボタンを押したまま左右にスワイプすると、画面を切り替えられます。タップして選ぶこともできます',
+    dialKnobAria: '画面を切り替える（タップで一覧、左右にはじくと隣の画面、押したまま左右にスワイプして選ぶ）',
+    dialHint: '下の丸いボタンを左右にはじくと隣の画面へ。押したまま左右にスワイプすると一覧から選べます',
     tabNames: { food: '食事', weight: '体重', train: 'トレ', record: 'レコード', eval: '評価', settings: '設定' },
     gTypes: { cut: '減量', contest: 'コンテスト調整', bulk: '増量' },
     machines: { treadmill: 'トレッドミル', stairs: '階段' },
@@ -1211,7 +1244,7 @@ const MSG = {
     },
     // v4：レコード・ジム・目標の円・ストップウォッチ・はじめての起動
     gymDefault: 'マイジム（ホーム）', gymNew: 'ジム {n}', gymNameAria: 'ジム {n} の名前', confirmGymDel: '「{n}」を削除しますか？（記録は残ります）',
-    dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
+    ringRemainTop: 'あと', ringNoTarget: '目標未設定', pfcOtherNote: 'グレーはPFC未入力の食品', dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
     recWeight: '月の体重の増減', recKcal: '1日の平均カロリー', recVol: '総ボリューム（{n}日）', recCardio: '有酸素の合計',
     vsPrevShort: '前回比 {v}', jumpWeight: '体重', jumpFood: '食事', jumpTrain: 'トレーニング',
     ringTarget: '目標 kcal', ringOver: 'kcal オーバー',
@@ -1235,7 +1268,7 @@ const MSG = {
     obResPPlus: '1日の消費カロリーに、増やす量を足して目標を決めます。増やす量は調整できます。',
     obBmr: '基礎代謝（kcal）', obTdee: '1日の消費カロリー（kcal）', obTarget: '目標摂取カロリー（kcal）',
     obNote: '計算式による推定の目安です。医療的な判断には使えません。入れた体重は今日の記録として保存します。', obSaved: '目標を保存しました',
-    tDialT: '画面の切り替え', tDialP: '下の丸いボタンを押したまま左右にスワイプすると、食事・体重・トレーニング・レコード・評価・設定を切り替えられます。ボタンを押してアイコンをタップしても選べます。',
+    tDialT: '画面の切り替え', tDialP: '下の丸いボタンを左右に軽くはじくと、隣の画面に移ります。押したまま左右にスワイプすると、食事・体重・トレーニング・レコード・評価から選べます。設定は右上の歯車からです。',
     tFoodT: '食事を記録する', tFoodP: '食品名とカロリーを入れて追加します。右上の円が目標カロリーで、超えると赤くなります。写真や料理名からAIでカロリーを推定することもできます。',
     tTrainT: 'トレーニングを記録する', tTrainP: '部位を選び、種目・重量・回数を入れてセットを追加します。前回の記録がグレーで出ます。時計のボタンはワンタップで計測スタート／ストップ、ダブルタップで全画面になります。',
     tRecordT: 'レコードで振り返る', tRecordP: 'カレンダーに、体重の前回比・カロリー・トレーニングのボリューム・有酸素の分数がまとめて出ます。「評価」ではAIコーチが目的に合わせてアドバイスします。',
@@ -1326,8 +1359,8 @@ const MSG = {
     bannerNoStorage: 'このブラウザではデータを保存できません（シークレットモードなど）。通常のモードで開いてください',
   },
   th: {
-    dialKnobAria: 'สลับหน้า (กดค้างแล้วปัดซ้าย-ขวา หรือแตะเพื่อเลือก)',
-    dialHint: 'กดปุ่มวงกลมด้านล่างค้างไว้แล้วปัดซ้าย-ขวาเพื่อสลับหน้า หรือแตะแล้วเลือกก็ได้',
+    dialKnobAria: 'สลับหน้า (แตะเพื่อดูทั้งหมด ปัดซ้าย-ขวาสั้นๆ เพื่อไปหน้าถัดไป หรือกดค้างแล้วปัดเพื่อเลือก)',
+    dialHint: 'ปัดปุ่มวงกลมด้านล่างไปซ้าย-ขวาสั้นๆ เพื่อไปหน้าถัดไป หรือกดค้างแล้วปัดเพื่อเลือกจากทั้งหมด',
     tabNames: { food: 'อาหาร', weight: 'น้ำหนัก', train: 'เทรน', record: 'เรคคอร์ด', eval: 'ประเมิน', settings: 'ตั้งค่า' },
     gTypes: { cut: 'ลดน้ำหนัก', contest: 'ปรับร่างเพื่อประกวด', bulk: 'เพิ่มน้ำหนัก' },
     machines: { treadmill: 'ลู่วิ่ง', stairs: 'เครื่องขึ้นบันได' },
@@ -1382,7 +1415,7 @@ const MSG = {
       bulk: 'เน้นเพิ่มกล้ามเนื้อโดยไม่ให้ไขมันเพิ่มมากเกินไป ตรวจว่าน้ำหนักเพิ่มประมาณ 0.25–0.5% ของน้ำหนักตัวต่อสัปดาห์หรือไม่ และวอลุ่มการเทรนเพิ่มขึ้นหรือไม่',
     },
     gymDefault: 'ยิมของฉัน (โฮม)', gymNew: 'ยิม {n}', gymNameAria: 'ชื่อยิม {n}', confirmGymDel: 'ลบ "{n}" ใช่ไหม? (บันทึกยังอยู่)',
-    dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
+    ringRemainTop: 'เหลือ', ringNoTarget: 'ยังไม่ตั้งเป้า', pfcOtherNote: 'สีเทาคืออาหารที่ไม่ได้ใส่ PFC', dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
     recWeight: 'น้ำหนักเปลี่ยนในเดือนนี้', recKcal: 'แคลอรีเฉลี่ยต่อวัน', recVol: 'วอลุ่มรวม ({n} วัน)', recCardio: 'คาร์ดิโอรวม',
     vsPrevShort: 'เทียบครั้งก่อน {v}', jumpWeight: 'น้ำหนัก', jumpFood: 'อาหาร', jumpTrain: 'เทรน',
     ringTarget: 'เป้าหมาย kcal', ringOver: 'kcal เกิน',
@@ -1406,7 +1439,7 @@ const MSG = {
     obResPPlus: 'นำแคลอรีที่ใช้ต่อวันมาบวกด้วยปริมาณที่จะเพิ่ม ปรับปริมาณที่จะเพิ่มได้',
     obBmr: 'BMR (kcal)', obTdee: 'แคลอรีที่ใช้ต่อวัน (kcal)', obTarget: 'แคลอรีเป้าหมาย (kcal)',
     obNote: 'เป็นค่าประมาณจากสูตรคำนวณ ใช้ตัดสินใจทางการแพทย์ไม่ได้ น้ำหนักที่ใส่จะบันทึกเป็นข้อมูลของวันนี้', obSaved: 'บันทึกเป้าหมายแล้ว',
-    tDialT: 'การสลับหน้า', tDialP: 'กดปุ่มกลมด้านล่างค้างไว้แล้วปัดซ้ายขวา เพื่อสลับระหว่างอาหาร น้ำหนัก เทรน เรคคอร์ด ประเมิน และตั้งค่า หรือกดปุ่มแล้วแตะไอคอนก็ได้',
+    tDialT: 'การสลับหน้า', tDialP: 'ปัดปุ่มกลมด้านล่างไปซ้าย-ขวาสั้นๆ เพื่อไปหน้าถัดไป กดค้างแล้วปัดเพื่อเลือกอาหาร น้ำหนัก เทรน เรคคอร์ด หรือประเมิน ส่วนการตั้งค่าอยู่ที่ไอคอนเฟืองมุมขวาบน',
     tFoodT: 'บันทึกอาหาร', tFoodP: 'ใส่ชื่ออาหารและแคลอรีแล้วกดเพิ่ม วงกลมมุมขวาบนคือแคลอรีเป้าหมาย ถ้าเกินจะเป็นสีแดง และใช้ AI ประมาณแคลอรีจากรูปหรือชื่ออาหารได้',
     tTrainT: 'บันทึกการเทรน', tTrainP: 'เลือกส่วนที่เทรน ใส่ท่า น้ำหนัก และจำนวนครั้งแล้วเพิ่มเซ็ต บันทึกครั้งก่อนจะแสดงเป็นสีเทา ปุ่มนาฬิกา แตะครั้งเดียวเพื่อเริ่ม/หยุดจับเวลา แตะสองครั้งเพื่อเปิดเต็มจอ',
     tRecordT: 'ดูย้อนหลังในเรคคอร์ด', tRecordP: 'ปฏิทินจะแสดงน้ำหนักเทียบครั้งก่อน แคลอรี วอลุ่มการเทรน และนาทีคาร์ดิโอรวมกัน ในหน้า "ประเมิน" โค้ช AI จะให้คำแนะนำตามเป้าหมายของคุณ',
@@ -1742,7 +1775,9 @@ function checkNum(id, { min, max, unit = '', label, optional = false, integer = 
    - 起動時は食事タブ。引っぱって再読み込みしたときは、同じタブのまま
    - 別のタブへ移ると、食事・トレーニングの日付は今日に戻す
    ========================================================= */
-const TABS = ['food', 'weight', 'train', 'record', 'eval', 'settings']; // ダイヤル上で時計回り
+const TABS = ['food', 'weight', 'train', 'record', 'eval', 'settings'];
+const DIAL_TABS = TABS.filter(x => x !== 'settings'); // ダイヤルに並べる画面（設定は右上の歯車から）
+const dialIdx = (tab) => Math.max(0, DIAL_TABS.indexOf(tab));
 const TAB_STORE = 'genryo-current-tab'; // sessionStorage：再読み込みでは残り、アプリを閉じると消える
 let currentTab = 'food';
 function showTab(name, opt = {}) {
@@ -1754,7 +1789,8 @@ function showTab(name, opt = {}) {
   try { sessionStorage.setItem(TAB_STORE, name); } catch (e) {}
   document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s === newEl));
   if (!opt.noAnim && prevEl && prevEl !== newEl) slideTabs(prevEl, newEl, prevTop, prevName, name);
-  if (!dialOpen) dialTo(TABS.indexOf(name));
+  if (!dialOpen) dialTo(dialIdx(name));
+  $('hdrSettings').classList.toggle('on', name === 'settings');
   if (name === 'weight') renderWeight();
   if (name === 'food') renderFood();
   if (name === 'train') renderTraining();
@@ -1786,18 +1822,18 @@ function slideTabs(prevEl, newEl, prevTop, from, to) {
    押したまま左右にスワイプすると、アイコンの列が弧に沿って回り、真上（中央）に来たアイコンが
    少し大きくなって選ばれる。指を離すと、その画面に切り替わる */
 const ARC_R = 122;      // アイコンを並べる弧の半径（つまみの中心から px）
-const ARC_STEP = 31;    // となりのアイコンとの角度の間隔（度）
-const DOCK_MAX = 1.5, DOCK_MIN = 0.82; // 拡大の最大（真上）と、離れたアイコンの大きさ
+const ARC_STEP = 36;    // となりのアイコンとの角度の間隔（度）
+const DOCK_MAX = 1.3, DOCK_MIN = 0.86; // 拡大の最大（真上）と、離れたアイコンの大きさ
 const DIAL_PX = 46;     // アイコン1つぶん回すのに必要なスワイプ量（px）。6つ全部で約230px
 let dialPos = 0;        // 回転位置（小数）。整数のとき、その番号のアイコンが真上に来る
 let dialSel = 0;        // いま真上（選択中）のアイコンの番号
 let dialAnim = null;
-const clampPos = (v, rubber = 0) => Math.max(-rubber, Math.min(TABS.length - 1 + rubber, v));
+const clampPos = (v, rubber = 0) => Math.max(-rubber, Math.min(DIAL_TABS.length - 1 + rubber, v));
 function layoutDial() {
   const open = document.body.classList.contains('dial-open');
   dialSel = Math.round(clampPos(dialPos));
   document.querySelectorAll('.dial-item').forEach((el) => {
-    const i = TABS.indexOf(el.dataset.tab);
+    const i = DIAL_TABS.indexOf(el.dataset.tab);
     const deg = 90 + (dialPos - i) * ARC_STEP;            // 90度が真上。番号の大きいアイコンほど右側
     const rad = deg * Math.PI / 180;
     const off = Math.abs(deg - 90) / ARC_STEP;            // 真上からいくつ離れているか（小数）
@@ -1814,9 +1850,11 @@ function layoutDial() {
     el.classList.toggle('current', el.dataset.tab === currentTab);
     el.setAttribute('aria-current', el.dataset.tab === currentTab ? 'page' : 'false');
   });
-  const name = TABS[dialSel];
+  // 閉じているときは今の画面（設定なら歯車）、開いているときは真上のアイコンをボタンに出す
+  const name = !open && !DIAL_TABS.includes(currentTab) ? currentTab : DIAL_TABS[dialSel];
   $('dialKnobLabel').textContent = M.tabNames[name];
-  const svg = document.querySelector(`.dial-item[data-tab="${name}"] svg`);
+  $('dialLabel').textContent = M.tabNames[DIAL_TABS[dialSel]];
+  const svg = name === 'settings' ? $('hdrSettings').querySelector('svg') : document.querySelector(`.dial-item[data-tab="${name}"] svg`);
   if (svg && $('dialKnobIcon').dataset.tab !== name) { $('dialKnobIcon').innerHTML = svg.outerHTML; $('dialKnobIcon').dataset.tab = name; }
 }
 function dialTo(index) { cancelAnimationFrame(dialAnim); dialPos = index; layoutDial(); }
@@ -1863,14 +1901,14 @@ function setDialOpen(open) {
   dialOpen = open;
   document.body.classList.toggle('dial-open', open);
   $('dialKnob').setAttribute('aria-expanded', String(open));
-  dialTo(TABS.indexOf(currentTab)); // 開いたとき・選ばずに閉じたときは、今の画面を真上に
+  dialTo(dialIdx(currentTab)); // 開いたとき・選ばずに閉じたときは、今の画面を真上に
 }
 (() => {
   const dial = $('dial');
   let drag = null;
   /** 選んだアイコンを真上まで回してから、その画面に切り替えて閉じる */
   const select = (tab) => {
-    const idx = TABS.indexOf(tab);
+    const idx = DIAL_TABS.indexOf(tab);
     if (idx !== dialSel) tick();
     spinDialTo(idx, () => { if (tab !== currentTab) showTab(tab, { fromDial: true }); setTimeout(() => setDialOpen(false), 120); });
   };
@@ -1880,28 +1918,52 @@ function setDialOpen(open) {
     if (!dialOpen && !onKnob) return;
     e.preventDefault();
     cancelAnimationFrame(dialAnim);
-    drag = { id: e.pointerId, x0: e.clientX, pos0: dialPos, moved: false, target: e.target, last: dialSel, wasOpen: dialOpen };
-    if (!dialOpen) { setDialOpen(true); drag.pos0 = dialPos; }
+    drag = { id: e.pointerId, x0: e.clientX, x: e.clientX, pos0: dialPos, moved: false, target: e.target, last: dialSel, wasOpen: dialOpen, pending: !dialOpen, t0: performance.now() };
+    // 閉じているときは少しだけ待つ：その間に左右へはじけば、開かずにとなりの画面へ移る。押し続けたら開く
+    if (drag.pending) {
+      const d0 = drag;
+      d0.timer = setTimeout(() => { if (drag === d0 && d0.pending) openFromPending(d0); }, 170);
+    }
     try { dial.setPointerCapture(e.pointerId); } catch (err) {}
   });
+  const openFromPending = (d) => { d.pending = false; clearTimeout(d.timer); setDialOpen(true); d.pos0 = dialPos; d.x0 = d.x; };
+  /** つまみを左右にはじいた：左ではじくと右どなり、右ではじくと左どなりの画面へ */
+  const flick = (dir) => {
+    const cur = DIAL_TABS.indexOf(currentTab);
+    const next = cur < 0 ? (dir > 0 ? 0 : DIAL_TABS.length - 1) : cur + dir;
+    const k = $('dialKnob');
+    k.style.setProperty('--fx', `${-dir * 14}px`); k.classList.remove('flick'); void k.offsetWidth; k.classList.add('flick');
+    if (next < 0 || next >= DIAL_TABS.length) return; // 端では軽く揺れるだけ
+    tick(); showTab(DIAL_TABS[next], { fromDial: true });
+    try { localStorage.setItem('genryo-dial-learned2', '1'); } catch (err) {}
+  };
   dial.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
+    drag.x = e.clientX;
+    if (drag.flicked) return;
+    if (drag.pending) {
+      const fx = e.clientX - drag.x0;
+      if (Math.abs(fx) >= 22) { drag.pending = false; clearTimeout(drag.timer); drag.flicked = true; flick(fx < 0 ? 1 : -1); }
+      return;
+    }
     const dx = e.clientX - drag.x0;
     if (!drag.moved && Math.abs(dx) < 6) return;
     drag.moved = true; dial.classList.add('dragging');
     // 左へスワイプすると列が左へ流れ、右側のアイコンが真上に来る（端では少しだけ行き過ぎて戻る）
     let pos = drag.pos0 - dx / DIAL_PX;
-    if (pos < 0) pos = -Math.min(0.35, -pos * 0.35); else if (pos > TABS.length - 1) pos = TABS.length - 1 + Math.min(0.35, (pos - TABS.length + 1) * 0.35);
+    if (pos < 0) pos = -Math.min(0.35, -pos * 0.35); else if (pos > DIAL_TABS.length - 1) pos = DIAL_TABS.length - 1 + Math.min(0.35, (pos - DIAL_TABS.length + 1) * 0.35);
     dialPos = pos; layoutDial();
     if (dialSel !== drag.last) { drag.last = dialSel; tick(); }
   });
   const end = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const d = drag; drag = null; dial.classList.remove('dragging');
+    const d = drag; drag = null; dial.classList.remove('dragging'); clearTimeout(d.timer);
+    if (d.flicked) return;
+    if (d.pending) { setDialOpen(true); return; } // 短いタップ：開くだけ
     if (d.moved) {
       // スワイプして離したら、真上のアイコンにぴたっと合わせて、その画面に切り替えて閉じる
       const idx = dialSel;
-      spinDialTo(idx, () => { if (TABS[idx] !== currentTab) showTab(TABS[idx], { fromDial: true }); setTimeout(() => setDialOpen(false), 140); });
+      spinDialTo(idx, () => { if (DIAL_TABS[idx] !== currentTab) showTab(DIAL_TABS[idx], { fromDial: true }); setTimeout(() => setDialOpen(false), 140); });
       try { localStorage.setItem('genryo-dial-learned2', '1'); } catch (err) {}
       return;
     }
@@ -1911,14 +1973,15 @@ function setDialOpen(open) {
     if (d.target.closest && d.target.closest('.dial-knob') && d.wasOpen) setDialOpen(false);
   };
   dial.addEventListener('pointerup', end);
-  dial.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.id) { drag = null; dial.classList.remove('dragging'); setDialOpen(false); } });
+  dial.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.id) { clearTimeout(drag.timer); drag = null; dial.classList.remove('dragging'); setDialOpen(false); } });
   $('dialShade').addEventListener('click', () => setDialOpen(false));
+  $('hdrSettings').addEventListener('click', () => { if (dialOpen) setDialOpen(false); showTab('settings'); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dialOpen) setDialOpen(false); });
   // キーボード操作：つまみで Enter／Space で開閉、←→ で切り替え
   $('dialKnob').addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault(); tick();
-      showTab(TABS[mod(TABS.indexOf(currentTab) + (e.key === 'ArrowRight' ? 1 : -1), TABS.length)]);
+      showTab(DIAL_TABS[mod(dialIdx(currentTab) + (e.key === 'ArrowRight' ? 1 : -1), DIAL_TABS.length)]);
     }
   });
   dial.addEventListener('click', (e) => {
@@ -2262,48 +2325,59 @@ function renderFood() {
   $('subtotals').innerHTML = usedCats.map(k => `<div>${esc(CAT_LABEL[k])}<b>${fmtInt(sub[k])}</b></div>`).join('');
   $('subtotals').hidden = !usedCats.length;
 
-  const target = state.bmr && state.bmr.targetIntake;
-  const card = $('totalCard'), ring = $('kcalRing');
-  if (target) {
-    // 右上の円：目標摂取カロリーに対する割合。超えたら赤くして、超えた分を表示
-    const remain = target - total, over = remain < 0, C = 2 * Math.PI * 44;
-    card.classList.toggle('over', over);
-    ring.hidden = false; ring.classList.toggle('over', over);
-    $('kcalRingFg').style.strokeDashoffset = String(C * (1 - Math.min(1, total / target)));
-    $('kcalRingNum').textContent = over ? `+${fmtInt(-remain)}` : fmtInt(target);
-    $('kcalRingLbl').textContent = over ? t('ringOver') : t('ringTarget');
-    ring.setAttribute('role', 'img');
-    ring.setAttribute('aria-label', over ? t('over', { n: fmtInt(-remain) }) : t('targetSmall', { n: fmtInt(target) }));
-    $('targetArea').innerHTML = `<div class="target-msg${over ? ' over' : ''}">${remain >= 0 ? t('remain', { n: fmtInt(remain) }) : t('over', { n: fmtInt(-remain) })}</div>`;
-  } else {
-    card.classList.remove('over'); ring.hidden = true;
-    $('targetArea').innerHTML = `<button type="button" class="link-btn" id="goBmr" style="margin-top:8px;font-size:12.5px;color:var(--muted);text-align:left">${t('targetHint')}</button>`;
-    $('goBmr').onclick = openBmrSettings;
-  }
-
-  // PFCバランス（エネルギー比：P・Cは4kcal/g、Fは9kcal/g）とたんぱく質の目標
+  // P・Cは4kcal/g、Fは9kcal/g。PFCを入れていない食品の分は「その他」としてグレーで描く
   const pfc = sumPfc(items);
   const kP = pfc.p * 4, kF = pfc.f * 9, kC = pfc.c * 4, kAll = kP + kF + kC;
+  const kOther = items.filter(it => it.p == null && it.f == null && it.c == null).reduce((a, it) => a + it.kcal, 0);
   const pct = (k) => kAll ? Math.round(k / kAll * 100) : 0;
   const pTarget = proteinTarget();
-  let html = `<div class="hero-k" style="margin-bottom:6px">${t('pfcTitle')}</div>`;
-  if (pfc.has && kAll > 0) {
-    html += `<div class="pfc-bar"><i style="width:${kP / kAll * 100}%;background:#FF6B5E"></i><i style="width:${kF / kAll * 100}%;background:#F5B43C"></i><i style="width:${kC / kAll * 100}%;background:#6E8BFF"></i></div>`;
-  } else {
-    html += `<div class="pfc-bar"></div><div class="muted" style="font-size:12.5px;margin-top:6px">${t('pfcNoData')}</div>`;
+  const target = state.bmr && state.bmr.targetIntake;
+  const card = $('totalCard'), ring = $('kcalRing');
+  const C = 2 * Math.PI * 44, over = !!target && total > target;
+  const filled = target ? Math.min(1, total / target) : (total > 0 ? 1 : 0); // 目標がなければ割合だけを一周で
+  // 外側の円：色ごとの弧を並べる
+  const parts = over ? [['#FF6B5E', 1]] : [['#FF6B5E', kP], ['#F5B43C', kF], ['#6E8BFF', kC], ['rgba(255,255,255,.4)', kOther]];
+  const sumParts = parts.reduce((a, x) => a + x[1], 0);
+  let segs = '', start = 0;
+  if (sumParts > 0 && filled > 0) {
+    const shown = parts.filter(x => x[1] > 0), gap = shown.length > 1 ? 1.2 : 0;
+    shown.forEach(([col, v]) => {
+      const len = C * filled * v / sumParts;
+      const draw = Math.max(0, len - gap);
+      segs += `<circle class="ring-seg" cx="50" cy="50" r="44" stroke="${col}" stroke-dasharray="${draw.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-start).toFixed(2)}"/>`;
+      start += len;
+    });
   }
-  html += `<div class="pfc-cols">` +
-    `<div><span class="pfc-dot p"></span>P ${pct(kP)}%<b>${fmtNum(round1(pfc.p))}<small>g</small></b></div>` +
-    `<div><span class="pfc-dot f"></span>F ${pct(kF)}%<b>${fmtNum(round1(pfc.f))}<small>g</small></b></div>` +
-    `<div><span class="pfc-dot c"></span>C ${pct(kC)}%<b>${fmtNum(round1(pfc.c))}<small>g</small></b></div></div>`;
-  if (pTarget) {
-    const p = Math.round(pfc.p / pTarget * 100);
-    html += `<div class="pfc-protein${p >= 100 ? ' done' : ''}"><div class="track"><div style="width:${Math.min(100, p)}%"></div></div>` +
-      `<span class="muted">${t('protein', { n: fmtNum(round1(pfc.p)), t: pTarget, p })}</span></div>`;
+  $('kcalSegs').innerHTML = segs;
+  // 内側の円：たんぱく質
+  const Cp = 2 * Math.PI * 33, pRate = pTarget ? pfc.p / pTarget : 0;
+  $('proRing').style.strokeDasharray = `${Cp}`;
+  $('proRing').style.strokeDashoffset = String(Cp * (1 - Math.min(1, pRate)));
+  $('proRing').classList.toggle('done', pRate >= 1);
+  $('proRing').style.display = pTarget ? '' : 'none';
+  card.classList.toggle('over', over);
+  ring.classList.toggle('over', over); ring.classList.toggle('none', !target);
+  if (target) {
+    const remain = target - total;
+    $('kcalRingTop').textContent = over ? '' : t('ringRemainTop');
+    $('kcalRingNum').textContent = over ? `+${fmtInt(-remain)}` : fmtInt(remain);
+    $('kcalRingLbl').textContent = over ? t('ringOver') : 'kcal';
+    $('targetArea').innerHTML = `<div class="target-msg${over ? ' over' : ''}">${esc(over ? t('over', { n: fmtInt(-remain) }) : t('targetSmall', { n: fmtInt(target) }))}</div>`;
   } else {
-    html += `<div class="pfc-protein muted">${t('proteinNoWeight')}</div>`;
+    $('kcalRingTop').textContent = ''; $('kcalRingNum').textContent = t('ringNoTarget'); $('kcalRingLbl').textContent = '';
+    $('targetArea').innerHTML = `<button type="button" class="link-btn" id="goBmr" style="margin-top:4px;font-size:12px;color:var(--muted);text-align:left">${t('targetHint')}</button>`;
+    $('goBmr').onclick = openBmrSettings;
   }
-  $('pfcArea').innerHTML = html;
+  ring.setAttribute('role', 'img');
+  ring.setAttribute('aria-label', [target ? (over ? t('over', { n: fmtInt(total - target) }) : t('remain', { n: fmtInt(target - total) })) : '',
+    `P ${pct(kP)}% F ${pct(kF)}% C ${pct(kC)}%`, pTarget ? t('protein', { n: fmtNum(round1(pfc.p)), t: pTarget, p: Math.round(pRate * 100) }) : ''].filter(Boolean).join(LANG === 'th' ? ' ' : '。'));
+  // 左側：P（目標つき）・F・C のグラム
+  $('pfcArea').innerHTML =
+    `<div><span class="pfc-dot p"></span>P<b>${fmtNum(round1(pfc.p))}${pTarget ? `<small>/${pTarget}g</small>` : '<small>g</small>'}</b></div>` +
+    `<div><span class="pfc-dot f"></span>F<b>${fmtNum(round1(pfc.f))}<small>g</small></b></div>` +
+    `<div><span class="pfc-dot c"></span>C<b>${fmtNum(round1(pfc.c))}<small>g</small></b></div>` +
+    (kOther > 0 && !over ? `<div class="note"><i></i>${esc(t('pfcOtherNote'))}</div>` : '') +
+    (!pTarget ? `<div class="note">${esc(t('proteinNoWeight'))}</div>` : '');
 
   // その日の記録（区分ごと）
   const list = $('foodList');
@@ -3255,9 +3329,10 @@ function openOnboarding() {
 function closeOnboarding() {
   $('onboard').hidden = true; document.body.style.overflow = '';
   state.onboarded = true; saveState();
-  try { localStorage.setItem('genryo-dial-learned2', '1'); } catch (e) {}
   ob = null;
   renderAll(); showTab('food', { noAnim: true });
+  try { localStorage.setItem('genryo-knob-nudged', '0'); } catch (e) {}
+  nudgeKnob();
 }
 const obDefaultAmount = (g) => g === 'bulk' ? 300 : 500;
 const obIcon = (tab) => { const sv = document.querySelector(`.dial-item[data-tab="${tab}"] svg`); return sv ? sv.outerHTML : ''; };
@@ -3374,6 +3449,17 @@ $('obSkip').addEventListener('click', () => {
 });
 $('replayOnboard').addEventListener('click', openOnboarding);
 
+/** ダイヤルをまだ使っていない人には、起動して最初の3回だけ丸ボタンを揺らして場所を知らせる */
+function nudgeKnob() {
+  try {
+    if (localStorage.getItem('genryo-dial-learned2') === '1') return;
+    const n = Number(localStorage.getItem('genryo-knob-nudged') || 0);
+    if (n >= 3 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    localStorage.setItem('genryo-knob-nudged', String(n + 1));
+  } catch (e) { return; }
+  const k = $('dialKnob');
+  setTimeout(() => { if (!$('onboard').hidden || dialOpen) return; k.classList.add('nudge'); k.addEventListener('animationend', () => k.classList.remove('nudge'), { once: true }); }, 1400);
+}
 /* バックアップ（エクスポート）／復元（インポート） */
 function backupFileName() { return `burn-backup-${todayStr().replace(/-/g, '')}.json`; }
 function backupJSON() {
@@ -3488,12 +3574,13 @@ swTick();
 (() => {
   let tab = null; try { tab = sessionStorage.getItem(TAB_STORE); } catch (e) {}
   currentTab = TABS.includes(tab) ? tab : 'food';
-  dialSel = TABS.indexOf(currentTab);
+  dialSel = dialIdx(currentTab);
   showTab(currentTab, { keepScroll: true, noAnim: true });
   layoutDial();
   let learned = false; try { learned = localStorage.getItem('genryo-dial-learned2') === '1'; } catch (e) {}
   if (needOnboarding()) openOnboarding();
   else if (!learned) setTimeout(() => toast(t('dialHint')), 800);
+  nudgeKnob();
 })();
 // 日付が変わっても開きっぱなしのとき、画面に戻ったら「今日」を更新
 let lastToday = todayStr();
