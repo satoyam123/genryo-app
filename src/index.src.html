@@ -232,14 +232,14 @@
      押したまま左右にスワイプすると回って、真上の画面に切り替わる。
      タップすると開いたままになり、周りのアイコンをタップして選べる。 */
   :root{--dial-cy:calc(46px + env(safe-area-inset-bottom))}
-  nav.dial{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(220px + env(safe-area-inset-bottom));pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+  nav.dial{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(240px + env(safe-area-inset-bottom));pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
   .dial-shade{position:fixed;inset:0;z-index:29;background:rgba(22,28,54,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .22s}
   body.dial-open .dial-shade{opacity:1;pointer-events:auto}
-  /* すりガラス風のポップアップ（つまみの上に開く） */
-  .dial-hill{position:absolute;left:50%;bottom:calc(var(--dial-cy) + 44px);width:344px;height:76px;margin-left:-172px;border-radius:38px;
+  /* すりガラス風の半円ドーム。平らな辺がつまみの中心の高さに来て、下半分は空ける */
+  .dial-hill{position:absolute;left:50%;bottom:var(--dial-cy);width:348px;height:174px;margin-left:-174px;border-radius:174px 174px 0 0;
     background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
-    border:1px solid rgba(255,255,255,.7);box-shadow:0 14px 40px rgba(22,28,54,.28);
-    transform:translateY(14px) scale(.86);transform-origin:50% 100%;opacity:0;transition:transform .26s cubic-bezier(.2,.9,.25,1.12),opacity .16s;pointer-events:none}
+    border:1px solid rgba(255,255,255,.75);border-bottom:0;box-shadow:0 -10px 36px rgba(22,28,54,.22);
+    transform:scale(.3);transform-origin:50% 100%;opacity:0;transition:transform .28s cubic-bezier(.2,.9,.25,1.1),opacity .16s;pointer-events:none}
   body.dial-open .dial-hill{transform:none;opacity:1;pointer-events:auto}
   .dial-ring{position:absolute;left:50%;bottom:var(--dial-cy);width:0;height:0}
   .dial-item{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border:0;background:transparent;padding:0;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:transform .26s cubic-bezier(.2,.9,.25,1.15),opacity .18s}
@@ -1494,14 +1494,16 @@ function slideTabs(prevEl, newEl, prevTop, from, to) {
   out.onfinish = out.oncancel = () => { prevEl.classList.remove('leaving'); prevEl.style.top = ''; };
 }
 
-/* ダイヤル：ボタンを押すと、すりガラス風のポップアップに6つの画面を左→右に並べる。
+/* ダイヤル：ボタンを押すと、すりガラス風の半円が開き、6つの画面のアイコンを弧に沿って左→右に並べる。
    ボタンを押したまま指を左右に動かすと、指の真上にあるアイコンが選ばれるので、
    ワンスライドで端から端まですべての画面に届く */
-const FAN_DX = 54;   // アイコンの左右の間隔（px）。指の位置の判定もこの幅で区切る
-const FAN_Y = 82;    // アイコンの列の高さ（つまみの中心からの距離 px）
+const ARC_R = 122;          // アイコンを並べる弧の半径（つまみの中心から px）
+const ARC_FROM = 165, ARC_TO = 15; // 左端・右端のアイコンの角度（度。180が真左、90が真上、0が真右）
+const ARC_STEP = (ARC_FROM - ARC_TO) / (TABS.length - 1);
 let dialSel = 0;     // いま光っているアイコンの番号
 function fanPos(i) {
-  return { x: (i - (TABS.length - 1) / 2) * FAN_DX, y: -FAN_Y }; // ポップアップの中に横一列
+  const a = (ARC_FROM - i * ARC_STEP) * Math.PI / 180; // 半円の中に、左から右へ弧に沿って並べる
+  return { x: ARC_R * Math.cos(a), y: -ARC_R * Math.sin(a) };
 }
 function layoutDial() {
   const open = document.body.classList.contains('dial-open');
@@ -1521,10 +1523,16 @@ function layoutDial() {
   if (svg && $('dialKnobIcon').dataset.tab !== name) { $('dialKnobIcon').innerHTML = svg.outerHTML; $('dialKnobIcon').dataset.tab = name; }
 }
 function dialTo(index) { dialSel = index; layoutDial(); }
-/** 指の画面上の横位置 → アイコンの番号（扇の外側にはみ出したら端のアイコン） */
-function fanIndexAt(clientX) {
-  const kb = $('dialKnob').getBoundingClientRect(), cx = kb.left + kb.width / 2;
-  const i = Math.round((clientX - cx) / FAN_DX + (TABS.length - 1) / 2);
+/** 指の位置 → アイコンの番号。
+    指を上へ伸ばしているときは、つまみの中心から見た指の角度で選ぶ（アイコンを指さす感覚）。
+    つまみの近くで横に滑らせているときは、横位置を弧に投影した角度で選ぶ（ワンスライドで端から端まで届く） */
+function fanIndexAt(clientX, clientY) {
+  const kb = $('dialKnob').getBoundingClientRect(), cx = kb.left + kb.width / 2, cy = kb.top + kb.height / 2;
+  const dx = clientX - cx, dy = clientY - cy;
+  const deg = (dy < -24 && Math.hypot(dx, dy) > 56)
+    ? Math.atan2(-dy, dx) * 180 / Math.PI
+    : Math.acos(Math.max(-1, Math.min(1, dx / (ARC_R - 10)))) * 180 / Math.PI;
+  const i = Math.round((ARC_FROM - deg) / ARC_STEP);
   return Math.max(0, Math.min(TABS.length - 1, i));
 }
 
@@ -1577,7 +1585,7 @@ function setDialOpen(open) {
     const dx = e.clientX - drag.x0;
     if (!drag.moved && Math.abs(dx) < 6) return;
     drag.moved = true; dial.classList.add('dragging');
-    const idx = fanIndexAt(e.clientX);
+    const idx = fanIndexAt(e.clientX, e.clientY);
     if (idx !== drag.last) { drag.last = idx; dialSel = idx; layoutDial(); tick(); }
   });
   const end = (e) => {
