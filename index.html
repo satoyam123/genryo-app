@@ -625,7 +625,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .hero-link{color:rgba(255,255,255,.7);text-align:left;font-size:13.5px;line-height:1.6;padding:0}
   .coach-top{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
   .coach-top .lead{margin-bottom:0}
-  .coach-ava-btn{flex:0 0 auto;width:56px;height:56px;border-radius:50%;border:0;background:var(--ink);color:var(--volt);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2.5px var(--volt),0 6px 16px rgba(22,28,54,.25);position:relative;transition:transform .12s;margin-top:-4px}
+  .coach-ava-btn{flex:0 0 auto;width:56px;height:56px;border-radius:50%;border:0;background:var(--ink);color:var(--volt);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2.5px var(--volt),0 6px 16px rgba(22,28,54,.25);position:relative;transition:transform .12s;margin-top:10px}
   .coach-ava-btn svg{width:28px;height:28px}
   .coach-ava-btn:active{transform:scale(.93)}
   .coach-ava-btn.fresh::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--volt);animation:avaPulse 1.8s ease-out infinite}
@@ -656,6 +656,19 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 16px calc(env(safe-area-inset-bottom) + 20px)}
   .sheet-body .meal-pick{margin-top:2px}
   @media (prefers-reduced-motion: reduce){.sheet,.sheet-back{transition:none}}
+  .sw-fab{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;position:relative}
+  .sw-fab::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid transparent;pointer-events:none}
+  .sw-fab.holding::after{border-color:var(--volt);clip-path:inset(0 0 0 0);animation:holdFill .6s linear forwards}
+  @keyframes holdFill{from{opacity:.2;transform:scale(1.12)}to{opacity:1;transform:scale(1)}}
+  .sw-fab.reset{animation:swReset .45s ease-out}
+  @keyframes swReset{0%{transform:rotate(0)}40%{transform:rotate(-25deg) scale(.94)}100%{transform:rotate(0)}}
+  #pvPicker{margin-top:2px}
+  .pv-sum{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 4px;font-size:12.5px;color:var(--muted)}
+  .pv-sum b{font-family:var(--f-num);font-size:24px;font-weight:600;color:var(--text)}
+  .pv-sum b small{font-size:12px;color:var(--muted);margin-left:2px;font-weight:500}
+  .pv-ch{white-space:nowrap}
+  .pv-sum em{font-style:normal;font-family:var(--f-num);font-weight:600;font-size:14px}
+  .pv-sum em.up{color:var(--ok)} .pv-sum em.down{color:var(--danger)}
 </style>
 </head>
 <body>
@@ -924,6 +937,15 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       <div class="panel">
         <h2 data-i18n="weekStats">直近7日のまとめ</h2>
         <div class="stat-list" id="statList"></div>
+      </div>
+
+      <!-- 部位別のトレーニングボリューム（週ごと・12週）。部位を選ぶとその部位だけの推移 -->
+      <div class="panel">
+        <h2 data-i18n="partVolTitle">部位別のボリューム推移</h2>
+        <div class="parts scroll-row compact" id="pvPicker" role="group" aria-label="部位" data-i18n-aria="partPick"></div>
+        <div class="pv-sum" id="pvSum"></div>
+        <div class="chart-wrap light"><canvas id="pvChart" aria-label="部位別のボリューム推移グラフ" data-i18n-aria="partVolTitle"></canvas></div>
+        <p class="lead" style="margin-top:8px" id="pvNote"></p>
       </div>
 
     </div>
@@ -1375,6 +1397,7 @@ const MSG = {
     },
     // v4：レコード・ジム・目標の円・ストップウォッチ・はじめての起動
     gymDefault: 'マイジム（ホーム）', gymNew: 'ジム {n}', gymNameAria: 'ジム {n} の名前', confirmGymDel: '「{n}」を削除しますか？（記録は残ります）',
+    swReset: 'タイマーをリセットしました', partVolTitle: '部位別のボリューム推移', pvAll: 'すべて', pvAvg: '直近4週の平均', pvWeek: '週', pvVsPrev: '前の4週比', pvNote: '1週間ごとのボリューム（重量×回数）の合計です。部位を選ぶと、その部位だけの推移になります。', pvEmpty: '筋トレを記録すると、ここに1週間ごとのボリュームが出ます。',
     trainerName: 'AIトレーナー', addedShort: '追加しました', itemsCount: '{n}品', moreMeals: 'Mealを増やす', legParts: '部位', gymEditOpt: 'ジムを追加・編集…', ringRemainTop: 'あと', ringNoTarget: '目標未設定', pfcOtherNote: 'グレーはPFC未入力の食品', dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
     recWeight: '月の体重の増減', recKcal: '1日の平均カロリー', recVol: '総ボリューム（{n}日）', recCardio: '有酸素の合計',
     vsPrevShort: '前回比 {v}', jumpWeight: '体重', jumpFood: '食事', jumpTrain: 'トレーニング',
@@ -1401,7 +1424,7 @@ const MSG = {
     obNote: '計算式による推定の目安です。医療的な判断には使えません。入れた体重は今日の記録として保存します。', obSaved: '目標を保存しました',
     tDialT: '画面の切り替え', tDialP: '下の丸いボタンを左右に軽くはじくと、隣の画面に移ります。押したまま左右にスワイプすると、食事・体重・トレーニング・レコード・評価から選べます。設定は右上の歯車からです。',
     tFoodT: '食事を記録する', tFoodP: '食品名とカロリーを入れて追加します。右上の円が目標カロリーで、超えると赤くなります。写真や料理名からAIでカロリーを推定することもできます。',
-    tTrainT: 'トレーニングを記録する', tTrainP: '部位を選び、種目・重量・回数を入れてセットを追加します。前回の記録がグレーで出ます。時計のボタンはワンタップで計測スタート／ストップ、ダブルタップで全画面になります。',
+    tTrainT: 'トレーニングを記録する', tTrainP: '部位を選び、種目・重量・回数を入れてセットを追加します。前回の記録がグレーで出ます。時計のボタンはワンタップで計測スタート／ストップ、ダブルタップで全画面、長押しでリセットです。',
     tRecordT: 'レコードで振り返る', tRecordP: 'カレンダーに、体重の前回比・カロリー・トレーニングのボリューム・有酸素の分数がまとめて出ます。「評価」ではAIコーチが目的に合わせてアドバイスします。',
     goalNotSet: '未設定', aiKeySet: 'キー設定済み', aiKeyNotSet: 'キー未設定', langName: '日本語',
     errLiftRange: '重量は0〜500kgで入力してください', kcalWord: 'カロリー', favEditLabel: '編集',
@@ -1547,6 +1570,7 @@ const MSG = {
       bulk: 'เน้นเพิ่มกล้ามเนื้อโดยไม่ให้ไขมันเพิ่มมากเกินไป ตรวจว่าน้ำหนักเพิ่มประมาณ 0.25–0.5% ของน้ำหนักตัวต่อสัปดาห์หรือไม่ และวอลุ่มการเทรนเพิ่มขึ้นหรือไม่',
     },
     gymDefault: 'ยิมของฉัน (โฮม)', gymNew: 'ยิม {n}', gymNameAria: 'ชื่อยิม {n}', confirmGymDel: 'ลบ "{n}" ใช่ไหม? (บันทึกยังอยู่)',
+    swReset: 'รีเซ็ตตัวจับเวลาแล้ว', partVolTitle: 'วอลุ่มตามส่วนที่เทรน', pvAll: 'ทั้งหมด', pvAvg: 'เฉลี่ย 4 สัปดาห์ล่าสุด', pvWeek: 'สัปดาห์', pvVsPrev: 'เทียบ 4 สัปดาห์ก่อน', pvNote: 'ผลรวมวอลุ่ม (น้ำหนัก×ครั้ง) ต่อสัปดาห์ เลือกส่วนที่เทรนเพื่อดูเฉพาะส่วนนั้น', pvEmpty: 'เมื่อบันทึกการเวทเทรนนิ่ง วอลุ่มต่อสัปดาห์จะแสดงที่นี่',
     trainerName: 'เทรนเนอร์ AI', addedShort: 'เพิ่มแล้ว', itemsCount: '{n} รายการ', moreMeals: 'เพิ่ม Meal', legParts: 'ส่วนที่เทรน', gymEditOpt: 'เพิ่ม/แก้ไขยิม…', ringRemainTop: 'เหลือ', ringNoTarget: 'ยังไม่ตั้งเป้า', pfcOtherNote: 'สีเทาคืออาหารที่ไม่ได้ใส่ PFC', dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
     recWeight: 'น้ำหนักเปลี่ยนในเดือนนี้', recKcal: 'แคลอรีเฉลี่ยต่อวัน', recVol: 'วอลุ่มรวม ({n} วัน)', recCardio: 'คาร์ดิโอรวม',
     vsPrevShort: 'เทียบครั้งก่อน {v}', jumpWeight: 'น้ำหนัก', jumpFood: 'อาหาร', jumpTrain: 'เทรน',
@@ -1573,7 +1597,7 @@ const MSG = {
     obNote: 'เป็นค่าประมาณจากสูตรคำนวณ ใช้ตัดสินใจทางการแพทย์ไม่ได้ น้ำหนักที่ใส่จะบันทึกเป็นข้อมูลของวันนี้', obSaved: 'บันทึกเป้าหมายแล้ว',
     tDialT: 'การสลับหน้า', tDialP: 'ปัดปุ่มกลมด้านล่างไปซ้าย-ขวาสั้นๆ เพื่อไปหน้าถัดไป กดค้างแล้วปัดเพื่อเลือกอาหาร น้ำหนัก เทรน เรคคอร์ด หรือประเมิน ส่วนการตั้งค่าอยู่ที่ไอคอนเฟืองมุมขวาบน',
     tFoodT: 'บันทึกอาหาร', tFoodP: 'ใส่ชื่ออาหารและแคลอรีแล้วกดเพิ่ม วงกลมมุมขวาบนคือแคลอรีเป้าหมาย ถ้าเกินจะเป็นสีแดง และใช้ AI ประมาณแคลอรีจากรูปหรือชื่ออาหารได้',
-    tTrainT: 'บันทึกการเทรน', tTrainP: 'เลือกส่วนที่เทรน ใส่ท่า น้ำหนัก และจำนวนครั้งแล้วเพิ่มเซ็ต บันทึกครั้งก่อนจะแสดงเป็นสีเทา ปุ่มนาฬิกา แตะครั้งเดียวเพื่อเริ่ม/หยุดจับเวลา แตะสองครั้งเพื่อเปิดเต็มจอ',
+    tTrainT: 'บันทึกการเทรน', tTrainP: 'เลือกส่วนที่เทรน ใส่ท่า น้ำหนัก และจำนวนครั้งแล้วเพิ่มเซ็ต บันทึกครั้งก่อนจะแสดงเป็นสีเทา ปุ่มนาฬิกา แตะครั้งเดียวเพื่อเริ่ม/หยุดจับเวลา แตะสองครั้งเพื่อเปิดเต็มจอ กดค้างเพื่อรีเซ็ต',
     tRecordT: 'ดูย้อนหลังในเรคคอร์ด', tRecordP: 'ปฏิทินจะแสดงน้ำหนักเทียบครั้งก่อน แคลอรี วอลุ่มการเทรน และนาทีคาร์ดิโอรวมกัน ในหน้า "ประเมิน" โค้ช AI จะให้คำแนะนำตามเป้าหมายของคุณ',
     goalNotSet: 'ยังไม่ตั้ง', aiKeySet: 'ตั้งค่า key แล้ว', aiKeyNotSet: 'ยังไม่ได้ตั้งค่า key', langName: 'ไทย',
     errLiftRange: 'ใส่น้ำหนักได้ 0–500 kg', kcalWord: 'แคลอรี', favEditLabel: 'แก้ไข',
@@ -1927,7 +1951,7 @@ function showTab(name, opt = {}) {
   if (name === 'food') renderFood();
   if (name === 'train') renderTraining();
   if (name === 'record') renderRecord();
-  if (name === 'eval') renderEval();
+  if (name === 'eval') { renderEval(); renderPartVolume(); }
   if (name === 'settings') renderSettings();
   if (!opt.keepScroll) window.scrollTo(0, 0);
 }
@@ -2465,7 +2489,7 @@ function setPeriod(p, animate = true) {
 })();
 /* 画面サイズ・画素密度が変わったとき、アプリに戻ったときにグラフを描き直す */
 let chartTimer = null;
-function redrawChartsSoon() { clearTimeout(chartTimer); chartTimer = setTimeout(() => { renderChart(); renderKcalChart(); }, 150); }
+function redrawChartsSoon() { clearTimeout(chartTimer); chartTimer = setTimeout(() => { renderChart(); renderKcalChart(); if (currentTab === 'eval') renderPartVolume(); }, 150); }
 window.addEventListener('resize', redrawChartsSoon);
 window.addEventListener('orientationchange', redrawChartsSoon);
 window.addEventListener('pageshow', redrawChartsSoon);
@@ -3304,8 +3328,23 @@ window.addEventListener('popstate', () => {
   if (!$('swFull').hidden) { const a = swAfter; swAfter = null; hideStopwatch(a); }
 });
 /* 丸ボタン：ワンタップでスタート／ストップ、ダブルタップで全画面 */
-let swTapTimer = null, swLastToggle = null;
+let swTapTimer = null, swLastToggle = null, swHold = null, swHeld = false;
+// 長押し（約0.6秒）でリセット。押している間はボタンの縁がたまっていく
+$('swOpen').addEventListener('pointerdown', (e) => {
+  if (e.button !== undefined && e.button !== 0) return;
+  swHeld = false; const b = $('swOpen'); b.classList.add('holding');
+  swHold = setTimeout(() => {
+    swHold = null; swHeld = true; b.classList.remove('holding');
+    clearTimeout(swTapTimer); swTapTimer = null; swLastToggle = null;
+    sw = { acc: 0, start: null }; swSave(); swTick(); haptic();
+    b.classList.remove('reset'); void b.offsetWidth; b.classList.add('reset');
+    toast(t('swReset'));
+  }, 600);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('swOpen').addEventListener(ev, () => { clearTimeout(swHold); swHold = null; $('swOpen').classList.remove('holding'); }));
+$('swOpen').addEventListener('contextmenu', (e) => e.preventDefault());
 $('swOpen').addEventListener('click', () => {
+  if (swHeld) { swHeld = false; return; } // 長押しのあとのタップは無視
   if (swTapTimer) { clearTimeout(swTapTimer); swTapTimer = null; openStopwatch(); return; }
   // ゆっくりめのダブルタップで1回目の切り替えが先に動いてしまったら、取り消してから全画面にする
   if (swLastToggle && Date.now() - swLastToggle.at < 550) {
@@ -3372,6 +3411,57 @@ function syncContestField() {
   $('contestDate').value = state.contestDate || '';
   $('contestDate').min = todayStr();
 }
+/* 部位別のボリューム推移（1週間ごと、直近12週）。「すべて」は部位ごとに色分けして積み上げる */
+let pvPart = 'all', pvChart = null;
+const PV_WEEKS = 12;
+function renderPartVolume() {
+  const strengthParts = PARTS.filter(p => p.key !== 'cardio');
+  $('pvPicker').innerHTML = [{ key: 'all' }, ...strengthParts].map(p => {
+    const on = pvPart === p.key, color = p.key === 'all' ? '#161C36' : p.color;
+    return `<button type="button" class="part single${on ? ' on' : ''}" data-part="${p.key}" style="--pc:${color}" aria-pressed="${on}">${esc(p.key === 'all' ? t('pvAll') : PART[p.key].label)}</button>`;
+  }).join('');
+  // 今日を最後の日とする7日ごとの区切り
+  const end = todayStr(), weeks = [];
+  for (let w = PV_WEEKS - 1; w >= 0; w--) {
+    const to = addDays(end, -w * 7), from = addDays(to, -6), byPart = {};
+    for (let i = 0; i < 7; i++) {
+      trItems(addDays(from, i)).forEach(it => { if (it.part !== 'cardio') byPart[it.part] = (byPart[it.part] || 0) + it.w * it.r; });
+    }
+    weeks.push({ from, to, byPart });
+  }
+  const labels = weeks.map(w => fmtShort(parseDate(w.from)));
+  const valOf = (w) => pvPart === 'all' ? Object.values(w.byPart).reduce((a, b) => a + b, 0) : (w.byPart[pvPart] || 0);
+  const vals = weeks.map(valOf);
+  const last4 = vals.slice(-4).reduce((a, b) => a + b, 0) / 4, prev4 = vals.slice(-8, -4).reduce((a, b) => a + b, 0) / 4;
+  const ch = prev4 > 0 ? Math.round((last4 - prev4) / prev4 * 100) : null;
+  $('pvSum').innerHTML = `<span>${esc(t('pvAvg'))}</span><b>${fmtInt(last4)}<small>kg/${esc(t('pvWeek'))}</small></b>` +
+    (ch !== null ? `<span class="pv-ch">${esc(t('pvVsPrev'))} <em class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch}%</em></span>` : '');
+  $('pvNote').textContent = vals.some(v => v > 0) ? t('pvNote') : t('pvEmpty');
+  if (typeof Chart === 'undefined' || !$('tab-eval').classList.contains('active')) return;
+  const datasets = pvPart === 'all'
+    ? strengthParts.map(p => ({ label: PART[p.key].label, data: weeks.map(w => w.byPart[p.key] || 0), backgroundColor: p.color, borderRadius: 3, maxBarThickness: 22, stack: 'v' }))
+    : [{ label: PART[pvPart].label, data: vals, backgroundColor: PART[pvPart].color, borderRadius: 4, maxBarThickness: 22 }];
+  const options = {
+    responsive: true, maintainAspectRatio: false, animation: { duration: 350 }, devicePixelRatio: window.devicePixelRatio || 1,
+    plugins: { legend: { display: false },
+      tooltip: { filter: (it) => it.raw > 0, callbacks: {
+        title: (items) => items.length ? `${fmtShort(parseDate(weeks[items[0].dataIndex].from))}〜${fmtShort(parseDate(weeks[items[0].dataIndex].to))}` : '',
+        label: (it) => `${it.dataset.label} ${fmtInt(it.raw)} kg` } } },
+    scales: {
+      x: { stacked: true, ticks: { maxTicksLimit: 6, maxRotation: 0, color: '#687090', font: { size: 11 } }, grid: { display: false }, border: { display: false } },
+      y: { stacked: true, beginAtZero: true, border: { display: false }, grid: { color: '#EEF0F5' }, ticks: { maxTicksLimit: 5, color: '#687090', font: { size: 11 }, callback: (v) => v >= 1000 ? `${Math.round(v / 100) / 10}k` : v } },
+    },
+  };
+  if (pvChart) pvChart.destroy();
+  pvChart = new Chart($('pvChart'), { type: 'bar', data: { labels, datasets }, options });
+}
+$('pvPicker').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-part]'); if (!b || b.dataset.part === pvPart) return;
+  const keys = ['all', ...PARTS.filter(p => p.key !== 'cardio').map(p => p.key)];
+  const dir = keys.indexOf(b.dataset.part) > keys.indexOf(pvPart) ? 1 : -1;
+  pvPart = b.dataset.part; tick(); renderPartVolume();
+  slideEls(['#pvSum'], dir);
+});
 function renderEval() {
   // 上部：大会までの日数
   const lw = latestWeight();
