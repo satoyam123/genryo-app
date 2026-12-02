@@ -8,12 +8,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="BURN!!">
+<meta name="apple-mobile-web-app-title" content="BURRRN!!!">
 <!-- ホーム画面に追加したときのアイコン（iPhoneは apple-touch-icon を使う） -->
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>BURN!!</title>
+<title>BURRRN!!!</title>
 <!-- 数字用 Barlow Condensed、本文用 Zen Kaku Gothic New／タイ語は IBM Plex Sans Thai（オフライン時は端末の標準フォント） -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -374,7 +374,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .stat-row{background:#fff;padding:11px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
   .stat-row span:first-child{color:var(--muted);font-size:13px;flex:0 0 auto}
   .stat-row b{font-weight:600;text-align:right;font-size:14px}
-  .coach-out{white-space:pre-wrap;background:var(--field);border-radius:14px;padding:14px;margin-top:12px;font-size:14.5px;line-height:1.75}
+  .coach-out{margin-top:14px;font-size:14.5px;line-height:1.75}
   .hero-num.text{font-family:var(--f-body);font-size:30px;font-weight:700;line-height:1.2}
   /* ---------- v4：目標カロリーの円・体重記録ボタン・トレーニング・レコード・設定・はじめての起動 ---------- */
   .kcal-row{display:flex;align-items:center;gap:14px}
@@ -551,7 +551,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   #trCardio label{margin-top:10px}
   #trCardio .seg{margin-top:0}
   .cal.rec .m.pd{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:40px;margin:1px 0}
-  .cal.rec .m.pd i,.rec-legend .m.pd i{width:6px;height:6px;border-radius:50%;display:inline-block}
+  .cal.rec .m.pd i,.rec-legend .m.pd i{width:7px;height:7px;border-radius:50%;display:inline-block}
   .rec-legend .m.pd{gap:2px}
   .rec-legend .m.pd i:last-of-type{margin-right:3px}
   .ex-track{align-items:flex-start}
@@ -598,6 +598,28 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   @keyframes bump{0%{transform:none}30%{transform:scale(1.04)}100%{transform:none}}
   .hero-num{transform-origin:left bottom}
   @media (prefers-reduced-motion: reduce){.just-added{animation:rowGlow 1.3s ease-out}.btn.ok{animation:none}.hero-num.bump{animation:none}}
+  .kcal-row .kcal-ring{margin-top:34px}
+  .coach-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .coach-head b{display:block;font-size:14px}
+  .coach-ava{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--volt);display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 0 0 2px var(--volt)}
+  .coach-ava svg{width:22px;height:22px}
+  .coach-bubble{position:relative;background:var(--field);border-radius:4px 16px 16px 16px;padding:12px 14px;margin-left:20px}
+  .coach-bubble p{margin:0 0 6px}
+  .coach-list{list-style:none;margin:0;padding:0}
+  .coach-list li{position:relative;padding:8px 0 8px 22px;border-top:1px dashed var(--line)}
+  .coach-list li:first-child{border-top:0;padding-top:2px}
+  .coach-list li::before{content:"";position:absolute;left:2px;top:15px;width:9px;height:9px;border-radius:3px;background:var(--volt);box-shadow:0 0 0 1.5px var(--ink)}
+  .coach-list li:first-child::before{top:9px}
+  .part-legend{display:flex;flex-wrap:wrap;gap:4px 10px;width:100%;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+  .part-legend span{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text);font-weight:500}
+  .part-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .rec-legend{flex-wrap:wrap}
+  .slide-seg{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+  .slide-seg .seg-thumb{position:absolute;left:3px;top:3px;bottom:3px;width:calc((100% - 6px) / 3);border-radius:9px;background:var(--volt);transform:translateX(calc(var(--i,0) * 100%));transition:transform .32s cubic-bezier(.3,1.3,.4,1);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .slide-seg.dragging .seg-thumb{transition:none}
+  .slide-seg button{position:relative;z-index:1;transition:color .2s}
+  .slide-seg button.on{background:transparent}
+  .chart-wrap{overflow:hidden}
 </style>
 </head>
 <body>
@@ -605,7 +627,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 <header class="top">
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.2 1.5 1.8 2.5 2C12 8 11.5 5.5 12 3z"/></svg>
-    <span class="brand-name">BURN!!</span>
+    <span class="brand-name">BURRRN!!!</span>
   </div>
   <button type="button" class="hdr-btn" id="hdrSettings" aria-label="設定" data-i18n-aria="navSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -763,7 +785,8 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <div class="track"><div id="goalFill"></div></div>
         <div class="goalbar-meta"><span id="goalFrom"></span><span id="goalPct"></span><span id="goalTo"></span></div>
       </div>
-      <div class="seg" id="periodSeg">
+      <div class="seg slide-seg" id="periodSeg" role="tablist">
+        <span class="seg-thumb" aria-hidden="true"></span>
         <button type="button" data-p="month" class="on" data-i18n="pMonth">1か月</button>
         <button type="button" data-p="3month" data-i18n="p3Month">3か月</button>
         <button type="button" data-p="all" data-i18n="pAll">全期間</button>
@@ -1189,7 +1212,7 @@ const STATIC_TH = {
   navRecord: 'เรคคอร์ด', bmrTitle: 'BMR และแคลอรีเป้าหมาย', otherTitle: 'การตั้งค่าอื่นๆ',
   tutorialTitle: 'การตั้งค่าเริ่มต้นและวิธีใช้', tutorialLead: 'แสดงการตั้งค่าตอนเปิดแอปครั้งแรก (เป้าหมาย・ข้อมูลร่างกาย) และคำอธิบายวิธีใช้อีกครั้ง',
   tutorialReplay: 'ดูอีกครั้ง', obSkip: 'ข้าม', obBack: 'ย้อนกลับ',
-  appTitle: 'BURN!!', backup: 'สำรองข้อมูล',
+  appTitle: 'BURRRN!!!', backup: 'สำรองข้อมูล',
   installMsg: 'กรุณาเพิ่มแอปนี้ไปยังหน้าจอโฮมก่อนใช้งาน หากเปิดใน Safari และไม่ได้ใช้ 7 วัน ข้อมูลอาจถูกลบ แตะปุ่มแชร์ด้านล่าง → "เพิ่มไปยังหน้าจอโฮม"',
   close: 'ปิด', latestWeight: 'น้ำหนักล่าสุด', sinceStart: 'เทียบกับวันแรก', toGoal: 'เหลือถึงเป้าหมาย',
   pWeek: '1 สัปดาห์', pMonth: '1 เดือน', p3Month: '3 เดือน', pAll: 'ทั้งหมด', chartAria: 'กราฟน้ำหนัก',
@@ -1304,7 +1327,7 @@ const MSG = {
     },
     // v4：レコード・ジム・目標の円・ストップウォッチ・はじめての起動
     gymDefault: 'マイジム（ホーム）', gymNew: 'ジム {n}', gymNameAria: 'ジム {n} の名前', confirmGymDel: '「{n}」を削除しますか？（記録は残ります）',
-    addedShort: '追加しました', itemsCount: '{n}品', moreMeals: 'Mealを増やす', legParts: '部位', gymEditOpt: 'ジムを追加・編集…', ringRemainTop: 'あと', ringNoTarget: '目標未設定', pfcOtherNote: 'グレーはPFC未入力の食品', dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
+    trainerName: 'AIトレーナー', addedShort: '追加しました', itemsCount: '{n}品', moreMeals: 'Mealを増やす', legParts: '部位', gymEditOpt: 'ジムを追加・編集…', ringRemainTop: 'あと', ringNoTarget: '目標未設定', pfcOtherNote: 'グレーはPFC未入力の食品', dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
     recWeight: '月の体重の増減', recKcal: '1日の平均カロリー', recVol: '総ボリューム（{n}日）', recCardio: '有酸素の合計',
     vsPrevShort: '前回比 {v}', jumpWeight: '体重', jumpFood: '食事', jumpTrain: 'トレーニング',
     ringTarget: '目標 kcal', ringOver: 'kcal オーバー',
@@ -1475,7 +1498,7 @@ const MSG = {
       bulk: 'เน้นเพิ่มกล้ามเนื้อโดยไม่ให้ไขมันเพิ่มมากเกินไป ตรวจว่าน้ำหนักเพิ่มประมาณ 0.25–0.5% ของน้ำหนักตัวต่อสัปดาห์หรือไม่ และวอลุ่มการเทรนเพิ่มขึ้นหรือไม่',
     },
     gymDefault: 'ยิมของฉัน (โฮม)', gymNew: 'ยิม {n}', gymNameAria: 'ชื่อยิม {n}', confirmGymDel: 'ลบ "{n}" ใช่ไหม? (บันทึกยังอยู่)',
-    addedShort: 'เพิ่มแล้ว', itemsCount: '{n} รายการ', moreMeals: 'เพิ่ม Meal', legParts: 'ส่วนที่เทรน', gymEditOpt: 'เพิ่ม/แก้ไขยิม…', ringRemainTop: 'เหลือ', ringNoTarget: 'ยังไม่ตั้งเป้า', pfcOtherNote: 'สีเทาคืออาหารที่ไม่ได้ใส่ PFC', dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
+    trainerName: 'เทรนเนอร์ AI', addedShort: 'เพิ่มแล้ว', itemsCount: '{n} รายการ', moreMeals: 'เพิ่ม Meal', legParts: 'ส่วนที่เทรน', gymEditOpt: 'เพิ่ม/แก้ไขยิม…', ringRemainTop: 'เหลือ', ringNoTarget: 'ยังไม่ตั้งเป้า', pfcOtherNote: 'สีเทาคืออาหารที่ไม่ได้ใส่ PFC', dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
     recWeight: 'น้ำหนักเปลี่ยนในเดือนนี้', recKcal: 'แคลอรีเฉลี่ยต่อวัน', recVol: 'วอลุ่มรวม ({n} วัน)', recCardio: 'คาร์ดิโอรวม',
     vsPrevShort: 'เทียบครั้งก่อน {v}', jumpWeight: 'น้ำหนัก', jumpFood: 'อาหาร', jumpTrain: 'เทรน',
     ringTarget: 'เป้าหมาย kcal', ringOver: 'kcal เกิน',
@@ -1601,7 +1624,7 @@ function t(key, params) {
 /** HTMLの固定文言をタイ語に置き換える */
 function applyStaticI18n() {
   document.documentElement.lang = LANG;
-  document.title = 'BURN!!';
+  document.title = 'BURRRN!!!';
   const meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
   if (meta) meta.content = document.title;
   if (LANG !== 'th') return;
@@ -2230,7 +2253,7 @@ function renderRecord() {
     return { has: !!inner, inner };
   });
   const sel = $('calGrid').querySelector(`[data-date="${recSel}"]`); if (sel) sel.classList.add('sel');
-  $('calLegend').innerHTML = `<span class="m pd"><i style="background:${PART.chest.color}"></i><i style="background:${PART.back.color}"></i><i style="background:${PART.legs.color}"></i>${esc(t('legParts'))}</span>` +
+  $('calLegend').innerHTML = `<div class="part-legend">${PARTS.map(p => `<span><i style="background:${p.color}"></i>${esc(PART[p.key].label)}</span>`).join('')}</div>` +
     [['k', t('legKcal')], ['v', t('legVol')], ['c', t('legCardio')]].map(([c, l]) => `<span class="m ${c}"><i style="background:currentColor"></i>${esc(l)}</span>`).join('');
   const wd = wIn.length >= 2 ? round1(wIn[wIn.length - 1] - wIn[0]) : null;
   $('recStats').innerHTML =
@@ -2350,12 +2373,47 @@ $('calGrid').addEventListener('click', (e) => {
   recSel = b.dataset.date; renderRecord();
   $('recDay').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
-$('periodSeg').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-p]'); if (!b) return;
-  period = b.dataset.p;
-  document.querySelectorAll('#periodSeg button').forEach(x => x.classList.toggle('on', x === b));
-  renderChart();
-});
+/* 期間のスイッチ：つまみを指でスライドして選ぶ（タップでも可）。切り替えたらグラフも横にスライド */
+const PERIODS = ['month', '3month', 'all'];
+function setPeriod(p, animate = true) {
+  const from = PERIODS.indexOf(period), to = PERIODS.indexOf(p);
+  const seg = $('periodSeg'); seg.style.setProperty('--i', to); seg.classList.remove('dragging');
+  seg.querySelector('.seg-thumb').style.transform = '';
+  document.querySelectorAll('#periodSeg button').forEach(x => { x.classList.toggle('on', x.dataset.p === p); x.setAttribute('aria-selected', String(x.dataset.p === p)); });
+  if (p === period) return;
+  period = p; tick(); renderChart();
+  if (animate) slideEls(['#tab-weight .chart-wrap'], to > from ? 1 : -1);
+}
+(() => {
+  const seg = $('periodSeg'), thumb = seg.querySelector('.seg-thumb');
+  let d = null;
+  seg.addEventListener('pointerdown', (e) => {
+    const r = seg.getBoundingClientRect(); d = { x0: e.clientX, r, moved: false, id: e.pointerId };
+    try { seg.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  seg.addEventListener('pointermove', (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.moved && Math.abs(e.clientX - d.x0) < 6) return;
+    d.moved = true; seg.classList.add('dragging');
+    const w = (d.r.width - 6) / 3, x = Math.max(0, Math.min(d.r.width - 6 - w, e.clientX - d.r.left - 3 - w / 2));
+    thumb.style.transform = `translateX(${x}px)`;
+    const i = Math.round(x / w); document.querySelectorAll('#periodSeg button').forEach((b, k) => b.classList.toggle('on', k === i));
+  });
+  const end = (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    const dd = d; d = null;
+    const w = (dd.r.width - 6) / 3;
+    const i = Math.max(0, Math.min(2, Math.floor((e.clientX - dd.r.left - 3) / w)));
+    setPeriod(PERIODS[i]);
+  };
+  seg.addEventListener('pointerup', end);
+  seg.addEventListener('pointercancel', () => { d = null; setPeriod(period, false); });
+  seg.addEventListener('keydown', (e) => { // キーボード：←→で切り替え
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault(); setPeriod(PERIODS[Math.max(0, Math.min(2, PERIODS.indexOf(period) + (e.key === 'ArrowRight' ? 1 : -1)))]);
+  });
+  seg.addEventListener('click', (e) => { if (e.detail === 0) { const b = e.target.closest('button[data-p]'); if (b) setPeriod(b.dataset.p); } });
+})();
 /* 画面サイズ・画素密度が変わったとき、アプリに戻ったときにグラフを描き直す */
 let chartTimer = null;
 function redrawChartsSoon() { clearTimeout(chartTimer); chartTimer = setTimeout(() => { renderChart(); renderKcalChart(); }, 150); }
@@ -2630,9 +2688,28 @@ function deleteFood(id) {
     saveState(); renderFood();
   } });
 }
-$('fPrev').addEventListener('click', () => { foodDate = addDays(foodDate, -1); $('fCat').dataset.touched = ''; renderFood(); });
-$('fNext').addEventListener('click', () => { if (foodDate < todayStr()) { foodDate = addDays(foodDate, 1); $('fCat').dataset.touched = ''; renderFood(); } });
-$('fToday').addEventListener('click', () => { foodDate = todayStr(); $('fCat').dataset.touched = ''; renderFood(); });
+function goFoodDate(d, dir) {
+  if (d === foodDate || d > todayStr()) return;
+  if (dir === undefined) dir = d > foodDate ? 1 : -1;
+  foodDate = d; $('fCat').dataset.touched = ''; renderFood();
+  slideEls(['#fDateLabel', '#tab-food .kcal-row', '#subtotals', '#tab-food .log-panel'], dir);
+}
+$('fPrev').addEventListener('click', () => goFoodDate(addDays(foodDate, -1), -1));
+$('fNext').addEventListener('click', () => goFoodDate(addDays(foodDate, 1), 1));
+$('fToday').addEventListener('click', () => goFoodDate(todayStr(), 1));
+/** 上のネイビーの領域を左右にスワイプ：右へで前日、左へで翌日 */
+function heroSwipe(hero, go) {
+  let st = null;
+  hero.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1 || e.target.closest('.meal-chips,input,select,.sw-fab')) { st = null; return; }
+    const p = e.touches[0]; st = { x: p.clientX, y: p.clientY, t: Date.now() };
+  }, { passive: true });
+  hero.addEventListener('touchend', (e) => {
+    if (!st) return; const p = e.changedTouches[0], dx = p.clientX - st.x, dy = p.clientY - st.y; st = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
+heroSwipe($('totalCard'), (dir) => goFoodDate(addDays(foodDate, dir), dir));
 $('fDatePicker').addEventListener('change', (e) => { if (isValidDate(e.target.value) && e.target.value <= todayStr()) { foodDate = e.target.value; $('fCat').dataset.touched = ''; renderFood(); } });
 $('fAdd').addEventListener('click', addFoodFromForm);
 $('fCat').addEventListener('change', () => { $('fCat').dataset.touched = '1'; renderFavorites(); });
@@ -3068,6 +3145,7 @@ function deleteTraining(id) {
   } });
 }
 $('tPrev').addEventListener('click', () => goTrDate(addDays(trDate, -1), -1));
+heroSwipe($('tab-train').querySelector('.hero'), (dir) => { const d = addDays(trDate, dir); if (d <= todayStr()) goTrDate(d, dir); });
 $('tNext').addEventListener('click', () => { if (trDate < todayStr()) goTrDate(addDays(trDate, 1), 1); });
 $('tToday').addEventListener('click', () => goTrDate(todayStr(), 1));
 $('tDatePicker').addEventListener('change', (e) => { if (isValidDate(e.target.value) && e.target.value <= todayStr()) goTrDate(e.target.value); });
@@ -3138,13 +3216,18 @@ window.addEventListener('popstate', () => {
   if (!$('swFull').hidden) { const a = swAfter; swAfter = null; hideStopwatch(a); }
 });
 /* 丸ボタン：ワンタップでスタート／ストップ、ダブルタップで全画面 */
-let swTapTimer = null;
+let swTapTimer = null, swLastToggle = null;
 $('swOpen').addEventListener('click', () => {
   if (swTapTimer) { clearTimeout(swTapTimer); swTapTimer = null; openStopwatch(); return; }
+  // ゆっくりめのダブルタップで1回目の切り替えが先に動いてしまったら、取り消してから全画面にする
+  if (swLastToggle && Date.now() - swLastToggle.at < 550) {
+    sw = swLastToggle.before; swLastToggle = null; swSave(); swTick(); openStopwatch(); return;
+  }
   swTapTimer = setTimeout(() => {
     swTapTimer = null;
+    swLastToggle = { at: Date.now(), before: { ...sw } };
     swStartStop(); toast(sw.start ? t('swStarted') : t('swStopped'));
-  }, 260);
+  }, 300);
 });
 $('swClose').addEventListener('click', () => closeStopwatch());
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('swFull').hidden) closeStopwatch(); });
@@ -3230,11 +3313,22 @@ function renderEval() {
 
   // 前回のコーチコメント
   if (state.coach) {
-    $('coachOut').hidden = false; $('coachOut').textContent = state.coach.text;
+    $('coachOut').hidden = false; renderCoachText(state.coach.text);
     const at = state.coach.at ? new Date(state.coach.at) : null;
     $('coachMeta').textContent = at && !isNaN(at) ? t('coachAt', { d: at.toLocaleString(LOCALE, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) }) : '';
   } else { $('coachOut').hidden = true; $('coachMeta').textContent = ''; }
   if (!$('coachRun').disabled) $('coachRun').textContent = t('coachRun');
+}
+/** AIトレーナーのコメント：アイコンと名前を付け、「・」の項目ごとに区切って読みやすくする */
+const TRAINER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 21v-2.2A5.3 5.3 0 0 1 10.8 13.5h2.4a5.3 5.3 0 0 1 5.3 5.3V21"/><path d="M12 13.5v3.2M10.3 16.7h3.4"/><path d="M15.2 5.2l3.3-1.7"/></svg>';
+function renderCoachText(text) {
+  const box = $('coachOut');
+  const lines = String(text).split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const items = [], intro = [];
+  lines.forEach(l => { if (/^[・•\-*]/.test(l)) items.push(l.replace(/^[・•\-*]\s*/, '')); else if (items.length) items[items.length - 1] += ' ' + l; else intro.push(l); });
+  box.innerHTML = `<div class="coach-head"><span class="coach-ava">${TRAINER_SVG}</span><div><b>${esc(t('trainerName'))}</b><span id="coachMeta2"></span></div></div>` +
+    `<div class="coach-bubble">${intro.map(p => `<p>${esc(p)}</p>`).join('')}` +
+    (items.length ? `<ul class="coach-list">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '') + `</div>`;
 }
 /** AIコーチに送る要約（数値のみ。食品名や写真は送らない） */
 function coachPayload() {
@@ -3510,7 +3604,7 @@ function renderOnboarding() {
   $('obNext').textContent = t(next);
   let h = '';
   if (step === 'welcome') {
-    h = `<div class="ob-hero">BURN!!</div><h1 id="obTitle">${esc(t('obWelcomeT'))}</h1><p>${esc(t('obWelcomeP'))}</p>`;
+    h = `<div class="ob-hero">BURRRN!!!</div><h1 id="obTitle">${esc(t('obWelcomeT'))}</h1><p>${esc(t('obWelcomeP'))}</p>`;
   } else if (step === 'purpose') {
     h = `<h1 id="obTitle">${esc(t('obPurposeT'))}</h1><p>${esc(t('obPurposeP'))}</p>` +
       ['cut', 'contest', 'bulk'].map(g => `<button type="button" class="ob-choice${ob.goal === g ? ' on' : ''}" data-g="${g}" aria-pressed="${ob.goal === g}"><b>${esc(M.gTypes[g])}</b><span>${esc(t('obDesc_' + g))}</span></button>`).join('') +
