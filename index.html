@@ -568,6 +568,36 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .nut-row input{padding:10px 10px;font-size:18px}
   .food-form-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
   .food-form-head h2{margin:0}
+  /* この日の記録（食事）：Meal ごとの1行・今のMealだけ開く */
+  .log-panel h2{margin-bottom:4px}
+  .empty.small{padding:14px 0 6px;font-size:13px}
+  .meal-grp{border-top:1px solid var(--line)}
+  .meal-grp:first-child{border-top:0}
+  .meal-grp .cat-h{width:100%;border:0;background:none;padding:12px 0;margin:0;font:inherit;display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:14px;font-weight:700;text-align:left}
+  .meal-grp .cat-h small{font-size:12px;color:var(--muted);font-weight:500;margin-left:8px}
+  .meal-grp .cat-h b{font-family:var(--f-num);font-size:16px;font-weight:600}
+  .meal-grp .cat-h > span:last-child{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+  .meal-grp .cat-h > span:last-child b{color:var(--text)}
+  .meal-grp .chev{width:8px;height:8px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg);margin:-3px 2px 0 6px;transition:transform .2s}
+  .meal-grp.open .chev{transform:rotate(-135deg);margin-top:3px}
+  .meal-grp.cur .chev{visibility:hidden}
+  .meal-grp.cur .cat-h{color:var(--ink)}
+  .meal-grp.cur .cat-h > span:first-child::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--volt);box-shadow:0 0 0 2px var(--ink);margin-right:8px;vertical-align:2px}
+  .meal-grp:not(.open) .list{display:none}
+  .meal-grp .list{margin:0 0 8px}
+  /* 手応え */
+  .btn.ok{background:var(--volt) !important;color:var(--ink) !important;animation:okPop .35s cubic-bezier(.2,.9,.3,1.4)}
+  @keyframes okPop{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+  .btn.shake{animation:shake .38s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+  .just-added{animation:rowIn .45s cubic-bezier(.2,.8,.2,1),rowGlow 1.3s ease-out}
+  @keyframes rowIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes rowGlow{0%,35%{background:rgba(212,242,90,.45)}100%{background:transparent}}
+  li.just-added{border-radius:10px}
+  .hero-num.bump{animation:bump .5s ease-out}
+  @keyframes bump{0%{transform:none}30%{transform:scale(1.04)}100%{transform:none}}
+  .hero-num{transform-origin:left bottom}
+  @media (prefers-reduced-motion: reduce){.just-added{animation:rowGlow 1.3s ease-out}.btn.ok{animation:none}.hero-num.bump{animation:none}}
 </style>
 </head>
 <body>
@@ -623,6 +653,11 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
     </div>
 
     <div class="body">
+      <!-- この日の記録：Meal 1 から番号順に下へ。新しく入れたものは入力欄のすぐ上に出る -->
+      <div class="panel log-panel">
+        <h2 data-i18n="dayRecords">この日の記録</h2>
+        <div id="foodList"></div>
+      </div>
       <div class="panel">
         <h2 data-i18n="addFood">食品を追加</h2>
         <!-- どの食事に入れるか：チップで選ぶ（自由入力・お気に入り・写真のどれにも使う） -->
@@ -644,15 +679,16 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <button class="btn" type="button" id="fAdd" data-i18n="addBtn">追加する</button>
 
         <!-- 2. お気に入りから -->
-        <div class="sub-block">
-          <div class="sub-head"><b data-i18n="favorites">お気に入りから追加</b><button class="link-btn" type="button" id="favEditBtn" data-i18n="favEdit">編集</button></div>
+        <details class="ai-box fold" id="favFold">
+          <summary><b class="ai-sum" data-i18n="favorites">お気に入りから追加</b><span class="fold-meta" id="favCount"></span></summary>
+          <div class="sub-head" style="margin-top:10px"><span></span><button class="link-btn" type="button" id="favEditBtn" data-i18n="favEdit">編集</button></div>
           <div class="row" style="align-items:center">
             <div><select id="favSelect" aria-label="お気に入り" data-i18n-aria="favorites"></select></div>
             <div style="flex:0 0 auto"><button class="btn small" type="button" id="favAdd" data-i18n="addBtn">追加する</button></div>
           </div>
           <p class="lead" id="favHint" style="margin-top:6px"></p>
           <div class="chips" id="favList" hidden></div>
-        </div>
+        </details>
 
         <!-- 3. 写真から（AI）：見出しをタップで開く -->
         <details class="ai-box fold" id="aiFold">
@@ -677,10 +713,6 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         </details>
       </div>
 
-      <div class="panel">
-        <h2 data-i18n="dayRecords">この日の記録</h2>
-        <div id="foodList"></div>
-      </div>
 
       <div class="panel">
         <h2 data-i18n="kcalTrend">カロリーの推移（1か月）</h2>
@@ -1272,7 +1304,7 @@ const MSG = {
     },
     // v4：レコード・ジム・目標の円・ストップウォッチ・はじめての起動
     gymDefault: 'マイジム（ホーム）', gymNew: 'ジム {n}', gymNameAria: 'ジム {n} の名前', confirmGymDel: '「{n}」を削除しますか？（記録は残ります）',
-    moreMeals: 'Mealを増やす', legParts: '部位', gymEditOpt: 'ジムを追加・編集…', ringRemainTop: 'あと', ringNoTarget: '目標未設定', pfcOtherNote: 'グレーはPFC未入力の食品', dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
+    addedShort: '追加しました', itemsCount: '{n}品', moreMeals: 'Mealを増やす', legParts: '部位', gymEditOpt: 'ジムを追加・編集…', ringRemainTop: 'あと', ringNoTarget: '目標未設定', pfcOtherNote: 'グレーはPFC未入力の食品', dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
     recWeight: '月の体重の増減', recKcal: '1日の平均カロリー', recVol: '総ボリューム（{n}日）', recCardio: '有酸素の合計',
     vsPrevShort: '前回比 {v}', jumpWeight: '体重', jumpFood: '食事', jumpTrain: 'トレーニング',
     ringTarget: '目標 kcal', ringOver: 'kcal オーバー',
@@ -1443,7 +1475,7 @@ const MSG = {
       bulk: 'เน้นเพิ่มกล้ามเนื้อโดยไม่ให้ไขมันเพิ่มมากเกินไป ตรวจว่าน้ำหนักเพิ่มประมาณ 0.25–0.5% ของน้ำหนักตัวต่อสัปดาห์หรือไม่ และวอลุ่มการเทรนเพิ่มขึ้นหรือไม่',
     },
     gymDefault: 'ยิมของฉัน (โฮม)', gymNew: 'ยิม {n}', gymNameAria: 'ชื่อยิม {n}', confirmGymDel: 'ลบ "{n}" ใช่ไหม? (บันทึกยังอยู่)',
-    moreMeals: 'เพิ่ม Meal', legParts: 'ส่วนที่เทรน', gymEditOpt: 'เพิ่ม/แก้ไขยิม…', ringRemainTop: 'เหลือ', ringNoTarget: 'ยังไม่ตั้งเป้า', pfcOtherNote: 'สีเทาคืออาหารที่ไม่ได้ใส่ PFC', dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
+    addedShort: 'เพิ่มแล้ว', itemsCount: '{n} รายการ', moreMeals: 'เพิ่ม Meal', legParts: 'ส่วนที่เทรน', gymEditOpt: 'เพิ่ม/แก้ไขยิม…', ringRemainTop: 'เหลือ', ringNoTarget: 'ยังไม่ตั้งเป้า', pfcOtherNote: 'สีเทาคืออาหารที่ไม่ได้ใส่ PFC', dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
     recWeight: 'น้ำหนักเปลี่ยนในเดือนนี้', recKcal: 'แคลอรีเฉลี่ยต่อวัน', recVol: 'วอลุ่มรวม ({n} วัน)', recCardio: 'คาร์ดิโอรวม',
     vsPrevShort: 'เทียบครั้งก่อน {v}', jumpWeight: 'น้ำหนัก', jumpFood: 'อาหาร', jumpTrain: 'เทรน',
     ringTarget: 'เป้าหมาย kcal', ringOver: 'kcal เกิน',
@@ -2365,7 +2397,6 @@ function renderFood() {
   const total = items.reduce((s, it) => s + it.kcal, 0);
   const sub = Object.fromEntries(CAT_KEYS.map(k => [k, 0]));
   items.forEach(it => { sub[it.cat] += it.kcal; });
-  $('fTotal').textContent = fmtInt(total);
   const usedCats = CAT_KEYS.filter(k => sub[k] > 0);
   $('subtotals').innerHTML = usedCats.map(k => `<div>${esc(CAT_LABEL[k])}<b>${fmtInt(sub[k])}</b></div>`).join('');
   $('subtotals').hidden = !usedCats.length;
@@ -2422,18 +2453,24 @@ function renderFood() {
     (kOther > 0 && !over ? `<div class="note"><i></i>${esc(t('pfcOtherNote'))}</div>` : '') +
     (!pTarget ? `<div class="note">${esc(t('proteinNoWeight'))}</div>` : '');
 
-  // その日の記録（区分ごと）
+  // その日の記録（区分ごと）。今選んでいるMealだけ品目を見せ、他は「Meal 1・3品・650 kcal」の1行にたたむ
+  if (!$('fCat').dataset.touched) $('fCat').value = nextMealCat();
+  const selCat = $('fCat').value;
+  if (mealOpenFor !== selCat + foodDate) { mealOpen = new Set(); mealOpenFor = selCat + foodDate; }
   const list = $('foodList');
   list.innerHTML = '';
-  if (!items.length) list.innerHTML = `<div class="empty">${t('noDayRecords')}</div>`;
+  if (!items.length) list.innerHTML = `<div class="empty small">${t('noDayRecords')}</div>`;
   for (const k of CAT_KEYS) {
     const catItems = items.filter(it => it.cat === k);
     if (!catItems.length) continue;
-    const h = document.createElement('div'); h.className = 'cat-h';
-    h.innerHTML = `<span>${esc(CAT_LABEL[k])}</span><span>${fmtInt(sub[k])} kcal</span>`;
+    const open = k === selCat || mealOpen.has(k);
+    const grp = document.createElement('div'); grp.className = 'meal-grp' + (open ? ' open' : '') + (k === selCat ? ' cur' : '');
+    const h = document.createElement('button'); h.type = 'button'; h.className = 'cat-h'; h.setAttribute('aria-expanded', String(open));
+    h.innerHTML = `<span>${esc(CAT_LABEL[k])}<small>${esc(t('itemsCount', { n: catItems.length }))}</small></span><span><b data-sub="${k}">${fmtInt(sub[k])}</b> kcal<i class="chev" aria-hidden="true"></i></span>`;
+    h.onclick = () => { if (k === selCat) return; if (mealOpen.has(k)) mealOpen.delete(k); else mealOpen.add(k); renderFood(); };
     const ul = document.createElement('ul'); ul.className = 'list';
     for (const it of catItems) {
-      const li = document.createElement('li');
+      const li = document.createElement('li'); li.dataset.id = it.id;
       const g = document.createElement('div'); g.className = 'grow';
       const n = document.createElement('div'); n.className = 'name'; n.textContent = it.name;
       const m = document.createElement('div'); m.className = 'muted';
@@ -2444,12 +2481,56 @@ function renderFood() {
       del.onclick = () => deleteFood(it.id);
       li.append(g, del); ul.appendChild(li);
     }
-    list.append(h, ul);
+    grp.append(h, ul); list.appendChild(grp);
   }
-  if (!$('fCat').dataset.touched) $('fCat').value = nextMealCat();
+  $('favCount').textContent = state.favorites.length ? String(state.favorites.length) : '';
+  // 合計の数字は、増えたときだけカウントアップ
+  countUp($('fTotal'), lastFoodTotal && lastFoodTotal.d === foodDate ? lastFoodTotal.v : null, total);
+  lastFoodTotal = { d: foodDate, v: total };
   renderMealPick();
   renderFavorites();
   renderKcalChart();
+}
+
+let mealOpen = new Set(), mealOpenFor = '', lastFoodTotal = null, lastTrVol = null;
+
+/* =========================================================
+   押したときの手応え：ボタンが「✓」に変わる、入った行が下から入って光る、数字がカウントアップ、失敗は揺れる
+   ========================================================= */
+const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function btnSuccess(btn) {
+  if (!btn) return;
+  clearTimeout(btn._okT);
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  if (!btn.style.width) btn.style.width = btn.offsetWidth + 'px'; // 文字が変わっても幅を動かさない
+  btn.classList.remove('ok'); void btn.offsetWidth; btn.classList.add('ok');
+  btn.textContent = btn.offsetWidth < 160 ? '✓' : '✓ ' + t('addedShort');
+  btn._okT = setTimeout(() => { btn.classList.remove('ok'); btn.textContent = btn.dataset.label; delete btn.dataset.label; btn.style.width = ''; }, 900);
+}
+function btnFail(btn) {
+  if (!btn || reduceMotion()) return;
+  btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
+  setTimeout(() => btn.classList.remove('shake'), 400);
+}
+/** 追加した行を光らせる。画面の外なら、短い通知も出す */
+function flashRow(el, fallbackMsg) {
+  if (!el) { if (fallbackMsg) toast(fallbackMsg); return; }
+  el.classList.remove('just-added'); void el.offsetWidth; el.classList.add('just-added');
+  setTimeout(() => el.classList.remove('just-added'), 1300);
+  const r = el.getBoundingClientRect();
+  if (fallbackMsg && (r.bottom < 0 || r.top > innerHeight)) toast(fallbackMsg);
+}
+function countUp(el, from, to) {
+  if (from === null || from === undefined || to <= from || reduceMotion()) { el.textContent = fmtInt(to); return; }
+  cancelAnimationFrame(el._cu);
+  const t0 = performance.now(), dur = 550;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmtInt(from + (to - from) * e);
+    if (k < 1) el._cu = requestAnimationFrame(step);
+  };
+  el._cu = requestAnimationFrame(step);
+  const num = el.closest('.hero-num'); if (num) { num.classList.remove('bump'); void num.offsetWidth; num.classList.add('bump'); }
 }
 
 /* カロリーの推移（直近30日・棒グラフ） */
@@ -2489,7 +2570,7 @@ function renderFavorites() {
     const chip = document.createElement('div'); chip.className = 'chip';
     const b = document.createElement('button'); b.type = 'button'; b.textContent = f.name;
     const kc = document.createElement('span'); kc.className = 'num'; kc.textContent = fmtInt(f.kcal); b.appendChild(kc);
-    b.onclick = () => addFoodItem({ ...f, cat: $('fCat').value });
+    b.onclick = () => addFoodItem({ ...f, cat: $('fCat').value }, b);
     const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×';
     x.setAttribute('aria-label', t('favRemoveAria', { n: f.name }));
     x.onclick = () => {
@@ -2501,14 +2582,15 @@ function renderFavorites() {
   }
   $('favEditBtn').hidden = !state.favorites.length;
 }
-function addFoodItem({ name, kcal, cat, p = null, f = null, c = null }) {
+function addFoodItem({ name, kcal, cat, p = null, f = null, c = null }, btn) {
   if (!state.foods[foodDate]) state.foods[foodDate] = [];
-  state.foods[foodDate].push({ id: uid(), name, kcal, cat, p, f, c });
+  const id = uid();
+  state.foods[foodDate].push({ id, name, kcal, cat, p, f, c });
   saveState();
   $('fCat').dataset.touched = '';
   renderFood();
-  haptic();
-  toast(t('foodAdded', { c: CAT_LABEL[cat], n: name }));
+  haptic(); btnSuccess(btn);
+  flashRow($('foodList').querySelector(`li[data-id="${id}"]`), t('foodAdded', { c: CAT_LABEL[cat], n: name }));
 }
 function addFoodFromForm() {
   const name = $('fName').value.trim();
@@ -2528,10 +2610,10 @@ function addFoodFromForm() {
     if (isNaN(v) || v < 0 || v > LIMIT.pfcMax) { pfcOk = false; el.classList.add('invalid'); } else { g[k] = round1(v); el.classList.remove('invalid'); }
   }
   $('fPfcErr').textContent = pfcOk ? '' : t('errPfc');
-  if (!ok || !pfcOk) return;
+  if (!ok || !pfcOk) { btnFail($('fAdd')); return; }
   const cat = $('fCat').value, k = Math.round(kcal);
   if ($('fFav').checked && !state.favorites.some(f => f.name === name && f.kcal === k)) state.favorites.push({ id: uid(), name, kcal: k, cat, ...g });
-  addFoodItem({ name, kcal: k, cat, ...g });
+  addFoodItem({ name, kcal: k, cat, ...g }, $('fAdd'));
   ['fName', 'fKcal', 'fP', 'fF', 'fC'].forEach(id => { $(id).value = ''; });
   $('fFav').checked = false;
   clearAi();
@@ -2569,11 +2651,11 @@ $('mealPick').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.more) { mealExtra = Math.min(8, $('mealPick').querySelectorAll('[data-cat]').length); renderMealPick(); const l = $('mealPick'); l.scrollTo({ left: l.scrollWidth, behavior: 'smooth' }); return; }
   $('fCat').value = b.dataset.cat; $('fCat').dataset.touched = '1';
-  tick(); renderMealPick(); renderFavorites();
+  tick(); renderFood();
 });
 $('favAdd').addEventListener('click', () => {
   const f = state.favorites.find(v => v.id === $('favSelect').value);
-  if (f) addFoodItem({ ...f, cat: $('fCat').value });
+  if (f) addFoodItem({ ...f, cat: $('fCat').value }, $('favAdd')); else btnFail($('favAdd'));
 });
 $('favEditBtn').addEventListener('click', () => {
   const box = $('favList'); box.hidden = !box.hidden;
@@ -2800,7 +2882,9 @@ function renderTraining() {
   $('tNext').disabled = trDate >= today;
   const items = trItems();
   const strength = items.filter(it => it.part !== 'cardio'), cardio = items.filter(it => it.part === 'cardio');
-  $('tVolume').textContent = fmtInt(dayVolume(items));
+  const vNow = dayVolume(items);
+  countUp($('tVolume'), lastTrVol && lastTrVol.d === trDate ? lastTrVol.v : null, vNow);
+  lastTrVol = { d: trDate, v: vNow };
   $('tHeroSub').textContent = t('tHeroSub', { n: new Set(strength.map(it => it.ex)).size, s: strength.length, m: fmtNum(cardio.reduce((s, it) => s + it.min, 0)) });
 
   // 種目ごとのカードを右へ並べる。いま記録中の種目以外はたたむ（タップで開く）
@@ -2831,7 +2915,7 @@ function renderTraining() {
     if (gyms.length) el.querySelector('.ex-gym').textContent = gyms.join(M.sep); else el.querySelector('.ex-gym').remove();
     const ul = el.querySelector('.tr-sets');
     g.items.forEach((it, i) => {
-      const li = document.createElement('li');
+      const li = document.createElement('li'); li.dataset.id = it.id;
       li.innerHTML = `<span class="no">${i + 1}</span><span class="grow"></span><button type="button" class="x-btn" aria-label="${esc(t('delSetAria'))}">×</button>`;
       li.querySelector('.grow').textContent = isCardio ? fmtCardio(it).replace(M.machines[it.machine] + ' ', '') : fmtSet(it);
       li.querySelector('button').onclick = () => deleteTraining(it.id);
@@ -2943,31 +3027,33 @@ function addSet() {
   if (!ex) ok = setErr('trEx', t('errEx')) && ok; else setErr('trEx', '');
   const w = checkNum('trW', { min: 0, max: LIMIT.liftMax, unit: 'kg', label: t('lWeightLift') });
   const r = checkNum('trR', { min: 1, max: LIMIT.repMax, unit: t('uRep'), label: t('lReps'), integer: true });
-  if (!ok || isNaN(w) || isNaN(r)) return;
+  if (!ok || isNaN(w) || isNaN(r)) { btnFail($('trAddSet')); return; }
   if (!state.training[trDate]) state.training[trDate] = [];
-  state.training[trDate].push({ id: uid(), part: trPart, ex: ex.slice(0, 40), w: Math.round(w * 100) / 100, r, gym: state.gymSel });
+  const newId = uid();
+  state.training[trDate].push({ id: newId, part: trPart, ex: ex.slice(0, 40), w: Math.round(w * 100) / 100, r, gym: state.gymSel });
   const key = 'ex:' + ex.slice(0, 40);
   if (exKeyNow !== key) exOpen.delete(key); // 新しい種目を始めたら、前の種目はたたむ
   exKeyNow = key;
   saveState();
   renderTraining();
-  haptic();
-  toast(t('setAdded', { ex, w: fmtNum(w), r }));
+  haptic(); btnSuccess($('trAddSet'));
+  flashRow($('trList').querySelector(`li[data-id="${newId}"]`), t('setAdded', { ex, w: fmtNum(w), r }));
   $('trR').focus(); // 同じ種目・重量で次のセットを入れやすいよう、回数欄に戻る
 }
 function addCardio() {
   const min = checkNum('cMin', { min: 1, max: 300, unit: t('uMin'), label: t('lMin') });
   const incline = cardioMachine === 'stairs' ? null : checkNum('cIncline', { min: 0, max: 40, unit: '%', label: t('lIncline'), optional: true });
   const level = checkNum('cLevel', { min: 0, max: 50, label: t('lLevel'), optional: true });
-  if ([min, incline, level].some(v => v !== null && isNaN(v))) return;
+  if ([min, incline, level].some(v => v !== null && isNaN(v))) { btnFail($('cAdd')); return; }
   if (!state.training[trDate]) state.training[trDate] = [];
-  state.training[trDate].push({ id: uid(), part: 'cardio', machine: cardioMachine, min: round1(min), incline: incline === null ? null : round1(incline), level: level === null ? null : round1(level), gym: state.gymSel });
+  const newId = uid();
+  state.training[trDate].push({ id: newId, part: 'cardio', machine: cardioMachine, min: round1(min), incline: incline === null ? null : round1(incline), level: level === null ? null : round1(level), gym: state.gymSel });
   exKeyNow = 'cardio:' + cardioMachine;
   saveState();
   ['cMin', 'cIncline', 'cLevel'].forEach(id => { $(id).value = ''; });
   renderTraining();
-  haptic();
-  toast(t('cardioAdded'));
+  haptic(); btnSuccess($('cAdd'));
+  flashRow($('trList').querySelector(`li[data-id="${newId}"]`), t('cardioAdded'));
 }
 function deleteTraining(id) {
   const arr = trItems(), idx = arr.findIndex(it => it.id === id);
