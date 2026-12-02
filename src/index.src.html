@@ -374,7 +374,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .stat-row{background:#fff;padding:11px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
   .stat-row span:first-child{color:var(--muted);font-size:13px;flex:0 0 auto}
   .stat-row b{font-weight:600;text-align:right;font-size:14px}
-  .coach-out{margin-top:14px;font-size:14.5px;line-height:1.75}
+  .coach-pop{margin-top:12px;font-size:14.5px;line-height:1.75}
   .hero-num.text{font-family:var(--f-body);font-size:30px;font-weight:700;line-height:1.2}
   /* ---------- v4：目標カロリーの円・体重記録ボタン・トレーニング・レコード・設定・はじめての起動 ---------- */
   .kcal-row{display:flex;align-items:center;gap:14px}
@@ -620,13 +620,49 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .slide-seg button{position:relative;z-index:1;transition:color .2s}
   .slide-seg button.on{background:transparent}
   .chart-wrap{overflow:hidden}
+  .part-legend .tags{gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .rec-legend .part-legend .tags i{width:auto;height:auto;border-radius:6px;line-height:20px;min-width:20px;text-align:center;padding:0 4px;display:inline-block}
+  .hero-link{color:rgba(255,255,255,.7);text-align:left;font-size:13.5px;line-height:1.6;padding:0}
+  .coach-top{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
+  .coach-top .lead{margin-bottom:0}
+  .coach-ava-btn{flex:0 0 auto;width:56px;height:56px;border-radius:50%;border:0;background:var(--ink);color:var(--volt);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2.5px var(--volt),0 6px 16px rgba(22,28,54,.25);position:relative;transition:transform .12s;margin-top:-4px}
+  .coach-ava-btn svg{width:28px;height:28px}
+  .coach-ava-btn:active{transform:scale(.93)}
+  .coach-ava-btn.fresh::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--volt);animation:avaPulse 1.8s ease-out infinite}
+  .coach-ava-btn.busy::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2.5px solid transparent;border-top-color:var(--volt);border-right-color:var(--volt);animation:spin .9s linear infinite}
+  @keyframes avaPulse{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .coach-pop .coach-bubble{margin-left:0;border-radius:16px 4px 16px 16px}
+  .coach-pop .coach-bubble::before{content:"";position:absolute;right:22px;top:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--field)}
+  .coach-pop.pop{animation:coachPop .38s cubic-bezier(.2,.9,.3,1.25);transform-origin:right top}
+  @keyframes coachPop{from{opacity:0;transform:translateY(-8px) scale(.92)}to{opacity:1;transform:none}}
+  .coach-bubble.loading{display:flex;align-items:center;gap:10px;color:var(--muted)}
+  .dots{display:inline-flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--ink);animation:dot 1s infinite}
+  .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+  @keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  .coach-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){.coach-ava-btn.fresh::after{animation:none}.coach-pop.pop{animation:none}}
+  .btn.add-open{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 12px;min-height:56px;font-size:16px;border-radius:16px}
+  .btn.add-open span:first-child{font-size:20px;line-height:1}
+  .sheet[hidden],.sheet-back[hidden]{display:none}
+  .sheet-back{position:fixed;inset:0;z-index:74;background:rgba(22,28,54,.45);opacity:0;transition:opacity .28s}
+  .sheet-back.open{opacity:1}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:75;max-width:640px;margin:0 auto;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(22,28,54,.25);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
+  .sheet.open{transform:translateY(0)}
+  .sheet-head{position:relative;display:flex;align-items:center;justify-content:space-between;padding:18px 16px 8px;touch-action:none}
+  .sheet-head h2{margin:0}
+  .sheet-grab{position:absolute;left:50%;top:7px;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:var(--line)}
+  .sheet-x{width:40px;height:40px;border-radius:50%;border:0;background:var(--field);font-size:22px;line-height:1;color:var(--muted)}
+  .sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 16px calc(env(safe-area-inset-bottom) + 20px)}
+  .sheet-body .meal-pick{margin-top:2px}
+  @media (prefers-reduced-motion: reduce){.sheet,.sheet-back{transition:none}}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="brand">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.2 1.5 1.8 2.5 2C12 8 11.5 5.5 12 3z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M12 10l1.5-2"/></svg>
     <span class="brand-name">BURRRN!!!</span>
   </div>
   <button type="button" class="hdr-btn" id="hdrSettings" aria-label="設定" data-i18n-aria="navSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -680,61 +716,8 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <h2 data-i18n="dayRecords">この日の記録</h2>
         <div id="foodList"></div>
       </div>
-      <div class="panel">
-        <h2 data-i18n="addFood">食品を追加</h2>
-        <!-- どの食事に入れるか：チップで選ぶ（自由入力・お気に入り・写真のどれにも使う） -->
-        <div class="meal-pick" id="mealPick" role="group" aria-label="区分" data-i18n-aria="category"></div>
-        <select id="fCat" hidden aria-hidden="true" tabindex="-1"></select>
-        <!-- 1. 自由入力 -->
-        <input type="text" id="fName" maxlength="50" placeholder="食品名（例：ソイプロテイン）" data-i18n-ph="foodNamePh2" aria-label="食品名" data-i18n-aria="foodName">
-        <div class="err" id="fNameErr"></div>
-        <!-- カロリーとPFCを1行に（PFCは任意） -->
-        <div class="nut-row">
-          <div><label for="fKcal">kcal</label><input type="number" id="fKcal" inputmode="numeric" min="0" max="5000" placeholder="150" aria-label="カロリー（kcal）" data-i18n-aria="kcalLabel"></div>
-          <div><label for="fP"><span class="pfc-dot p"></span>P</label><input type="number" id="fP" inputmode="decimal" step="0.1" min="0" placeholder="g" aria-label="P たんぱく質" data-i18n-aria="pLabel"></div>
-          <div><label for="fF"><span class="pfc-dot f"></span>F</label><input type="number" id="fF" inputmode="decimal" step="0.1" min="0" placeholder="g" aria-label="F 脂質" data-i18n-aria="fLabel"></div>
-          <div><label for="fC"><span class="pfc-dot c"></span>C</label><input type="number" id="fC" inputmode="decimal" step="0.1" min="0" placeholder="g" aria-label="C 炭水化物" data-i18n-aria="cLabel"></div>
-        </div>
-        <div class="err" id="fKcalErr"></div>
-        <div class="err" id="fPfcErr"></div>
-        <label class="check"><input type="checkbox" id="fFav"> <span data-i18n="alsoFav">お気に入りにも保存する</span></label>
-        <button class="btn" type="button" id="fAdd" data-i18n="addBtn">追加する</button>
-
-        <!-- 2. お気に入りから -->
-        <details class="ai-box fold" id="favFold">
-          <summary><b class="ai-sum" data-i18n="favorites">お気に入りから追加</b><span class="fold-meta" id="favCount"></span></summary>
-          <div class="sub-head" style="margin-top:10px"><span></span><button class="link-btn" type="button" id="favEditBtn" data-i18n="favEdit">編集</button></div>
-          <div class="row" style="align-items:center">
-            <div><select id="favSelect" aria-label="お気に入り" data-i18n-aria="favorites"></select></div>
-            <div style="flex:0 0 auto"><button class="btn small" type="button" id="favAdd" data-i18n="addBtn">追加する</button></div>
-          </div>
-          <p class="lead" id="favHint" style="margin-top:6px"></p>
-          <div class="chips" id="favList" hidden></div>
-        </details>
-
-        <!-- 3. 写真から（AI）：見出しをタップで開く -->
-        <details class="ai-box fold" id="aiFold">
-          <summary><b class="ai-sum" data-i18n="aiTitle">写真からカロリーを推定</b><span class="fold-meta">AI</span></summary>
-          <div class="ai-photo-row">
-            <div class="photo-prev" id="photoPrevBox" hidden>
-              <img id="photoPreview" alt="">
-              <button type="button" class="photo-clear" id="photoClear" aria-label="写真を外す" data-i18n-aria="photoClearAria">×</button>
-            </div>
-            <button type="button" class="photo-btn" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="aiCamera">カメラで撮影</span></button>
-            <button type="button" class="photo-btn" id="libBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg><span data-i18n="aiLibrary">ライブラリ</span></button>
-          </div>
-          <!-- capture="environment"：スマホの背面カメラをすぐ起動する -->
-          <input type="file" id="photoCam" accept="image/*" capture="environment" hidden>
-          <input type="file" id="photoLib" accept="image/*" hidden>
-          <label for="aiName" data-i18n="aiNameLabel">料理名（任意・入れると精度が上がります）</label>
-          <input type="text" id="aiName" maxlength="50" placeholder="ガパオライス 大盛り" data-i18n-ph="aiNamePh">
-          <div class="muted" id="aiHint" style="margin-top:8px"></div>
-          <button class="btn" type="button" id="aiRun" style="margin-top:10px"></button>
-          <div class="ai-foot"><button class="link-btn" type="button" id="openAi" data-i18n="aiSettings">AIの設定</button></div>
-          <div id="aiResult"></div>
-        </details>
-      </div>
-
+      <!-- 食品の追加：ボタンを押すと下から入力シートが開く -->
+      <button class="btn add-open" type="button" id="fOpen" aria-haspopup="dialog" aria-controls="foodSheet"><span aria-hidden="true">＋</span> <span data-i18n="addFood">食品を追加</span></button>
 
       <div class="panel">
         <h2 data-i18n="kcalTrend">カロリーの推移（1か月）</h2>
@@ -928,11 +911,14 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 
     <div class="body">
       <div class="panel">
-        <h2 data-i18n="coachTitle">AIパーソナルコーチ</h2>
-        <p class="lead" data-i18n="coachLead">体重・食事・トレーニングの記録（数値の要約のみ）をGeminiに送り、コーチのコメントをもらいます。</p>
-        <button class="btn" type="button" id="coachRun"></button>
-        <div class="coach-out" id="coachOut" hidden></div>
-        <div class="muted" id="coachMeta" style="margin-top:6px"></div>
+        <div class="coach-top">
+          <div>
+            <h2 data-i18n="coachTitle">パーソナルトレーナー</h2>
+            <p class="lead" data-i18n="coachLead">右のアイコンをタップすると、記録（数値の要約のみ）をもとにトレーナーがコメントします。</p>
+          </div>
+          <button type="button" class="coach-ava-btn" id="coachRun" aria-expanded="false" aria-controls="coachOut"></button>
+        </div>
+        <div class="coach-pop" id="coachOut" hidden></div>
       </div>
 
       <div class="panel">
@@ -940,18 +926,6 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <div class="stat-list" id="statList"></div>
       </div>
 
-      <div class="panel">
-        <h2 data-i18n="contestTitle">ボディビル大会</h2>
-        <p class="lead" data-i18n="contestLead">大会日を設定すると、残り日数と、目標体重までに必要な1週間あたりのペースを表示します。</p>
-        <div class="row" style="align-items:center">
-          <div><input type="date" id="contestDate" aria-label="大会日" data-i18n-aria="contestDateAria"></div>
-          <div style="flex:0 0 auto;display:flex;gap:6px">
-            <button class="btn small" type="button" id="contestSave" data-i18n="set">設定</button>
-            <button class="btn small sub" type="button" id="contestClear" data-i18n="clear">解除</button>
-          </div>
-        </div>
-        <div class="err" id="contestDateErr"></div>
-      </div>
     </div>
   </section>
 
@@ -982,7 +956,17 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
           </div>
         </div>
         <div class="err" id="goalErr"></div>
-        <p class="lead" style="margin-top:8px" data-i18n="contestHint">大会日は「評価」タブで設定します。</p>
+        <!-- 完了予定日（目的がコンテスト調整のときは「コンテスト日程」） -->
+        <label for="contestDate" id="contestLabel">完了予定日</label>
+        <div class="row" style="align-items:center">
+          <div><input type="date" id="contestDate"></div>
+          <div style="flex:0 0 auto;display:flex;gap:6px">
+            <button class="btn small" type="button" id="contestSave" data-i18n="set">設定</button>
+            <button class="btn small sub" type="button" id="contestClear" data-i18n="clear">解除</button>
+          </div>
+        </div>
+        <div class="err" id="contestDateErr"></div>
+        <p class="lead" style="margin-top:6px" id="contestLead2"></p>
       </details>
 
       <details class="panel fold" id="foldBmr">
@@ -1153,6 +1137,69 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 </div>
 
 <!-- はじめての起動：目的・体の情報を入れて、使い方を説明する -->
+<!-- 食品を追加（下から出る入力シート） -->
+<div class="sheet-back" id="foodSheetBack" hidden></div>
+<div class="sheet" id="foodSheet" role="dialog" aria-modal="true" aria-labelledby="foodSheetTitle" hidden>
+  <div class="sheet-head" id="foodSheetHead">
+    <span class="sheet-grab" aria-hidden="true"></span>
+    <h2 id="foodSheetTitle" data-i18n="addFood">食品を追加</h2>
+    <button type="button" class="sheet-x" id="foodSheetClose" aria-label="閉じる" data-i18n-aria="close">×</button>
+  </div>
+  <div class="sheet-body">
+        <!-- どの食事に入れるか：チップで選ぶ（自由入力・お気に入り・写真のどれにも使う） -->
+        <div class="meal-pick" id="mealPick" role="group" aria-label="区分" data-i18n-aria="category"></div>
+        <select id="fCat" hidden aria-hidden="true" tabindex="-1"></select>
+        <!-- 1. 自由入力 -->
+        <input type="text" id="fName" maxlength="50" placeholder="食品名（例：ソイプロテイン）" data-i18n-ph="foodNamePh2" aria-label="食品名" data-i18n-aria="foodName">
+        <div class="err" id="fNameErr"></div>
+        <!-- カロリーとPFCを1行に（PFCは任意） -->
+        <div class="nut-row">
+          <div><label for="fKcal">kcal</label><input type="number" id="fKcal" inputmode="numeric" min="0" max="5000" placeholder="150" aria-label="カロリー（kcal）" data-i18n-aria="kcalLabel"></div>
+          <div><label for="fP"><span class="pfc-dot p"></span>P</label><input type="number" id="fP" inputmode="decimal" step="0.1" min="0" placeholder="g" aria-label="P たんぱく質" data-i18n-aria="pLabel"></div>
+          <div><label for="fF"><span class="pfc-dot f"></span>F</label><input type="number" id="fF" inputmode="decimal" step="0.1" min="0" placeholder="g" aria-label="F 脂質" data-i18n-aria="fLabel"></div>
+          <div><label for="fC"><span class="pfc-dot c"></span>C</label><input type="number" id="fC" inputmode="decimal" step="0.1" min="0" placeholder="g" aria-label="C 炭水化物" data-i18n-aria="cLabel"></div>
+        </div>
+        <div class="err" id="fKcalErr"></div>
+        <div class="err" id="fPfcErr"></div>
+        <label class="check"><input type="checkbox" id="fFav"> <span data-i18n="alsoFav">お気に入りにも保存する</span></label>
+        <button class="btn" type="button" id="fAdd" data-i18n="addBtn">追加する</button>
+
+        <!-- 2. お気に入りから -->
+        <details class="ai-box fold" id="favFold">
+          <summary><b class="ai-sum" data-i18n="favorites">お気に入りから追加</b><span class="fold-meta" id="favCount"></span></summary>
+          <div class="sub-head" style="margin-top:10px"><span></span><button class="link-btn" type="button" id="favEditBtn" data-i18n="favEdit">編集</button></div>
+          <div class="row" style="align-items:center">
+            <div><select id="favSelect" aria-label="お気に入り" data-i18n-aria="favorites"></select></div>
+            <div style="flex:0 0 auto"><button class="btn small" type="button" id="favAdd" data-i18n="addBtn">追加する</button></div>
+          </div>
+          <p class="lead" id="favHint" style="margin-top:6px"></p>
+          <div class="chips" id="favList" hidden></div>
+        </details>
+
+        <!-- 3. 写真から（AI）：見出しをタップで開く -->
+        <details class="ai-box fold" id="aiFold">
+          <summary><b class="ai-sum" data-i18n="aiTitle">写真からカロリーを推定</b><span class="fold-meta">AI</span></summary>
+          <div class="ai-photo-row">
+            <div class="photo-prev" id="photoPrevBox" hidden>
+              <img id="photoPreview" alt="">
+              <button type="button" class="photo-clear" id="photoClear" aria-label="写真を外す" data-i18n-aria="photoClearAria">×</button>
+            </div>
+            <button type="button" class="photo-btn" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="aiCamera">カメラで撮影</span></button>
+            <button type="button" class="photo-btn" id="libBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg><span data-i18n="aiLibrary">ライブラリ</span></button>
+          </div>
+          <!-- capture="environment"：スマホの背面カメラをすぐ起動する -->
+          <input type="file" id="photoCam" accept="image/*" capture="environment" hidden>
+          <input type="file" id="photoLib" accept="image/*" hidden>
+          <label for="aiName" data-i18n="aiNameLabel">料理名（任意・入れると精度が上がります）</label>
+          <input type="text" id="aiName" maxlength="50" placeholder="ガパオライス 大盛り" data-i18n-ph="aiNamePh">
+          <div class="muted" id="aiHint" style="margin-top:8px"></div>
+          <button class="btn" type="button" id="aiRun" style="margin-top:10px"></button>
+          <div class="ai-foot"><button class="link-btn" type="button" id="openAi" data-i18n="aiSettings">AIの設定</button></div>
+          <div id="aiResult"></div>
+        </details>
+        </div>
+</div>
+
 <div class="onboard" id="onboard" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle">
   <div class="ob-inner">
     <div class="ob-top"><div class="ob-dots" id="obDots"></div><button type="button" class="link-btn ob-skip" id="obSkip" data-i18n="obSkip">スキップ</button></div>
@@ -1241,8 +1288,8 @@ const STATIC_TH = {
   exercise: 'ท่า', exercisePh: 'Bench Press', liftKg: 'น้ำหนัก (kg)', reps: 'จำนวนครั้ง (REP)', addSet: 'เพิ่มเซ็ต',
   machine: 'เครื่อง', treadmill: 'ลู่วิ่ง', stairs: 'เครื่องขึ้นบันได', minutes: 'เวลา (นาที)', incline: 'ความชัน (%)',
   addCardio: 'เพิ่มคาร์ดิโอ', dayTraining: 'การเทรนของวันนี้', trCalendar: 'ปฏิทินการเทรน',
-  trCalLead: 'แตะวันที่เพื่อดูการเทรนของวันนั้น', coachTitle: 'โค้ชส่วนตัว AI',
-  coachLead: 'ส่งสรุปบันทึกน้ำหนัก อาหาร และการเทรน (เฉพาะตัวเลข) ไปยัง Gemini เพื่อขอคำแนะนำจากโค้ช',
+  trCalLead: 'แตะวันที่เพื่อดูการเทรนของวันนั้น', coachTitle: 'เทรนเนอร์ส่วนตัว',
+  coachLead: 'แตะไอคอนด้านขวา เทรนเนอร์จะให้คำแนะนำจากบันทึกของคุณ (ส่งเฉพาะสรุปตัวเลข)',
   weekStats: 'สรุป 7 วันล่าสุด', contestTitle: 'การแข่งขันเพาะกาย',
   contestLead: 'ตั้งวันแข่งแล้วจะแสดงจำนวนวันที่เหลือ และอัตราที่ต้องเปลี่ยนน้ำหนักต่อสัปดาห์เพื่อให้ถึงน้ำหนักเป้าหมาย',
   contestDateAria: 'วันแข่ง', goalTitle: 'เป้าหมายและน้ำหนักเป้าหมาย', purpose: 'เป้าหมาย',
@@ -1289,14 +1336,15 @@ const MSG = {
     cardioTread: '{m}分・角度 {i}%・速度 {l}', cardioStairs: '{m}分・レベル {l}',
     setDeleted: '削除しました', delSetAria: 'この記録を削除', trMonth: 'この月のトレーニング：{n}日',
     lWeightLift: '重量', lReps: '回数', lMin: '時間', lIncline: '角度', lLevel: '強度', uRep: '回', uMin: '分',
-    contestK: '大会まで', daysUnit: '日', contestToday: '今日が大会当日です', contestPast: '大会は終了しました（{d}）',
-    contestNone: '下の「ボディビル大会」で大会日を設定すると、ここに残り日数が出ます',
+    contestK: '完了予定日まで', daysUnit: '日', contestToday: '今日が完了予定日です', contestPast: '完了予定日を過ぎました（{d}）',
+    contestNone: '設定の「目的と目標体重」で完了予定日を入れると、ここに残り日数が出ます（タップで開く）',
     contestSub: '{d}／目標まで {kg}kg・必要ペース 週{pace}kg', contestSubNoGoal: '{d}／設定タブで目標体重を決めると、必要なペースが出ます',
-    errContestPast: '今日以降の日付を選んでください', contestSet: '大会日を設定しました', contestCleared: '大会日を解除しました',
+    errContestPast: '今日以降の日付を選んでください', contestSet: '日程を設定しました', contestCleared: '日程を解除しました',
     sWeight: '体重（7日平均）', sKcal: '摂取カロリー（1日平均）', sProtein: 'たんぱく質（1日平均）', sTrain: 'トレーニング', sCardio: '有酸素',
     vWeight: '{a}kg（前の7日比 {d}kg）', vWeightOnly: '{a}kg', vKcal: '{a} kcal（目標 {t}）', vKcalOnly: '{a} kcal',
     vProtein: '{a} g（目標 {t} g）', vProteinOnly: '{a} g', vTrain: '{n}日・ボリューム {v}kg', vCardio: '{m}分', noData: '記録なし',
-    coachRun: 'コーチのコメントをもらう', coachRunning: 'コメントを作っています… {s}秒', coachAt: '{d} に作成',
+    coachRefresh: '新しいコメントをもらう', contestDateLabel: 'コンテスト日程', finishDateLabel: '完了予定日', finishLead: '残り日数と、目標体重までに必要な1週間あたりのペースを「評価」に表示します。',
+    coachRun: 'トレーナーのコメントを見る', coachRunning: 'コメントを作っています… {s}秒', coachAt: '{d} に作成',
     coachNoData: '記録が少ないため、まず体重・食事・トレーニングを数日分記録してください',
     coachPrompt: (json, purpose, focus) =>
       'あなたはボディビル・フィジークの減量・コンテスト調整・増量に詳しいパーソナルコーチです。以下はユーザーの設定と記録の要約（JSON）です。' +
@@ -1461,14 +1509,15 @@ const MSG = {
     cardioTread: '{m} นาที・ชัน {i}%・ความเร็ว {l}', cardioStairs: '{m} นาที・ระดับ {l}',
     setDeleted: 'ลบแล้ว', delSetAria: 'ลบรายการนี้', trMonth: 'เดือนนี้เทรน {n} วัน',
     lWeightLift: 'น้ำหนัก', lReps: 'จำนวนครั้ง', lMin: 'เวลา', lIncline: 'ความชัน', lLevel: 'ความหนัก', uRep: 'ครั้ง', uMin: 'นาที',
-    contestK: 'เหลือถึงวันแข่ง', daysUnit: 'วัน', contestToday: 'วันนี้คือวันแข่ง', contestPast: 'การแข่งขันจบแล้ว ({d})',
-    contestNone: 'ตั้งวันแข่งในส่วน "การแข่งขันเพาะกาย" ด้านล่าง แล้วจำนวนวันที่เหลือจะแสดงที่นี่',
+    contestK: 'เหลือถึงวันที่ตั้งเป้า', daysUnit: 'วัน', contestToday: 'วันนี้คือวันที่ตั้งเป้า', contestPast: 'เลยวันที่ตั้งเป้าแล้ว ({d})',
+    contestNone: 'ใส่วันที่ตั้งเป้าใน "เป้าหมายและน้ำหนักเป้าหมาย" ในหน้าตั้งค่า แล้วจำนวนวันที่เหลือจะแสดงที่นี่ (แตะเพื่อเปิด)',
     contestSub: '{d} / เหลือ {kg} kg ถึงเป้าหมาย・ต้องเปลี่ยนสัปดาห์ละ {pace} kg', contestSubNoGoal: '{d} / ตั้งน้ำหนักเป้าหมายในแท็บตั้งค่า แล้วจะแสดงอัตราที่ต้องเปลี่ยน',
-    errContestPast: 'กรุณาเลือกวันนี้หรือหลังจากนี้', contestSet: 'ตั้งวันแข่งแล้ว', contestCleared: 'ยกเลิกวันแข่งแล้ว',
+    errContestPast: 'กรุณาเลือกวันนี้หรือหลังจากนี้', contestSet: 'ตั้งวันที่แล้ว', contestCleared: 'ยกเลิกวันที่แล้ว',
     sWeight: 'น้ำหนัก (เฉลี่ย 7 วัน)', sKcal: 'แคลอรี (เฉลี่ยต่อวัน)', sProtein: 'โปรตีน (เฉลี่ยต่อวัน)', sTrain: 'การเทรน', sCardio: 'คาร์ดิโอ',
     vWeight: '{a} kg (เทียบ 7 วันก่อน {d} kg)', vWeightOnly: '{a} kg', vKcal: '{a} kcal (เป้าหมาย {t})', vKcalOnly: '{a} kcal',
     vProtein: '{a} g (เป้าหมาย {t} g)', vProteinOnly: '{a} g', vTrain: '{n} วัน・วอลุ่ม {v} kg', vCardio: '{m} นาที', noData: 'ไม่มีข้อมูล',
-    coachRun: 'ขอคำแนะนำจากโค้ช', coachRunning: 'กำลังเขียนคำแนะนำ… {s} วินาที', coachAt: 'สร้างเมื่อ {d}',
+    coachRefresh: 'ขอคำแนะนำใหม่', contestDateLabel: 'วันประกวด', finishDateLabel: 'วันที่ตั้งเป้าว่าจะสำเร็จ', finishLead: 'หน้า "ประเมิน" จะแสดงจำนวนวันที่เหลือ และอัตราที่ต้องเปลี่ยนน้ำหนักต่อสัปดาห์',
+    coachRun: 'ดูคำแนะนำจากเทรนเนอร์', coachRunning: 'กำลังเขียนคำแนะนำ… {s} วินาที', coachAt: 'สร้างเมื่อ {d}',
     coachNoData: 'ข้อมูลยังน้อยเกินไป กรุณาบันทึกน้ำหนัก อาหาร และการเทรนสักสองสามวันก่อน',
     coachPrompt: (json, purpose, focus) =>
       'คุณเป็นโค้ชส่วนตัวที่เชี่ยวชาญการลดน้ำหนัก การปรับร่างเพื่อประกวด และการเพิ่มน้ำหนักสำหรับเพาะกายและฟิสิก ด้านล่างคือการตั้งค่าและสรุปบันทึกของผู้ใช้ (JSON) ' +
@@ -2238,7 +2287,7 @@ function renderRecord() {
     return { has: !!inner, inner };
   });
   const sel = $('calGrid').querySelector(`[data-date="${recSel}"]`); if (sel) sel.classList.add('sel');
-  $('calLegend').innerHTML = `<div class="part-legend">${PARTS.map(p => `<span><i style="background:${p.color}"></i>${esc(PART[p.key].label)}</span>`).join('')}</div>` +
+  $('calLegend').innerHTML = `<div class="part-legend"><span class="tags">${partTags(PARTS.map(p => p.key), true)}</span></div>` +
     [['k', t('legKcal')], ['v', t('legVol')], ['c', t('legCardio')]].map(([c, l]) => `<span class="m ${c}"><i style="background:currentColor"></i>${esc(l)}</span>`).join('');
   const wd = wIn.length >= 2 ? round1(wIn[wIn.length - 1] - wIn[0]) : null;
   $('recStats').innerHTML =
@@ -2631,10 +2680,49 @@ function addFoodItem({ name, kcal, cat, p = null, f = null, c = null }, btn) {
   state.foods[foodDate].push({ id, name, kcal, cat, p, f, c });
   saveState();
   $('fCat').dataset.touched = '';
-  renderFood();
-  haptic(); btnSuccess(btn);
-  flashRow($('foodList').querySelector(`li[data-id="${id}"]`), t('foodAdded', { c: CAT_LABEL[cat], n: name }));
+  haptic();
+  // シートを閉じてから、記録に入った行を光らせる（追加ボタンも「✓」に）
+  const done = () => {
+    renderFood(); btnSuccess($('fOpen'));
+    const row = $('foodList').querySelector(`li[data-id="${id}"]`);
+    if (row) { const r = row.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 120) window.scrollTo({ top: window.scrollY + r.top - innerHeight / 2, behavior: 'smooth' }); }
+    setTimeout(() => flashRow(row, t('foodAdded', { c: CAT_LABEL[cat], n: name })), 60);
+  };
+  if (!$('foodSheet').hidden) { btnSuccess(btn); setTimeout(() => closeFoodSheet(done), 380); } else done();
 }
+/* 入力シートの開閉。端からのスワイプ（戻る）でも閉じる */
+let sheetAfter = null;
+function openFoodSheet() {
+  const sh = $('foodSheet'); if (!sh.hidden) return;
+  try { history.pushState({ overlay: 'food' }, ''); } catch (e) {}
+  renderMealPick(); renderFavorites();
+  $('foodSheetBack').hidden = false; sh.hidden = false; document.body.style.overflow = 'hidden';
+  void sh.offsetWidth; sh.classList.add('open'); $('foodSheetBack').classList.add('open');
+  tick();
+}
+function closeFoodSheet(after) {
+  if ($('foodSheet').hidden) { if (after) after(); return; }
+  if (history.state && history.state.overlay === 'food') { sheetAfter = after || null; history.back(); return; }
+  hideFoodSheet(after);
+}
+function hideFoodSheet(after) {
+  const sh = $('foodSheet');
+  sh.classList.remove('open'); $('foodSheetBack').classList.remove('open'); sh.style.transform = '';
+  setTimeout(() => { sh.hidden = true; $('foodSheetBack').hidden = true; document.body.style.overflow = ''; if (after) after(); }, reduceMotion() ? 0 : 280);
+}
+window.addEventListener('popstate', () => { if (!$('foodSheet').hidden) { const a = sheetAfter; sheetAfter = null; hideFoodSheet(a); } });
+$('fOpen').addEventListener('click', openFoodSheet);
+$('foodSheetClose').addEventListener('click', () => closeFoodSheet());
+$('foodSheetBack').addEventListener('click', () => closeFoodSheet());
+(() => { // 上の取っ手のあたりを下へスワイプして閉じる
+  const head = $('foodSheetHead'), sh = $('foodSheet'); let y0 = null;
+  head.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; sh.style.transition = 'none'; }, { passive: true });
+  head.addEventListener('touchmove', (e) => { if (y0 === null) return; const dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = `translateY(${dy}px)`; }, { passive: true });
+  head.addEventListener('touchend', (e) => {
+    if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; sh.style.transition = '';
+    if (dy > 90) closeFoodSheet(); else sh.style.transform = '';
+  }, { passive: true });
+})();
 function addFoodFromForm() {
   const name = $('fName').value.trim();
   let ok = true;
@@ -3260,6 +3348,15 @@ function weeklySummary(endDate = todayStr()) {
   const cardioMin = cur.reduce((s, d) => s + trItems(d).filter(it => it.part === 'cardio').reduce((a, it) => a + it.min, 0), 0);
   return { wCur: wAvg(cur), wPrev: wAvg(prev), kcal, foodDays: foodDays.length, protein, trDays: trDays.length, vol, cardioMin };
 }
+/** 設定の日付欄：目的がコンテスト調整なら「コンテスト日程」、それ以外は「完了予定日」 */
+function syncContestField() {
+  const contest = state.goalType === 'contest';
+  $('contestLabel').textContent = contest ? t('contestDateLabel') : t('finishDateLabel');
+  $('contestDate').setAttribute('aria-label', $('contestLabel').textContent);
+  $('contestLead2').textContent = t('finishLead');
+  $('contestDate').value = state.contestDate || '';
+  $('contestDate').min = todayStr();
+}
 function renderEval() {
   // 上部：大会までの日数
   const lw = latestWeight();
@@ -3280,10 +3377,10 @@ function renderEval() {
     }
   } else {
     $('eHeroNum').innerHTML = '—';
-    $('eHeroSub').textContent = t('contestNone');
+    $('eHeroSub').innerHTML = `<button type="button" class="link-btn hero-link" id="goFinish">${esc(t('contestNone'))}</button>`;
+    $('goFinish').onclick = () => { showTab('settings'); $('foldGoal').open = true; setTimeout(() => { $('contestDate').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); };
   }
-  $('contestDate').value = state.contestDate || '';
-  $('contestDate').min = todayStr();
+  syncContestField();
 
   // 直近7日のまとめ
   const s = weeklySummary(), target = state.bmr && state.bmr.targetIntake, pT = proteinTarget();
@@ -3296,24 +3393,39 @@ function renderEval() {
   ];
   $('statList').innerHTML = rows.map(([k, v]) => `<div class="stat-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
 
-  // 前回のコーチコメント
-  if (state.coach) {
-    $('coachOut').hidden = false; renderCoachText(state.coach.text);
-    const at = state.coach.at ? new Date(state.coach.at) : null;
-    $('coachMeta').textContent = at && !isNaN(at) ? t('coachAt', { d: at.toLocaleString(LOCALE, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) }) : '';
-  } else { $('coachOut').hidden = true; $('coachMeta').textContent = ''; }
-  if (!$('coachRun').disabled) $('coachRun').textContent = t('coachRun');
+  // トレーナー：アイコンのボタン。コメントは押したときだけ下に開く
+  const cb = $('coachRun');
+  if (!cb.innerHTML) cb.innerHTML = TRAINER_SVG;
+  cb.setAttribute('aria-label', t('coachRun'));
+  cb.classList.toggle('fresh', !state.coach);
+  if (!coachShown) { $('coachOut').hidden = true; cb.setAttribute('aria-expanded', 'false'); }
+  else if (!coachBusy && state.coach) showCoachPop();
 }
 /** AIトレーナーのコメント：アイコンと名前を付け、「・」の項目ごとに区切って読みやすくする */
 const TRAINER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 21v-2.2A5.3 5.3 0 0 1 10.8 13.5h2.4a5.3 5.3 0 0 1 5.3 5.3V21"/><path d="M12 13.5v3.2M10.3 16.7h3.4"/><path d="M15.2 5.2l3.3-1.7"/></svg>';
+let coachShown = false, coachBusy = false;
 function renderCoachText(text) {
-  const box = $('coachOut');
   const lines = String(text).split(/\n+/).map(x => x.trim()).filter(Boolean);
   const items = [], intro = [];
   lines.forEach(l => { if (/^[・•\-*]/.test(l)) items.push(l.replace(/^[・•\-*]\s*/, '')); else if (items.length) items[items.length - 1] += ' ' + l; else intro.push(l); });
-  box.innerHTML = `<div class="coach-head"><span class="coach-ava">${TRAINER_SVG}</span><div><b>${esc(t('trainerName'))}</b><span id="coachMeta2"></span></div></div>` +
-    `<div class="coach-bubble">${intro.map(p => `<p>${esc(p)}</p>`).join('')}` +
+  return `<div class="coach-bubble">${intro.map(p => `<p>${esc(p)}</p>`).join('')}` +
     (items.length ? `<ul class="coach-list">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '') + `</div>`;
+}
+/** 吹き出しを開く（前回のコメントと、作り直すボタン） */
+function showCoachPop(animate) {
+  const box = $('coachOut'), c = state.coach;
+  const at = c && c.at ? new Date(c.at) : null;
+  box.innerHTML = renderCoachText(c.text) +
+    `<div class="coach-foot"><span>${at && !isNaN(at) ? esc(t('coachAt', { d: at.toLocaleString(LOCALE, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) })) : ''}</span>` +
+    `<button type="button" class="link-btn" id="coachRefresh">${esc(t('coachRefresh'))}</button></div>`;
+  $('coachRefresh').onclick = runCoach;
+  box.hidden = false; $('coachRun').setAttribute('aria-expanded', 'true');
+  if (animate) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); }
+}
+function showCoachLoading(sec) {
+  const box = $('coachOut');
+  box.innerHTML = `<div class="coach-bubble loading"><span class="dots"><i></i><i></i><i></i></span>${esc(t('coachRunning', { s: sec }))}</div>`;
+  box.hidden = false; $('coachRun').setAttribute('aria-expanded', 'true');
 }
 /** AIコーチに送る要約（数値のみ。食品名や写真は送らない） */
 function coachPayload() {
@@ -3350,27 +3462,39 @@ async function runCoach() {
   const payload = coachPayload();
   if (payload.dailyLast28days.length < 3) { toast(t('coachNoData'), { error: true }); return; }
   if (!navigator.onLine) { toast(t('offline'), { error: true }); return; }
-  const btn = $('coachRun'); btn.disabled = true;
-  const t0 = Date.now(), tick = () => { btn.textContent = t('coachRunning', { s: Math.floor((Date.now() - t0) / 1000) }); };
-  tick(); const iv = setInterval(tick, 1000);
+  const btn = $('coachRun'); coachBusy = true; coachShown = true; btn.classList.add('busy');
+  const t0 = Date.now(), upd = () => showCoachLoading(Math.floor((Date.now() - t0) / 1000));
+  upd(); $('coachOut').classList.remove('pop'); void $('coachOut').offsetWidth; $('coachOut').classList.add('pop');
+  const iv = setInterval(upd, 1000);
+  let ok = false;
   try {
     const text = await callGemini([{ text: M.coachPrompt(JSON.stringify(payload), M.gTypes[state.goalType], M.coachFocus[state.goalType]) }], { temperature: 0.6 });
     state.coach = { text: text.trim().slice(0, 4000), at: new Date().toISOString() };
-    saveState();
+    saveState(); ok = true;
   } catch (e) { toast(e.message, { error: true }); }
-  finally { clearInterval(iv); btn.disabled = false; renderEval(); }
+  finally {
+    clearInterval(iv); coachBusy = false; btn.classList.remove('busy');
+    if (ok || state.coach) { coachShown = true; showCoachPop(ok); if (ok) haptic(); } else { coachShown = false; $('coachOut').hidden = true; }
+    renderEval();
+  }
 }
-$('coachRun').addEventListener('click', runCoach);
+/* アイコンを押す：前回のコメントがあれば開く／閉じる。なければ新しく作る */
+$('coachRun').addEventListener('click', () => {
+  if (coachBusy) return;
+  if (coachShown && !$('coachOut').hidden) { coachShown = false; $('coachOut').hidden = true; $('coachRun').setAttribute('aria-expanded', 'false'); return; }
+  if (state.coach) { coachShown = true; showCoachPop(true); tick(); return; }
+  runCoach();
+});
 $('contestSave').addEventListener('click', () => {
   const d = $('contestDate').value;
   if (!isValidDate(d)) { setErr('contestDate', t('errDateBad')); return; }
   if (d < todayStr()) { setErr('contestDate', t('errContestPast')); return; }
   setErr('contestDate', '');
-  state.contestDate = d; saveState(); renderEval(); toast(t('contestSet'));
+  state.contestDate = d; saveState(); renderEval(); renderSettings(); toast(t('contestSet'));
 });
 $('contestClear').addEventListener('click', () => {
   if (!state.contestDate) return;
-  state.contestDate = null; saveState(); renderEval(); toast(t('contestCleared'));
+  state.contestDate = null; saveState(); renderEval(); renderSettings(); toast(t('contestCleared'));
 });
 
 /* =========================================================
@@ -3468,7 +3592,7 @@ function openBmrSettings() {
 }
 function renderSettings() {
   renderBackupInfo(); requestPersist(); fillAiForm();
-  fillBmrWeight(); renderBmrResult(); renderSettingsSummary(); updateDeficitLabel();
+  fillBmrWeight(); renderBmrResult(); renderSettingsSummary(); updateDeficitLabel(); syncContestField();
   goalTypeDraft = state.goalType;
   document.querySelectorAll('#goalType button').forEach(b => b.classList.toggle('on', b.dataset.g === goalTypeDraft));
   if (document.activeElement !== $('goalInput')) $('goalInput').value = state.goalWeight !== null ? state.goalWeight.toFixed(1) : '';
@@ -3787,7 +3911,7 @@ $('fCat').innerHTML = CATS.map(c => `<option value="${c.key}">${esc(c.label)}</o
 $('aiHint').textContent = t('aiHint');
 $('aiRun').textContent = t('aiRun');
 $('aiTest').textContent = t('aiTest');
-$('coachRun').textContent = t('coachRun');
+$('coachRun').innerHTML = TRAINER_SVG; $('coachRun').setAttribute('aria-label', t('coachRun'));
 $('favEditBtn').textContent = t('favEditLabel');
 if (LANG === 'th' && !state.bmr) $('bFormula').value = 'mifflin';
 document.querySelectorAll('#langSeg button').forEach(b => {
