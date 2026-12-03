@@ -1,0 +1,187 @@
+"""主要な操作が壊れていないかを確かめるテスト。
+使い方:  python3 scripts/build.py && python3 tests/smoke.py
+必要なもの:  pip install playwright && playwright install chromium
+"""
+import json, os, sys, traceback
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+URL = 'file://' + os.path.join(ROOT, 'index.html')
+BASE = {"onboarded": True, "weights": {}, "foods": {}, "training": {}}
+TESTS = []
+def test(fn): TESTS.append(fn); return fn
+
+def open_app(browser, state=BASE, lang='ja', errs=None):
+    pg = browser.new_page(viewport={'width': 412, 'height': 915})
+    pg.on('pageerror', lambda e: errs.append(str(e)) if errs is not None else None)
+    pg.goto(f'{URL}?lang={lang}')
+    pg.evaluate("localStorage.clear()")
+    if state is not None:
+        pg.evaluate(f"localStorage.setItem('genryo-app-v1', {json.dumps(json.dumps(state))}); localStorage.setItem('genryo-dial-learned2','1')")
+    pg.reload(); pg.wait_for_timeout(600)
+    return pg
+
+def stored(pg): return pg.evaluate("JSON.parse(localStorage.getItem('genryo-app-v1'))")
+def today(pg): return pg.evaluate("todayStr()")
+def days_ago(pg, n): return pg.evaluate(f"addDays(todayStr(), -{n})")
+
+@test
+def first_launch_shows_onboarding_and_can_skip(b, errs):
+    pg = open_app(b, state=None, errs=errs)
+    assert pg.is_visible('#onboard')
+    for step in range(4, 8):  # 画面デモのページがエラーなく描ける
+        pg.evaluate(f"ob.step={step}; renderOnboarding()")
+        assert pg.locator('#obBody .demo').count() == 1, step
+    pg.click('#obSkip'); pg.wait_for_timeout(400)
+    assert not pg.is_visible('#onboard')
+
+@test
+def add_food_updates_total_and_storage(b, errs):
+    pg = open_app(b, errs=errs)
+    pg.click('#fOpen'); pg.wait_for_timeout(400)
+    pg.fill('#fName', '鶏むね肉'); pg.fill('#fKcal', '165'); pg.fill('#fP', '31')
+    pg.click('#fAdd'); pg.wait_for_timeout(1200)
+    items = stored(pg)['foods'][today(pg)]
+    assert len(items) == 1 and items[0]['kcal'] == 165 and items[0]['p'] == 31, items
+    assert pg.inner_text('#fTotal').replace(',', '') == '165'
+
+@test
+def current_meal_can_be_collapsed(b, errs):
+    pg = open_app(b, errs=errs)
+    pg.evaluate("addFoodItem({name:'x', kcal:100, cat:'m1'})"); pg.wait_for_timeout(300)
+    q = "document.querySelector('#foodList .meal-grp.cur').classList.contains('open')"
+    assert pg.evaluate(q)
+    pg.click('#foodList .meal-grp.cur .cat-h'); assert not pg.evaluate(q)
+    pg.click('#foodList .meal-grp.cur .cat-h'); assert pg.evaluate(q)
+
+@test
+def target_ring_uses_tolerance_setting(b, errs):
+    st = dict(BASE, bmr={"sex": "male", "age": 35, "height": 172, "weight": 78, "formula": "nihn", "activity": "1.55", "deficit": 500, "bmr": 1650, "tdee": 3019, "targetIntake": 2519})
+    pg = open_app(b, st, errs=errs)
+    pg.evaluate("addFoodItem({name:'x', kcal:2440, cat:'m1'})"); pg.wait_for_timeout(300)
+    near = "document.getElementById('kcalRing').classList.contains('near')"
+    assert not pg.evaluate(near)            # 初期値は±50：−79は達成ではない
+    pg.evaluate("$('bTol').value='100'; $('bTol').dispatchEvent(new Event('change'))")
+    assert pg.evaluate(near) and stored(pg)['kcalTol'] == 100
+    pg.evaluate("$('bTol').value='999'; $('bTol').dispatchEvent(new Event('change'))")
+    assert stored(pg)['kcalTol'] == 100     # 範囲外は保存しない
+
+@test
+def save_weight(b, errs):
+    pg = open_app(b, errs=errs)
+    pg.evaluate("showTab('weight')"); pg.click('#wOpenForm'); pg.wait_for_timeout(300)
+    pg.fill('#wValue', '78.4'); pg.click('#wSave'); pg.wait_for_timeout(400)
+    assert stored(pg)['weights'][today(pg)] == 78.4
+
+@test
+def segmented_controls_keep_full_width(b, errs):
+    pg = open_app(b, dict(BASE, weights={"2026-01-01": 80}), errs=errs)
+    pg.evaluate("showTab('weight')"); pg.wait_for_timeout(300)
+    for p_ in ['month', '3month', 'all']:
+        pg.click(f'#periodSeg button[data-p="{p_}"]'); pg.wait_for_timeout(250)
+        w = pg.evaluate("document.getElementById('periodSeg').getBoundingClientRect().width")
+        assert w > 300, (p_, w)
+
+@test
+def add_set_logs_starts_rest_and_closes_keyboard(b, errs):
+    pg = open_app(b, errs=errs)
+    pg.evaluate("showTab('train')"); pg.click('#trOpen'); pg.wait_for_timeout(300)
+    pg.fill('#trEx', 'ベンチプレス'); pg.fill('#trW', '60'); pg.fill('#trR', '8')
+    pg.focus('#trR'); pg.click('#trAddSet'); pg.wait_for_timeout(400)
+    sets = stored(pg)['training'][today(pg)]
+    assert len(sets) == 1 and sets[0]['w'] == 60 and sets[0]['r'] == 8, sets
+    assert pg.is_visible('#restBar')
+    assert pg.evaluate("document.activeElement.tagName") == 'BODY'
+    pg.click('#trAddSet'); pg.wait_for_timeout(300)   # 値が残っているので押すだけで次のセット
+    assert len(stored(pg)['training'][today(pg)]) == 2
+
+@test
+def exercise_prefills_from_previous_session(b, errs):
+    pg0 = open_app(b, errs=errs); d = days_ago(pg0, 3); pg0.close()
+    st = dict(BASE, training={d: [{"id": "t1", "part": "chest", "ex": "ベンチプレス", "w": 80, "r": 8}]})
+    pg = open_app(b, st, errs=errs)
+    pg.evaluate("showTab('train')"); pg.click('#trOpen'); pg.wait_for_timeout(300)
+    pg.fill('#trEx', 'ベンチプレス'); pg.dispatch_event('#trEx', 'change'); pg.wait_for_timeout(200)
+    assert pg.input_value('#trW') == '80' and pg.input_value('#trR') == '8'
+
+@test
+def stopwatch_fullscreen_labels_and_fixed_width(b, errs):
+    pg = open_app(b, lang='th', errs=errs)
+    pg.evaluate("showTab('train'); openStopwatch()"); pg.wait_for_timeout(300)
+    assert pg.inner_text('#swReset') == 'Reset' and pg.inner_text('#swStart') == 'Start'
+    pg.click('#swStart'); pg.wait_for_timeout(200); assert pg.inner_text('#swStart') == 'Stop'
+    assert pg.locator('#swDisplay svg').count() > 0     # 全画面は7セグ
+    pg.evaluate("sw={acc:59000,start:Date.now()}; swTick()")
+    ws = set()
+    for _ in range(4):
+        ws.add(round(pg.evaluate("document.getElementById('swMini').getBoundingClientRect().width"), 1)); pg.wait_for_timeout(500)
+    assert pg.locator('#swMini svg').count() == 0 and len(ws) == 1, ws
+
+@test
+def record_tab_draws_charts(b, errs):
+    pg0 = open_app(b, errs=errs); d1, d2 = days_ago(pg0, 1), days_ago(pg0, 2); pg0.close()
+    st = dict(BASE, foods={d1: [{"id": "a", "name": "x", "kcal": 2300, "cat": "m1"}]},
+              training={d2: [{"id": "t", "part": "chest", "ex": "ベンチ", "w": 80, "r": 8}]})
+    pg = open_app(b, st, errs=errs)
+    pg.evaluate("showTab('record')"); pg.wait_for_timeout(1200)
+    assert pg.evaluate("!!Chart.getChart('kcalChart') && !!Chart.getChart('pvChart')")
+    ids = pg.evaluate("[...document.querySelector('#tab-record .body').children].map(e=>e.id)")
+    assert 'recDay' in ids
+
+@test
+def every_tab_and_language_renders_without_errors(b, errs):
+    for lang in ['ja', 'th', 'en']:
+        pg = open_app(b, lang=lang, errs=errs)
+        assert pg.title() == 'ZOGEN!!!'
+        for tab in ['food', 'weight', 'train', 'record', 'eval', 'settings']:
+            pg.evaluate(f"showTab('{tab}')"); pg.wait_for_timeout(250)
+        pg.close()
+
+@test
+def message_keys_exist_in_all_languages(b, errs):
+    pg = open_app(b, errs=errs)
+    miss = pg.evaluate("""(() => { const out = {};
+      for (const l of ['th','en']) out[l] = Object.keys(MSG.ja).filter(k => !(k in MSG[l]));
+      out.staticTh = Object.keys(STATIC_EN).filter(k => !(k in STATIC_TH));
+      const used = [...document.querySelectorAll('[data-i18n]')].map(e => e.dataset.i18n);
+      out.staticEn = [...new Set(used)].filter(k => !(k in STATIC_EN)); return out; })()""")
+    assert all(len(v) == 0 for v in miss.values()), miss
+
+@test
+def backup_roundtrip_keeps_data(b, errs):
+    pg = open_app(b, errs=errs)
+    pg.evaluate("addFoodItem({name:'x', kcal:100, cat:'m1', p:10})")
+    pg.evaluate("state.weights[todayStr()]=77.7; state.kcalTol=80; saveState()")
+    back = json.loads(pg.evaluate("backupJSON()"))
+    norm = pg.evaluate(f"normalize({json.dumps(back)})")
+    d = today(pg)
+    assert norm['weights'][d] == 77.7 and norm['foods'][d][0]['kcal'] == 100 and norm['kcalTol'] == 80
+
+@test
+def broken_saved_data_does_not_crash(b, errs):
+    bad = {"onboarded": True, "weights": {"x": "y", "2026-01-01": 9999}, "foods": {"2026-01-01": [{"name": "", "kcal": -5}, None]}, "training": "oops", "kcalTol": "abc"}
+    pg = open_app(b, bad, errs=errs)
+    assert pg.evaluate("Object.keys(state.weights).length") == 0
+    assert pg.evaluate("kcalTol()") == 50
+
+def main():
+    only = sys.argv[1:]
+    failed = 0
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for fn in TESTS:
+            if only and fn.__name__ not in only: continue
+            errs = []
+            try:
+                fn(b, errs)
+                assert not errs, f'page errors: {errs}'
+                print('ok  ', fn.__name__)
+            except Exception:
+                failed += 1; print('FAIL', fn.__name__); traceback.print_exc(limit=3)
+            for c in b.contexts:
+                for pg in c.pages: pg.close()
+        b.close()
+    print(f'\n{len(TESTS) - failed} passed, {failed} failed')
+    sys.exit(1 if failed else 0)
+
+if __name__ == '__main__': main()

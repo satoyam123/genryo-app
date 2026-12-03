@@ -86,3 +86,12 @@ Chart.jsはCDNから読み込まず、ファイル内に埋め込んでいます
 ## 注意
 
 基礎代謝などの数値は計算式による推定の目安です。医療的な判断には使えません。
+
+## テスト
+
+主要な操作（食事・体重・トレーニング・レコード・3言語・バックアップ）が壊れていないかを確かめます。変更したら公開前に実行します。
+
+```
+pip install playwright && playwright install chromium
+python3 scripts/build.py && python3 tests/smoke.py
+```
