@@ -8,12 +8,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="BURRRN!!!">
+<meta name="apple-mobile-web-app-title" content="ZOGEN!!!">
 <!-- ホーム画面に追加したときのアイコン（iPhoneは apple-touch-icon を使う） -->
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>BURRRN!!!</title>
+<title>ZOGEN!!!</title>
 <!-- 数字用 Barlow Condensed、本文用 Zen Kaku Gothic New／タイ語は IBM Plex Sans Thai（オフライン時は端末の標準フォント） -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -794,6 +794,10 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .seg7 .sg-small{display:inline-flex;align-items:flex-end;gap:.06em;font-size:.42em;opacity:.6;margin-left:.08em}
   .sw.seg7{font-size:clamp(64px,20vw,128px);letter-spacing:0}
   .coach-ava-btn{background:var(--volt);color:var(--on-volt);box-shadow:0 6px 16px rgba(0,0,0,.3)} /* 下の丸ボタン（枠線）と見分けがつくよう塗りに */
+  .brand-name{display:flex;align-items:center;gap:3px;font-size:21px;font-weight:800;letter-spacing:.03em;color:var(--text)}
+  .brand-name .brand-z{width:30px;height:31px;color:var(--volt);flex:0 0 auto}
+  .brand-name b{color:var(--volt);font-weight:800}
+  .ob-hero.brand-name{font-size:56px;gap:8px;color:var(--text);letter-spacing:.02em;margin-bottom:10px} .ob-hero.brand-name .brand-z{width:80px;height:83px}
   .fx{display:inline-block;width:.56em;text-align:center} .fx.c{width:.26em}
   body.kb-open .rest-bar{bottom:calc(var(--kb) + 8px)}
 </style>
@@ -802,8 +806,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 
 <header class="top">
   <div class="brand">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M12 10l1.5-2"/></svg>
-    <span class="brand-name">BURRRN!!!</span>
+    <span class="brand-name" id="hdrBrand" aria-label="ZOGEN!!!"><svg class="brand-z" viewBox="0 0 62 64" aria-hidden="true"><path d="M9 10h40L13 54h40" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="10" r="6.5" fill="var(--paper)" stroke="currentColor" stroke-width="4"/><circle cx="53" cy="54" r="6.5" fill="var(--paper)" stroke="currentColor" stroke-width="4"/></svg><span aria-hidden="true">OGEN<b>!!!</b></span></span>
   </div>
   <button type="button" class="hdr-btn" id="hdrSettings" aria-label="設定" data-i18n-aria="navSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -1501,7 +1504,7 @@ const STATIC_TH = {
   navRecord: 'เรคคอร์ด', bmrTitle: 'BMR และแคลอรีเป้าหมาย', otherTitle: 'การตั้งค่าอื่นๆ',
   tutorialTitle: 'การตั้งค่าเริ่มต้นและวิธีใช้', tutorialLead: 'แสดงการตั้งค่าตอนเปิดแอปครั้งแรก (เป้าหมาย・ข้อมูลร่างกาย) และคำอธิบายวิธีใช้อีกครั้ง',
   tutorialReplay: 'ดูอีกครั้ง', obSkip: 'ข้าม', obBack: 'ย้อนกลับ',
-  appTitle: 'BURRRN!!!', backup: 'สำรองข้อมูล',
+  appTitle: 'ZOGEN!!!', backup: 'สำรองข้อมูล',
   installMsg: 'กรุณาเพิ่มแอปนี้ไปยังหน้าจอโฮมก่อนใช้งาน หากเปิดใน Safari และไม่ได้ใช้ 7 วัน ข้อมูลอาจถูกลบ แตะปุ่มแชร์ด้านล่าง → "เพิ่มไปยังหน้าจอโฮม"',
   close: 'ปิด', latestWeight: 'น้ำหนักล่าสุด', sinceStart: 'เทียบกับวันแรก', toGoal: 'เหลือถึงเป้าหมาย',
   pWeek: '1 สัปดาห์', pMonth: '1 เดือน', p3Month: '3 เดือน', pAll: 'ทั้งหมด', chartAria: 'กราฟน้ำหนัก',
@@ -2069,7 +2072,7 @@ const MSG = {
     warnBelowBmr: 'Your calorie target is below your BMR. That can make you unwell, so consider cutting less.',
     warnBig: 'Cutting more than 1,000 kcal a day tends to be hard on the body.',
     confirmClearTarget: 'Clear your calorie target? (Remaining calories will no longer show on the Food screen)', cleared: 'Cleared',
-    backedUp: 'Backed up. Keep the file somewhere off your phone (cloud storage, etc.)', shareTitle: 'BURRRN!!! backup',
+    backedUp: 'Backed up. Keep the file somewhere off your phone (cloud storage, etc.)', shareTitle: 'ZOGEN!!! backup',
     shareFail: 'Couldn’t share. Try downloading instead',
     copyFail: 'Couldn’t copy automatically. Press and hold the text shown to copy it',
     importFail: 'Couldn’t read the backup (the format isn’t valid)',
@@ -2094,7 +2097,7 @@ function t(key, params) {
 /** HTMLの固定文言をタイ語に置き換える */
 function applyStaticI18n() {
   document.documentElement.lang = LANG;
-  document.title = 'BURRRN!!!';
+  document.title = 'ZOGEN!!!';
   const meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
   if (meta) meta.content = document.title;
   const D = LANG === 'th' ? STATIC_TH : LANG === 'en' ? STATIC_EN : null;
@@ -4415,7 +4418,7 @@ function renderOnboarding() {
   $('obNext').textContent = t(next);
   let h = '';
   if (step === 'welcome') {
-    h = `<div class="ob-hero">BURRRN!!!</div><h1 id="obTitle">${esc(t('obWelcomeT'))}</h1><p>${esc(t('obWelcomeP'))}</p>`;
+    h = `<div class="ob-hero brand-name" aria-label="ZOGEN!!!">${$('hdrBrand').innerHTML}</div><h1 id="obTitle">${esc(t('obWelcomeT'))}</h1><p>${esc(t('obWelcomeP'))}</p>`;
   } else if (step === 'purpose') {
     h = `<h1 id="obTitle">${esc(t('obPurposeT'))}</h1><p>${esc(t('obPurposeP'))}</p>` +
       ['cut', 'contest', 'bulk'].map(g => `<button type="button" class="ob-choice${ob.goal === g ? ' on' : ''}" data-g="${g}" aria-pressed="${ob.goal === g}"><b>${esc(M.gTypes[g])}</b><span>${esc(t('obDesc_' + g))}</span></button>`).join('') +
@@ -4526,7 +4529,7 @@ function nudgeKnob() {
   setTimeout(() => { if (!$('onboard').hidden || dialOpen) return; k.classList.add('nudge'); k.addEventListener('animationend', () => k.classList.remove('nudge'), { once: true }); }, 1400);
 }
 /* バックアップ（エクスポート）／復元（インポート） */
-function backupFileName() { return `burn-backup-${todayStr().replace(/-/g, '')}.json`; }
+function backupFileName() { return `zogen-backup-${todayStr().replace(/-/g, '')}.json`; }
 function backupJSON() {
   state.lastBackupAt = new Date().toISOString(); saveState();
   return JSON.stringify({ app: 'burn', exportedAt: state.lastBackupAt, ...state }, null, 2);
