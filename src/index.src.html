@@ -17,7 +17,7 @@
 <!-- 数字用 Barlow Condensed、本文用 Zen Kaku Gothic New／タイ語は IBM Plex Sans Thai（オフライン時は端末の標準フォント） -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@500;600;700;800&family=M+PLUS+1p:wght@400;500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   /*
     デザイン方針：計測器（体重計・スポーツウォッチ）の表示部のように、
@@ -25,12 +25,14 @@
     アクセントの蛍光色はパネル内だけに使い、下の入力部分は静かに保つ。
   */
   :root{
-    --ink:#161C36; --ink-2:#222A4C; --paper:#EEF0F5; --surface:#fff; --field:#F5F6FA;
-    --line:#DFE3EC; --text:#161C36; --muted:#687090;
-    --volt:#D4F25A; --ok:#12895A; --danger:#D23B40; --danger-weak:#FDECEC;
-    --warn:#8A5A00; --warn-weak:#FFF3D1; --focus:#3E63DD;
-    --f-num:"Barlow Condensed","Zen Kaku Gothic New","IBM Plex Sans Thai",sans-serif;
-    --f-body:"Zen Kaku Gothic New","IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Thonburi",sans-serif;
+    /* 暗い画面が基本。影ではなく明るさの段階で層を分ける：背景 < 計器パネル < カード < 入力欄 */
+    --ink:#161C36; --ink-2:#222A4C; --paper:#101320; --surface:#1B2035; --field:#252B45;
+    --line:#2C3352; --text:#F2F4F8; --muted:#9AA3BF; --on-volt:#101320;
+    --volt:#D4F25A; --ok:#3CCB8A; --danger:#FF7A72; --danger-weak:#3A1F28;
+    --over:#F5A524; /* 目標オーバーは赤ではなく橙（責めない表示） */
+    --warn:#F5B43C; --warn-weak:#3A3020; --focus:#8FA8FF;
+    --f-num:"Saira Extra Condensed","M PLUS 1p","IBM Plex Sans Thai",sans-serif;
+    --f-body:"M PLUS 1p","IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Thonburi",sans-serif;
     --navh:72px;
   }
   *{box-sizing:border-box;min-width:0}
@@ -44,7 +46,7 @@
   :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   .num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
   /* タイ語：タイ文字用の書体を優先し、行間を少し広げる（声調記号が上下に付くため） */
-  :lang(th){--f-body:"IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,"Thonburi",sans-serif;--f-num:"Barlow Condensed","IBM Plex Sans Thai",sans-serif}
+  :lang(th){--f-body:"IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,"Thonburi",sans-serif;--f-num:"Saira Extra Condensed","IBM Plex Sans Thai",sans-serif}
   html:lang(th) body{line-height:1.65}
   .top-actions{display:flex;gap:6px}
 
@@ -176,7 +178,7 @@
   .hero .bar{height:8px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden;margin-top:14px}
   .hero .bar>div{height:100%;width:0;background:var(--volt);border-radius:8px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
   #totalCard.over .bar>div{background:var(--danger)}
-  #totalCard.over .target-msg,#totalCard.over .hero-num{color:var(--danger)}
+  #totalCard.over .target-msg,#totalCard.over .hero-num{color:var(--over)}
   .subtotals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:18px;background:rgba(255,255,255,.1);border-radius:14px;overflow:hidden}
   .subtotals div{background:var(--ink-2);text-align:center;padding:9px 2px;font-size:12px;color:var(--muted)}
   .subtotals b{display:block;font-family:var(--f-num);font-size:20px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
@@ -299,7 +301,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .pfc-protein .track > div{background:#FF8F86}
   .pfc-protein.done .track > div{background:var(--volt)}
   .pfc-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
-  .pfc-dot.p{background:#FF6B5E} .pfc-dot.f{background:#F5B43C} .pfc-dot.c{background:#6E8BFF}
+  .pfc-dot.p{background:#E5484D} .pfc-dot.f{background:#F2C230} .pfc-dot.c{background:#3E6BE8}
   .pfc-in label{font-size:12px;white-space:nowrap}
   .subtotals{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
 
@@ -394,7 +396,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .pro-line.done{color:var(--volt)}
   .pro-line:empty{display:none}
   #kcalRingTop{margin-bottom:2px}
-  .kcal-ring.over .ring-text b,.kcal-ring.over .ring-text span{color:#FF8F86}
+  .kcal-ring.over .ring-text b,.kcal-ring.over .ring-text span{color:var(--over)}
   .kcal-ring.none .ring-text b{font-size:15px;font-family:inherit;font-weight:700;color:rgba(255,255,255,.75)}
   .target-msg{font-size:13px;color:var(--muted);margin-top:2px}
   .macros{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 14px;margin-top:12px}
@@ -410,7 +412,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .meal-chips div{flex:0 0 auto;display:flex;align-items:baseline;gap:6px;background:rgba(255,255,255,.07);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--muted)}
   .meal-chips b{font-family:var(--f-num);font-size:15px;font-weight:600;color:#fff}
   @media (max-width:360px){.ring-text b{font-size:24px}.macros{gap:4px 10px}}
-  .target-msg.over{color:#FF8F86;font-weight:700}
+  .target-msg.over{color:var(--over);font-weight:700}
 
   .rec-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;border:0;background:var(--volt);color:var(--ink);font-size:16px;font-weight:700;margin:6px 0 14px}
   .rec-btn svg{width:18px;height:18px;transition:transform .25s}
@@ -698,13 +700,92 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   @media (prefers-reduced-motion: reduce){.collapse{transition:none}}
   #trOpen[hidden]{display:none}
   .btn.tr-end{margin-top:16px}
-  .ring-over{fill:none;stroke:#FF6B5E;stroke-width:5;stroke-linecap:round;transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1),opacity .3s}
+  .ring-over{fill:none;stroke:var(--over);stroke-width:5;stroke-linecap:round;transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1),opacity .3s}
   .kcal-ring.near .ring-text b,.kcal-ring.near .ring-text span{color:var(--volt)}
   .target-msg.near{color:var(--volt)}
   .kcal-ring.near .ring-seg{filter:drop-shadow(0 0 6px rgba(212,242,90,.55))}
   .kcal-ring.hit{animation:ringHit .7s cubic-bezier(.2,.9,.3,1.3)}
   @keyframes ringHit{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
   @media (prefers-reduced-motion: reduce){.kcal-ring.hit{animation:none}.wform{transition:opacity .2s}}
+
+  /* ===== 暗い画面の調整（v5） ===== */
+  body{background:var(--paper)}
+  .hero{background:var(--ink);border-bottom:1px solid var(--line)}
+  .panel{border-color:var(--line)}
+  input:focus,select:focus,textarea:focus{background:#2C3456;box-shadow:0 0 0 3px rgba(143,168,255,.2)}
+  input::placeholder,textarea::placeholder{color:#6F789A}
+  .btn{background:var(--volt);color:var(--on-volt)}
+  .btn.sub{background:var(--field);color:var(--text)}
+  .icon-btn{background:var(--field)}
+  .part{background:var(--field);border-color:var(--line)}
+  .parts .part.single.on{box-shadow:none}
+  .cal .d.has{background:#222846;border-color:var(--line)}
+  .cal .d.today{border-color:var(--volt)}
+  .cal.rec .d.sel{box-shadow:none}
+  .cal.rec .m.v{color:#B58CFF} .cal.rec .m.c{color:#5CC8F2}
+  .rec-legend .m.v{color:#B58CFF} .rec-legend .m.c{color:#5CC8F2}
+  .photo-btn{background:var(--field);border-color:#3A4266}
+  .photo-btn.has,.photo-prev{border-color:var(--volt)}
+  .ai-result,.result .r,.stat-row{background:var(--field)}
+  .result .r.main b{color:var(--volt)}
+  .radio label:has(input:checked){background:var(--volt);border-color:var(--volt);color:var(--on-volt)}
+  .check input{accent-color:var(--volt)}
+  .seg.light button.on{background:var(--volt);color:var(--on-volt)}
+  .ex-card{background:var(--field)}
+  .ex-card.active{border-color:var(--volt);background:#262D4A}
+  .ex-dots i.on{background:var(--volt)}
+  .gym-item input{background:var(--field)}
+  .meal-pick button{background:var(--field);border-color:var(--line)}
+  .meal-pick button.on{background:var(--volt);border-color:var(--volt);color:var(--on-volt)}
+  .meal-pick button.on .n{color:rgba(16,19,32,.6)}
+  .meal-grp.cur .cat-h{color:var(--text)}
+  .meal-grp.cur .cat-h > span:first-child::before{box-shadow:none}
+  .coach-list li::before{box-shadow:none}
+  .dots i{background:var(--text)}
+  .fav-open{background:var(--field);border-color:var(--line)}
+  .fav-add .plus{background:var(--volt);color:var(--on-volt)}
+  .fav-add:active{background:var(--field)}
+  .sheet{border-top:1px solid var(--line)}
+  .sheet-back{background:rgba(5,7,14,.6)}
+  .sheet-x{background:var(--field)}
+  .gym-chip{background:var(--field)}
+  #toast{background:#2C3352;border:1px solid #3A4266;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .fold summary{color:var(--text)}
+  /* 画面切り替えのダイヤル：暗いすりガラス */
+  .dial-shade{background:rgba(5,7,14,.45)}
+  .dial-hill{background:rgba(27,32,53,.72);border-color:rgba(255,255,255,.12);box-shadow:0 -10px 36px rgba(0,0,0,.45)}
+  .dial-item .di-ic{background:rgba(255,255,255,.08);color:var(--text)}
+  .dial-item.on .di-ic{background:var(--volt);color:var(--on-volt)}
+  .dial-item.current:not(.on) .di-ic{box-shadow:inset 0 0 0 2px rgba(212,242,90,.5)}
+  .dial-label{color:var(--text)}
+  .dial-knob{background:#1B2035;box-shadow:0 0 0 2.5px var(--volt),0 8px 22px rgba(0,0,0,.5)}
+  /* 体重の入力：すりガラスは一時的な層だけ。数字を入れる場所なので背景は濃いめ */
+  .wform{background:rgba(22,28,54,.94)}
+  .wform input{background:var(--field)}
+  .banner{background:#2B2614;color:#F5D98A}
+  .banner .btn,.banner button{background:#F2C230;color:#101320}
+  /* 「今日の1つ」 */
+  .focus-chip{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:10px 14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:14px;text-align:left}
+  .focus-chip[hidden]{display:none}
+  .focus-chip small{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--on-volt);background:var(--volt);border-radius:6px;padding:2px 7px}
+  .focus-chip b{flex:1;font-weight:700}
+  .focus-chip.go::after{content:"";width:8px;height:8px;border-right:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);transform:rotate(-45deg)}
+  /* 休憩タイマー（セットを記録すると自動で開始。親指の届く下側） */
+  .rest-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:28;width:min(612px,calc(100% - 24px));
+    display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-radius:20px;background:#1B2035;border:1px solid #3A4266;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .rest-bar[hidden]{display:none}
+  .rest-ring{position:relative;width:46px;height:46px;flex:0 0 auto}
+  .rest-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .rest-ring circle{fill:none;stroke-width:9}
+  .rest-ring .bg{stroke:#2C3352} .rest-ring .fg{stroke:var(--volt);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+  .rest-time{flex:1;min-width:0;line-height:1.1}
+  .rest-time b{display:block;font-family:var(--f-num);font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+  .rest-time span{font-size:11px;color:var(--muted)}
+  .rest-bar button{min-width:48px;height:48px;border:0;border-radius:14px;background:var(--field);color:var(--text);font:inherit;font-size:14px;font-weight:700;padding:0 10px}
+  .rest-bar button.skip{background:var(--text);color:var(--on-volt)}
+  .rest-bar.done{border-color:var(--volt)}
+  body.rest-on{padding-bottom:calc(176px + env(safe-area-inset-bottom))}
+  .autofilled{color:var(--volt)}
 </style>
 </head>
 <body>
@@ -757,6 +838,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
           <div class="ring-text"><span id="kcalRingTop"></span><b id="kcalRingNum"></b><span id="kcalRingLbl"></span></div>
         </div>
       </div>
+      <button type="button" class="focus-chip" id="focusChip" hidden><small data-i18n="focusLabel">今日の1つ</small><b id="focusText"></b></button>
       <div class="meal-chips" id="subtotals"></div>
     </div>
 
@@ -1280,6 +1362,15 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   </div>
 </div>
 
+<!-- 休憩タイマー（セットを記録すると自動で開始） -->
+<div class="rest-bar" id="restBar" role="timer" aria-live="off" hidden>
+  <div class="rest-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="restFg" cx="50" cy="50" r="44"/></svg></div>
+  <div class="rest-time"><b id="restNum">1:30</b><span data-i18n="restLabel">休憩</span></div>
+  <button type="button" id="restMinus" aria-label="15秒へらす" data-i18n-aria="restMinusAria">−15</button>
+  <button type="button" id="restPlus" aria-label="15秒ふやす" data-i18n-aria="restPlusAria">＋15</button>
+  <button type="button" class="skip" id="restSkip" data-i18n="restSkip">スキップ</button>
+</div>
+
 <div class="onboard" id="onboard" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle">
   <div class="ob-inner">
     <div class="ob-top"><div class="ob-dots" id="obDots"></div><button type="button" class="link-btn ob-skip" id="obSkip" data-i18n="obSkip">スキップ</button></div>
@@ -1322,6 +1413,7 @@ const LOCALE = { ja: 'ja-JP', th: 'th-TH', en: 'en-US' }[LANG];
 
 /* 画面の固定文言（英語） */
 const STATIC_EN = {
+  focusLabel: 'Today', restLabel: 'Rest', restSkip: 'Skip', restMinusAria: '15 seconds less', restPlusAria: '15 seconds more',
   navSettings: 'Settings',
   installMsg: 'Add this app to your home screen. If you keep it open in Safari and don’t use it for 7 days, your records may be deleted. Tap the Share button at the bottom → “Add to Home Screen”.',
   close: 'Close', saveNow: 'Save',
@@ -1373,6 +1465,7 @@ const STATIC_EN = {
 
 /* 画面の固定文言（タイ語。日本語はHTMLに直接書いてある） */
 const STATIC_TH = {
+  focusLabel: 'วันนี้', restLabel: 'พัก', restSkip: 'ข้าม', restMinusAria: 'ลด 15 วินาที', restPlusAria: 'เพิ่ม 15 วินาที',
   partVolTitle: 'วอลุ่มตามส่วนที่เทรน', trEnd: 'จบการเทรน', gymLead: 'แตะที่ชื่อเพื่อแก้ไข ยิมแรกคือโฮม',
   foodNamePh2: 'ชื่ออาหาร (เช่น ซอยโปรตีน)', exercisePh2: 'ท่า (เช่น เบนช์เพรส)', unitRep: 'ครั้ง', addSetShort: '＋ เซ็ต', partPick: 'ส่วนที่เทรน', favDone: 'เสร็จ', recordWeight: 'บันทึกน้ำหนัก', gymEdit: 'แก้ไข', gymLabel: 'ยิม', gymManage: 'แก้ไขรายชื่อยิม', gymAdd: '＋ เพิ่มยิม',
   navRecord: 'เรคคอร์ด', bmrTitle: 'BMR และแคลอรีเป้าหมาย', otherTitle: 'การตั้งค่าอื่นๆ',
@@ -1495,6 +1588,7 @@ const MSG = {
     // v4：レコード・ジム・目標の円・ストップウォッチ・はじめての起動
     gymDefault: 'マイジム（ホーム）', gymNew: 'ジム {n}', gymNameAria: 'ジム {n} の名前', confirmGymDel: '「{n}」を削除しますか？（記録は残ります）',
     favHintTap: 'タップすると、選択中の区分（{c}）に追加します', favAddAria: '{n} を {c} に追加', trEnded: 'お疲れさまでした！今日のボリュームは {v} kg', ringNearTop: '目標達成', ringNear: 'kcal（±50以内）', nearMsg: '目標 {n} kcal を達成しました（±50 kcal 以内）',
+    focusWeigh: 'まずは体重を記録', focusOver: '今日は目標を超えました。明日で調整しましょう', focusNear: '目標どおりです。この調子で', focusProtein: 'たんぱく質をあと {n}g', focusKcal: 'あと {n} kcal。次の食事を記録', focusSetTarget: '目標カロリーを決めましょう', restDone: '休憩終わり！次のセットへ',
     swReset: 'タイマーをリセットしました', partVolTitle: '部位別のボリューム推移', pvAll: 'すべて', pvAvg: '直近4週の平均', pvWeek: '週', pvVsPrev: '前の4週比', pvNote: '1週間ごとのボリューム（重量×回数）の合計です。部位を選ぶと、その部位だけの推移になります。', pvEmpty: '筋トレを記録すると、ここに1週間ごとのボリュームが出ます。',
     trainerName: 'AIトレーナー', addedShort: '追加しました', itemsCount: '{n}品', moreMeals: 'Mealを増やす', legParts: '部位', gymEditOpt: 'ジムを追加・編集…', ringRemainTop: 'あと', ringNoTarget: '目標未設定', pfcOtherNote: 'グレーはPFC未入力の食品', dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
     recWeight: '月の体重の増減', recKcal: '1日の平均カロリー（前日まで）', recVol: '総ボリューム（{n}日）', recCardio: '有酸素の合計',
@@ -1669,6 +1763,7 @@ const MSG = {
     },
     gymDefault: 'ยิมของฉัน (โฮม)', gymNew: 'ยิม {n}', gymNameAria: 'ชื่อยิม {n}', confirmGymDel: 'ลบ "{n}" ใช่ไหม? (บันทึกยังอยู่)',
     favHintTap: 'แตะเพื่อเพิ่มในมื้อที่เลือก ({c})', favAddAria: 'เพิ่ม {n} ใน {c}', trEnded: 'เยี่ยมมาก! วอลุ่มวันนี้ {v} kg', ringNearTop: 'ถึงเป้าแล้ว', ringNear: 'kcal (±50)', nearMsg: 'ถึงเป้า {n} kcal แล้ว (ภายใน ±50 kcal)',
+    focusWeigh: 'บันทึกน้ำหนักก่อน', focusOver: 'วันนี้เกินเป้าแล้ว ปรับพรุ่งนี้กัน', focusNear: 'ตรงเป้าแล้ว ทำแบบนี้ต่อไป', focusProtein: 'โปรตีนอีก {n}g', focusKcal: 'อีก {n} kcal บันทึกมื้อถัดไป', focusSetTarget: 'ตั้งแคลอรีเป้าหมายกัน', restDone: 'หมดเวลาพัก! ไปเซ็ตต่อไป',
     swReset: 'รีเซ็ตตัวจับเวลาแล้ว', partVolTitle: 'วอลุ่มตามส่วนที่เทรน', pvAll: 'ทั้งหมด', pvAvg: 'เฉลี่ย 4 สัปดาห์ล่าสุด', pvWeek: 'สัปดาห์', pvVsPrev: 'เทียบ 4 สัปดาห์ก่อน', pvNote: 'ผลรวมวอลุ่ม (น้ำหนัก×ครั้ง) ต่อสัปดาห์ เลือกส่วนที่เทรนเพื่อดูเฉพาะส่วนนั้น', pvEmpty: 'เมื่อบันทึกการเวทเทรนนิ่ง วอลุ่มต่อสัปดาห์จะแสดงที่นี่',
     trainerName: 'เทรนเนอร์ AI', addedShort: 'เพิ่มแล้ว', itemsCount: '{n} รายการ', moreMeals: 'เพิ่ม Meal', legParts: 'ส่วนที่เทรน', gymEditOpt: 'เพิ่ม/แก้ไขยิม…', ringRemainTop: 'เหลือ', ringNoTarget: 'ยังไม่ตั้งเป้า', pfcOtherNote: 'สีเทาคืออาหารที่ไม่ได้ใส่ PFC', dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
     recWeight: 'น้ำหนักเปลี่ยนในเดือนนี้', recKcal: 'แคลอรีเฉลี่ยต่อวัน (ถึงเมื่อวาน)', recVol: 'วอลุ่มรวม ({n} วัน)', recCardio: 'คาร์ดิโอรวม',
@@ -1841,6 +1936,7 @@ const MSG = {
     },
     gymDefault: 'My gym (home)', gymNew: 'Gym {n}', gymNameAria: 'Name of gym {n}', confirmGymDel: 'Delete “{n}”? (Your records stay)',
     favHintTap: 'Tap to add to the selected meal ({c})', favAddAria: 'Add {n} to {c}', trEnded: 'Nice work! Today’s volume is {v} kg', ringNearTop: 'Target hit', ringNear: 'kcal (within ±50)', nearMsg: 'You hit your {n} kcal target (within ±50 kcal)',
+    focusWeigh: 'Log your weight first', focusOver: 'Over target today. Adjust tomorrow', focusNear: 'Right on target. Keep it up', focusProtein: '{n} g more protein', focusKcal: '{n} kcal left. Log your next meal', focusSetTarget: 'Set your calorie target', restDone: 'Rest over! Next set',
     swReset: 'Timer reset', partVolTitle: 'Volume by body part', pvAll: 'All', pvAvg: 'Last 4 weeks avg.', pvWeek: 'week', pvVsPrev: 'vs previous 4 weeks', pvNote: 'Weekly total volume (weight × reps). Choose a body part to see only that part.', pvEmpty: 'Log strength training to see your weekly volume here.',
     trainerName: 'AI trainer', addedShort: 'Added', itemsCount: '{n} item(s)', moreMeals: 'Add a meal', legParts: 'Parts', gymEditOpt: 'Add or edit gyms…', ringRemainTop: 'Left', ringNoTarget: 'No target', pfcOtherNote: 'Gray = foods without PFC', dWeight: 'Weight', dKcal: 'Calories', dTrain: 'Training', dCardio: 'Cardio', minShort: 'm', legWeight: 'Weight (vs last)', legKcal: 'kcal eaten', legVol: 'Volume', legCardio: 'Cardio (min)',
     recWeight: 'Weight change this month', recKcal: 'Avg. calories per day (to yesterday)', recVol: 'Total volume ({n} days)', recCardio: 'Total cardio',
@@ -1989,16 +2085,17 @@ const CATS = CAT_KEYS.map(key => ({ key, label: M.cats[key] }));
 const CAT_LABEL = Object.fromEntries(CATS.map(c => [c.key, c.label]));
 const OLD_CAT = { breakfast: 'm1', lunch: 'm2', dinner: 'm3' }; // 旧版（朝・昼・夕）からの移行
 // トレーニング部位（名前は言語ごとの辞書から。short はカレンダー用の短い表記）
+/* 部位の色はバーベルのプレートから（赤25kg＝胸・緑10kg＝背中・青20kg＝肩・黄15kg＝脚） */
 const PARTS = [
   { key: 'chest',     color: '#E5484D' },
-  { key: 'back',      color: '#8E4EC6' },
-  { key: 'shoulders', color: '#C9711C' },
+  { key: 'back',      color: '#2FA36B' },
+  { key: 'shoulders', color: '#3E6BE8' },
   { key: 'biceps',    color: '#D6409F' }, // 上腕二頭筋
-  { key: 'triceps',   color: '#5E7A0C' }, // 上腕三頭筋
-  { key: 'forearms',  color: '#7A5C3E' }, // 前腕
-  { key: 'legs',      color: '#3E63DD' },
+  { key: 'triceps',   color: '#8E4EC6' }, // 上腕三頭筋
+  { key: 'forearms',  color: '#A0774E' }, // 前腕
+  { key: 'legs',      color: '#D9A400' },
   { key: 'abs',       color: '#12A594' },
-  { key: 'cardio',    color: '#0C7FA8' }, // 有酸素
+  { key: 'cardio',    color: '#1593C9' }, // 有酸素
 ].map(p => ({ ...p, label: M.parts[p.key][0], short: M.parts[p.key][1] }));
 const PART = Object.fromEntries(PARTS.map(p => [p.key, p]));
 function sortParts(arr) { return PARTS.map(p => p.key).filter(k => arr.includes(k)); }
@@ -2642,7 +2739,7 @@ $('recDay').addEventListener('click', (e) => {
 /* 体重グラフ（1か月／3か月／全期間） */
 function renderChart() {
   if (typeof Chart === 'undefined') { $('chartEmpty').textContent = t('chartFail'); $('chartEmpty').style.display = ''; return; }
-  Chart.defaults.font.family = LANG === 'th' ? '"IBM Plex Sans Thai", sans-serif' : '"Zen Kaku Gothic New", sans-serif';
+  Chart.defaults.font.family = LANG === 'th' ? '"IBM Plex Sans Thai", sans-serif' : '"M PLUS 1p", sans-serif';
   if (!$('tab-weight').classList.contains('active')) return;
   const ds = sortedWeightDates(), today = todayStr();
   const end = ds.length && ds[ds.length - 1] > today ? ds[ds.length - 1] : today;
@@ -2840,7 +2937,7 @@ function renderFood() {
   const C = 2 * Math.PI * 44, over = !!target && total > target + KCAL_BUFFER, near = !!target && !over && total >= target - KCAL_BUFFER; // 目標の±50kcal以内は達成
   const filled = target ? Math.min(1, total / target) : (total > 0 ? 1 : 0); // 目標がなければ割合だけを一周で
   // 外側の円：色ごとの弧を並べる
-  const parts = [['#FF6B5E', kP], ['#F5B43C', kF], ['#6E8BFF', kC], ['rgba(255,255,255,.4)', kOther]];
+  const parts = [['#E5484D', kP], ['#F2C230', kF], ['#3E6BE8', kC], ['rgba(255,255,255,.4)', kOther]];
   const sumParts = parts.reduce((a, x) => a + x[1], 0);
   let segs = '', start = 0;
   if (sumParts > 0 && filled > 0) {
@@ -2878,6 +2975,7 @@ function renderFood() {
   ring.setAttribute('role', 'img');
   ring.setAttribute('aria-label', [target ? (over ? t('over', { n: fmtInt(total - target) }) : near ? t('nearMsg', { n: fmtInt(target) }) : t('remain', { n: fmtInt(target - total) })) : '',
     `P ${pct(kP)}% F ${pct(kF)}% C ${pct(kC)}%`, pTarget ? t('protein', { n: fmtNum(round1(pfc.p)), t: pTarget, p: Math.round(pRate * 100) }) : ''].filter(Boolean).join(LANG === 'ja' ? '。' : '. '));
+  renderFocus({ total, target, over, near, pTarget, protein: pfc.p });
   // 左側：P（目標つき）・F・C のグラム
   $('pfcArea').innerHTML =
     `<div><span class="pfc-dot p"></span>P<b>${fmtNum(round1(pfc.p))}<small>g</small></b></div>` +
@@ -2925,6 +3023,21 @@ function renderFood() {
   renderKcalChart();
 }
 
+/** 「今日の1つ」：時間と記録の状況から、いま一番やるべきことを1つだけ出す（今日を表示しているときだけ） */
+function renderFocus({ total, target, over, near, pTarget, protein }) {
+  const chip = $('focusChip');
+  if (foodDate !== todayStr()) { chip.hidden = true; return; }
+  const h = new Date().getHours(), today = todayStr();
+  let text = '', go = null;
+  if (h < 11 && state.weights[today] === undefined) { text = t('focusWeigh'); go = () => { showTab('weight'); resetWeightForm(); setWeightForm(true); }; }
+  else if (over) text = t('focusOver');
+  else if (near) text = t('focusNear');
+  else if (pTarget && pTarget - protein >= 20) { text = t('focusProtein', { n: fmtInt(pTarget - protein) }); go = openFoodSheet; }
+  else if (target && target - total > 300) { text = t('focusKcal', { n: fmtInt(target - total) }); go = openFoodSheet; }
+  else if (!target) { text = t('focusSetTarget'); go = openBmrSettings; }
+  chip.hidden = !text; $('focusText').textContent = text;
+  chip.classList.toggle('go', !!go); chip.disabled = !go; chip.onclick = go;
+}
 const KCAL_BUFFER = 50; // 目標を少し超えるのは許容範囲（赤くしない）
 let mealOpen = new Set(), mealOpenFor = '', lastFoodTotal = null, lastTrVol = null;
 
@@ -2974,7 +3087,7 @@ function renderKcalChart() {
   for (let i = 29; i >= 0; i--) { const d = addDays(end, -i); labels.push(d); const items = foodItems(d); data.push(items.length ? items.reduce((s, it) => s + it.kcal, 0) : null); }
   const target = state.bmr && state.bmr.targetIntake;
   $('kcalTrendLead').textContent = target ? t('kcalTrendLead') : t('kcalTrendLeadNoTarget');
-  const datasets = [{ type: 'bar', label: t('kcalSeries'), data, backgroundColor: data.map(v => target && v > target + KCAL_BUFFER ? '#E5484D' : '#161C36'), borderRadius: 4, maxBarThickness: 14 }];
+  const datasets = [{ type: 'bar', label: t('kcalSeries'), data, backgroundColor: data.map(v => target && v > target + KCAL_BUFFER ? '#F5A524' : '#8C9AC4'), borderRadius: 4, maxBarThickness: 14 }];
   if (target) datasets.push({ type: 'line', label: t('targetSeries'), data: labels.map(() => target), borderColor: '#C9711C', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0 });
   const options = {
     responsive: true, maintainAspectRatio: false, animation: { duration: 200 }, devicePixelRatio: window.devicePixelRatio || 1,
@@ -2982,8 +3095,8 @@ function renderKcalChart() {
       tooltip: { displayColors: false, filter: (it) => it.datasetIndex === 0 && it.raw !== null,
         callbacks: { title: (items) => items.length ? fmtJP(labels[items[0].dataIndex]) : '', label: (it) => `${fmtInt(it.raw)} kcal` } } },
     scales: {
-      x: { ticks: { maxTicksLimit: 6, maxRotation: 0, color: '#687090', font: { size: 11 }, callback: (v, i) => fmtShort(parseDate(labels[i])) }, grid: { display: false }, border: { display: false } },
-      y: { beginAtZero: true, border: { display: false }, grid: { color: '#EEF0F5' }, ticks: { maxTicksLimit: 5, color: '#687090', font: { size: 11 } } },
+      x: { ticks: { maxTicksLimit: 6, maxRotation: 0, color: '#9AA3BF', font: { size: 11 }, callback: (v, i) => fmtShort(parseDate(labels[i])) }, grid: { display: false }, border: { display: false } },
+      y: { beginAtZero: true, border: { display: false }, grid: { color: '#262C45' }, ticks: { maxTicksLimit: 5, color: '#9AA3BF', font: { size: 11 } } },
     },
   };
   if (kcalChart) kcalChart.destroy();
@@ -3380,7 +3493,59 @@ function updatePrevBox() {
   if (!ex) { $('trPrevBox').hidden = true; return; }
   const prev = previousOf(it => it.part !== 'cardio' && it.ex === ex, trDate);
   $('trPrevBox').hidden = !prev; $('trPrevBox').innerHTML = prev ? prevHTML(prev) : ''; // 前回がなければ出さない
+  // 重量と回数を最初から入れておく：今日のこの種目の最後のセット、なければ前回の1セット目。前と同じなら押すだけ
+  const last = trItems().filter(it => it.part !== 'cardio' && it.ex === ex).slice(-1)[0] || (prev && prev.sets[0]);
+  if (last) {
+    [['trW', last.w], ['trR', last.r]].forEach(([id, v]) => {
+      const el = $(id);
+      if (!el.value || el.dataset.auto === '1') { el.value = v; el.dataset.auto = '1'; el.classList.add('autofilled'); }
+    });
+  }
 }
+
+/* 休憩タイマー：長さは前回使った長さを覚える（最初は90秒） */
+const REST_KEY = 'genryo-rest';
+let rest = null, restIv = null;
+function restDefault() { try { const v = Number(localStorage.getItem(REST_KEY + '-len')); return v >= 15 && v <= 600 ? v : 90; } catch (e) { return 90; } }
+function startRest() {
+  rest = { end: Date.now() + restDefault() * 1000, total: restDefault() };
+  try { localStorage.setItem(REST_KEY, JSON.stringify(rest)); } catch (e) {}
+  showRest();
+}
+function showRest() {
+  if (!rest) return;
+  $('restBar').hidden = false; $('restBar').classList.remove('done'); document.body.classList.add('rest-on');
+  clearInterval(restIv); restIv = setInterval(tickRest, 250); tickRest();
+}
+function stopRest(done) {
+  clearInterval(restIv); restIv = null; rest = null;
+  try { localStorage.removeItem(REST_KEY); } catch (e) {}
+  if (done) {
+    $('restBar').classList.add('done'); $('restNum').textContent = '0:00';
+    try { if (fb.vib && navigator.vibrate) navigator.vibrate([90, 70, 90]); } catch (e) {}
+    toast(t('restDone'));
+    setTimeout(() => { if (!rest) { $('restBar').hidden = true; document.body.classList.remove('rest-on'); } }, 1600);
+  } else { $('restBar').hidden = true; document.body.classList.remove('rest-on'); }
+}
+function tickRest() {
+  if (!rest) return;
+  const left = Math.max(0, Math.ceil((rest.end - Date.now()) / 1000));
+  $('restNum').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  const C = 2 * Math.PI * 44;
+  $('restFg').style.strokeDasharray = `${C}`;
+  $('restFg').style.strokeDashoffset = String(C * (1 - left / Math.max(1, rest.total)));
+  if (left <= 0) stopRest(true);
+}
+function adjustRest(sec) {
+  if (!rest) return;
+  rest.end += sec * 1000; rest.total = Math.max(15, rest.total + sec); tick();
+  try { localStorage.setItem(REST_KEY, JSON.stringify(rest)); localStorage.setItem(REST_KEY + '-len', String(Math.min(600, rest.total))); } catch (e) {}
+  tickRest();
+}
+$('restMinus').addEventListener('click', () => adjustRest(-15));
+$('restPlus').addEventListener('click', () => adjustRest(15));
+$('restSkip').addEventListener('click', () => { tick(); stopRest(false); });
+try { const r = JSON.parse(localStorage.getItem(REST_KEY) || 'null'); if (r && r.end > Date.now()) { rest = r; showRest(); } } catch (e) {}
 
 function renderTraining() {
   const today = todayStr();
@@ -3557,6 +3722,7 @@ function addSet() {
   saveState();
   renderTraining();
   haptic(); btnSuccess($('trAddSet'));
+  startRest();
   flashRow($('trList').querySelector(`li[data-id="${newId}"]`), t('setAdded', { ex, w: fmtNum(w), r }));
   $('trR').focus(); // 同じ種目・重量で次のセットを入れやすいよう、回数欄に戻る
 }
@@ -3598,6 +3764,7 @@ $('trPartPicker').addEventListener('click', (e) => {
   renderPartPicker();
 });
 $('trEx').addEventListener('input', updatePrevBox);
+['trW', 'trR'].forEach(id => $(id).addEventListener('input', () => { $(id).dataset.auto = ''; $(id).classList.remove('autofilled'); }));
 $('trEx').addEventListener('change', updatePrevBox);
 $('trAddSet').addEventListener('click', addSet);
 $('trR').addEventListener('keydown', (e) => { if (e.key === 'Enter') addSet(); });
@@ -3767,7 +3934,7 @@ const PV_WEEKS = 12;
 function renderPartVolume() {
   const strengthParts = PARTS.filter(p => p.key !== 'cardio');
   $('pvPicker').innerHTML = [{ key: 'all' }, ...strengthParts].map(p => {
-    const on = pvPart === p.key, color = p.key === 'all' ? '#161C36' : p.color;
+    const on = pvPart === p.key, color = p.key === 'all' ? '#D4F25A' : p.color;
     return `<button type="button" class="part single${on ? ' on' : ''}" data-part="${p.key}" style="--pc:${color}" aria-pressed="${on}">${esc(p.key === 'all' ? t('pvAll') : PART[p.key].label)}</button>`;
   }).join('');
   // 今日を最後の日とする7日ごとの区切り
@@ -3798,8 +3965,8 @@ function renderPartVolume() {
         title: (items) => items.length ? `${fmtShort(parseDate(weeks[items[0].dataIndex].from))}〜${fmtShort(parseDate(weeks[items[0].dataIndex].to))}` : '',
         label: (it) => `${it.dataset.label} ${fmtInt(it.raw)} kg` } } },
     scales: {
-      x: { stacked: true, ticks: { maxTicksLimit: 6, maxRotation: 0, color: '#687090', font: { size: 11 } }, grid: { display: false }, border: { display: false } },
-      y: { stacked: true, beginAtZero: true, border: { display: false }, grid: { color: '#EEF0F5' }, ticks: { maxTicksLimit: 5, color: '#687090', font: { size: 11 }, callback: (v) => v >= 1000 ? `${Math.round(v / 100) / 10}k` : v } },
+      x: { stacked: true, ticks: { maxTicksLimit: 6, maxRotation: 0, color: '#9AA3BF', font: { size: 11 } }, grid: { display: false }, border: { display: false } },
+      y: { stacked: true, beginAtZero: true, border: { display: false }, grid: { color: '#262C45' }, ticks: { maxTicksLimit: 5, color: '#9AA3BF', font: { size: 11 }, callback: (v) => v >= 1000 ? `${Math.round(v / 100) / 10}k` : v } },
     },
   };
   if (pvChart) pvChart.destroy();
