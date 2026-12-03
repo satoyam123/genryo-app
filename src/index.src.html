@@ -780,7 +780,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .rest-ring .bg{stroke:#2C3352} .rest-ring .fg{stroke:var(--volt);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
   .rest-time{flex:1;min-width:0;line-height:1.1}
   .rest-time b{display:block;font-family:var(--f-num);font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
-  .rest-time span{font-size:11px;color:var(--muted)}
+  .rest-time > span{font-size:11px;color:var(--muted)}
   .rest-bar button{min-width:48px;height:48px;border:0;border-radius:14px;background:var(--field);color:var(--text);font:inherit;font-size:14px;font-weight:700;padding:0 10px}
   .rest-bar button.skip{background:var(--text);color:var(--on-volt)}
   .rest-bar.done{border-color:var(--volt)}
@@ -793,8 +793,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .seg .sg .off{opacity:.09}
   .seg .sg-small{display:inline-flex;align-items:flex-end;gap:.06em;font-size:.42em;opacity:.6;margin-left:.08em}
   .sw.seg{font-size:clamp(64px,20vw,128px);letter-spacing:0}
-  .sw-fab #swMini{display:inline-flex;font-size:13px;min-height:13px;gap:1px}
-  .rest-time b.seg{display:flex;font-size:30px;margin-bottom:3px}
+  .fx{display:inline-block;width:.56em;text-align:center} .fx.c{width:.26em}
 </style>
 </head>
 <body>
@@ -944,7 +943,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
           <div class="muted" id="tHeroSub" style="margin-top:6px"></div>
         </div>
         <!-- ストップウォッチ：押すと全画面に広がる -->
-        <button type="button" class="sw-fab" id="swOpen" aria-label="ストップウォッチを開く" data-i18n-aria="swOpenAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/></svg><span id="swMini" class="seg"></span></button>
+        <button type="button" class="sw-fab" id="swOpen" aria-label="ストップウォッチを開く" data-i18n-aria="swOpenAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/></svg><span id="swMini"></span></button>
       </div>
     </div>
 
@@ -1374,7 +1373,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 <!-- 休憩タイマー（セットを記録すると自動で開始） -->
 <div class="rest-bar" id="restBar" role="timer" aria-live="off" hidden>
   <div class="rest-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="restFg" cx="50" cy="50" r="44"/></svg></div>
-  <div class="rest-time"><b id="restNum" class="seg"></b><span data-i18n="restLabel">休憩</span></div>
+  <div class="rest-time"><b id="restNum"></b><span data-i18n="restLabel">休憩</span></div>
   <button type="button" id="restMinus" aria-label="15秒へらす" data-i18n-aria="restMinusAria">−15</button>
   <button type="button" id="restPlus" aria-label="15秒ふやす" data-i18n-aria="restPlusAria">＋15</button>
   <button type="button" class="skip" id="restSkip" data-i18n="restSkip">スキップ</button>
@@ -3530,7 +3529,7 @@ function stopRest(done) {
   clearInterval(restIv); restIv = null; rest = null;
   try { localStorage.removeItem(REST_KEY); } catch (e) {}
   if (done) {
-    $('restBar').classList.add('done'); setSeg($('restNum'), '0:00');
+    $('restBar').classList.add('done'); setFixed($('restNum'), '0:00');
     try { if (fb.vib && navigator.vibrate) navigator.vibrate([90, 70, 90]); } catch (e) {}
     toast(t('restDone'));
     setTimeout(() => { if (!rest) { $('restBar').hidden = true; document.body.classList.remove('rest-on'); } }, 1600);
@@ -3539,7 +3538,7 @@ function stopRest(done) {
 function tickRest() {
   if (!rest) return;
   const left = Math.max(0, Math.ceil((rest.end - Date.now()) / 1000));
-  setSeg($('restNum'), `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`);
+  setFixed($('restNum'), `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`);
   const C = 2 * Math.PI * 44;
   $('restFg').style.strokeDasharray = `${C}`;
   $('restFg').style.strokeDashoffset = String(C * (1 - left / Math.max(1, rest.total)));
@@ -3802,6 +3801,13 @@ function segChar(ch) {
     Object.entries(SEG_SHAPE).map(([k, pts]) => `<polygon points="${pts}"${on.includes(k) ? '' : ' class="off"'}/>`).join('') + '</g></svg>';
 }
 /** 要素に7セグの文字列を入れる（同じなら描き直さない）。読み上げ用に文字のラベルも付ける */
+// 前のフォントのまま、1文字ずつ同じ幅の枠に入れて揺れを防ぐ
+function setFixed(el, str) {
+  if (el.dataset.v === str) return;
+  el.dataset.v = str;
+  el.innerHTML = [...str].map(ch => `<span class="fx${ch === ':' ? ' c' : ''}">${ch}</span>`).join('');
+  el.setAttribute('aria-label', str);
+}
 function setSeg(el, str, small) {
   const key = str + '|' + (small || '');
   if (segCache.get(el) === key) return;
@@ -3816,7 +3822,7 @@ function renderSw() {
   $('swStart').textContent = sw.start ? t('swStop') : (sw.acc ? t('swResume') : t('swStart'));
   $('swStart').classList.toggle('stop', !!sw.start);
   // 丸ボタンにも経過時間を小さく表示（動いている間は黄緑）
-  if (ms) setSeg($('swMini'), `${h ? h + ':' : ''}${h ? String(m).padStart(2, '0') : m}:${String(s).padStart(2, '0')}`); else { $('swMini').innerHTML = ''; segCache.delete($('swMini')); }
+  if (ms) setFixed($('swMini'), `${h ? h + ':' : ''}${h ? String(m).padStart(2, '0') : m}:${String(s).padStart(2, '0')}`); else { $('swMini').innerHTML = ''; delete $('swMini').dataset.v; }
   $('swOpen').classList.toggle('running', !!sw.start);
 }
 /* 全画面の開閉：ボタンの中心から円形に広がる／縮む */
