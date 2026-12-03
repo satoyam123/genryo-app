@@ -131,6 +131,28 @@ def strength_panel_is_empty_without_history(b, errs):
     assert not pg.is_visible('#stWrap') and pg.inner_text('#stNote') != ''
 
 @test
+def expenditure_estimate_from_logs(b, errs):
+    pg0 = open_app(b, errs=errs); ds = [days_ago(pg0, n) for n in range(28, 0, -1)]; pg0.close()
+    # 28日で 80.0 → 78.65kg（1日 −0.05kg）、毎日 2,400kcal → 消費は 2,400 + 0.05×7,700 = 2,785
+    weights = {d: round(80 - 0.05 * i, 2) for i, d in enumerate(ds)}
+    foods = {d: [{"id": f"f{i}", "name": "x", "kcal": 2400, "cat": "m1"}] for i, d in enumerate(ds)}
+    bmr = {"sex": "male", "age": 35, "height": 172, "weight": 80, "formula": "mifflin", "activity": "1.55", "deficit": 500, "dir": "minus", "bmr": 1700, "tdee": 2900, "targetIntake": 2400}
+    pg = open_app(b, dict(BASE, weights=weights, foods=foods, bmr=bmr), lang='en', errs=errs)
+    e = pg.evaluate("estimateExpenditure()")
+    assert e['ok'] and abs(e['tdee'] - 2785) <= 15 and abs(e['perWeek'] + 0.35) < 0.02, e
+    pg.evaluate("showTab('eval')"); pg.wait_for_timeout(300)
+    txt = pg.inner_text('#eeBody')
+    assert 'Formula value' in txt and '2,900' in txt and 'Target 2,2' in txt, txt
+
+@test
+def expenditure_estimate_needs_enough_data(b, errs):
+    pg0 = open_app(b, errs=errs); ds = [days_ago(pg0, n) for n in range(5, 0, -1)]; pg0.close()
+    pg = open_app(b, dict(BASE, weights={d: 80 for d in ds}, foods={d: [{"id": d, "name": "x", "kcal": 2400, "cat": "m1"}] for d in ds}), lang='en', errs=errs)
+    assert not pg.evaluate("estimateExpenditure().ok")
+    pg.evaluate("showTab('eval')"); pg.wait_for_timeout(300)
+    assert 'Not enough data' in pg.inner_text('#eeBody') and 'weight 5 days' in pg.inner_text('#eeBody')
+
+@test
 def stopwatch_fullscreen_labels_and_fixed_width(b, errs):
     pg = open_app(b, lang='th', errs=errs)
     pg.evaluate("showTab('train'); openStopwatch()"); pg.wait_for_timeout(300)

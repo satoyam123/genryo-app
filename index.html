@@ -1194,6 +1194,12 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <div class="stat-list" id="statList"></div>
       </div>
 
+      <!-- 記録（摂取カロリーと体重の変化）から計算した、1日の消費カロリーの推定 -->
+      <div class="panel">
+        <h2 data-i18n="eeTitle">消費カロリーの推定</h2>
+        <div id="eeBody"></div>
+      </div>
+
 
     </div>
   </section>
@@ -1601,7 +1607,7 @@ const STATIC_EN = {
   aiSave: 'Save', aiDelete: 'Delete key',
   dataTitle: 'Delete data', dataLead: 'Deletes every record stored on this phone. This can’t be undone, so back up first.', resetAll: 'Delete all data',
   tutorialTitle: 'Setup and tutorial', tutorialLead: 'Show the first-launch setup (goal and body details) and the how-to again.', tutorialReplay: 'Show again',
-  strTitle: 'Strength trend (est. 1RM)', strPick: 'Exercise', dialAria: 'Switch screens', navFood: 'Food', navWeight: 'Weight', navTrain: 'Training', navRecord: 'Record', navEval: 'Review',
+  eeTitle: 'Estimated daily burn', strTitle: 'Strength trend (est. 1RM)', strPick: 'Exercise', dialAria: 'Switch screens', navFood: 'Food', navWeight: 'Weight', navTrain: 'Training', navRecord: 'Record', navEval: 'Review',
   stopwatch: 'Stopwatch', swReset: 'Reset', swToCardio: 'Use this time as cardio minutes',
   category: 'Meal', foodNamePh2: 'Food name (e.g. Soy protein)', foodName: 'Food name', kcalLabel: 'Calories (kcal)',
   pLabel: 'P Protein', fLabel: 'F Fat', cLabel: 'C Carbs', alsoFav: 'Also save as a favorite', addBtn: 'Add',
@@ -1619,7 +1625,7 @@ const STATIC_TH = {
   navRecord: 'เรคคอร์ด', bmrTitle: 'BMR และแคลอรีเป้าหมาย', otherTitle: 'การตั้งค่าอื่นๆ',
   tutorialTitle: 'การตั้งค่าเริ่มต้นและวิธีใช้', tutorialLead: 'แสดงการตั้งค่าตอนเปิดแอปครั้งแรก (เป้าหมาย・ข้อมูลร่างกาย) และคำอธิบายวิธีใช้อีกครั้ง',
   tutorialReplay: 'ดูอีกครั้ง', obSkip: 'ข้าม', obBack: 'ย้อนกลับ',
-  strTitle: 'แนวโน้มความแข็งแรง (ประมาณ 1RM)', strPick: 'ท่า', appTitle: 'Kilobolt', backup: 'สำรองข้อมูล',
+  eeTitle: 'ประมาณการเผาผลาญต่อวัน', strTitle: 'แนวโน้มความแข็งแรง (ประมาณ 1RM)', strPick: 'ท่า', appTitle: 'Kilobolt', backup: 'สำรองข้อมูล',
   installMsg: 'กรุณาเพิ่มแอปนี้ไปยังหน้าจอโฮมก่อนใช้งาน หากเปิดใน Safari และไม่ได้ใช้ 7 วัน ข้อมูลอาจถูกลบ แตะปุ่มแชร์ด้านล่าง → "เพิ่มไปยังหน้าจอโฮม"',
   close: 'ปิด', latestWeight: 'น้ำหนักล่าสุด', sinceStart: 'เทียบกับวันแรก', toGoal: 'เหลือถึงเป้าหมาย',
   pWeek: '1 สัปดาห์', pMonth: '1 เดือน', p3Month: '3 เดือน', pAll: 'ทั้งหมด', chartAria: 'กราฟน้ำหนัก',
@@ -1704,6 +1710,8 @@ const MSG = {
     formTitle: '体重を記録', listCount: '{n}件',
     tHeroSub: '{n}種目・{s}セット／有酸素 {m}分', swStart: 'スタート', swStop: 'ストップ', swResume: '再開',
     swNoTime: 'ストップウォッチがまだ動いていません', swFilled: '有酸素の時間に {m} 分を入れました',
+    eeNow: '記録からの推定', eeUnit: 'kcal/日', eeIntake: '平均摂取（{n}日分の記録）', eeWeight: '体重の変化（{n}日分の記録）', eeWeightV: '{v} kg/週', eeFormula: '計算式の値', eeFormulaV: '{v} kcal（差 {d}）', eeSuggestCut: '1日 −{a} kcal の設定なら', eeSuggestBulk: '1日 +{a} kcal の設定なら', eeSuggestV: '目標 {v} kcal',
+    eeNote: '前日までの28日間の記録から計算した推定です。体重1kgの変化を約7,700kcalとして計算しています。体の水分の変動や食事の記録もれがあると、数百kcalずれることがあります。', eeNeed: 'まだ推定できません。直近28日のうち、体重を8日以上（2週間以上にわたって）、食事を14日以上記録すると表示します。', eeHave: '今の記録：体重 {w}日・食事 {f}日',
     exE1rm: '推定1RM {v}kg', prToast: '自己ベスト更新！推定1RM {v}kg（+{d}kg）', stBest4: '直近4週のベスト', stAllTime: '自己ベスト {v}kg（{d}）', stNote: 'その日のいちばん良いセットから計算した推定1RM（Epley式）です。12回以下のセットが対象で、実測ではなく目安です。', stEmpty: '同じ種目を記録していくと、ここに推定1RMの推移が出ます。',
     errEx: '種目を入力してください', setAdded: '{ex} {w}kg × {r}回 を追加しました', cardioAdded: '有酸素を追加しました',
     prevLabel: '前回（{d}）', prevNone: 'この種目の前回の記録はありません', volume: 'ボリューム {v}kg',
@@ -1881,6 +1889,8 @@ const MSG = {
     formTitle: 'บันทึกน้ำหนัก', listCount: '{n} รายการ',
     tHeroSub: '{n} ท่า・{s} เซ็ต / คาร์ดิโอ {m} นาที', swStart: 'เริ่ม', swStop: 'หยุด', swResume: 'ต่อ',
     swNoTime: 'ยังไม่ได้จับเวลา', swFilled: 'ใส่ {m} นาทีในเวลาคาร์ดิโอแล้ว',
+    eeNow: 'ประมาณจากข้อมูลที่บันทึก', eeUnit: 'kcal/วัน', eeIntake: 'แคลอรีที่กินเฉลี่ย (บันทึก {n} วัน)', eeWeight: 'การเปลี่ยนแปลงน้ำหนัก (บันทึก {n} วัน)', eeWeightV: '{v} kg/สัปดาห์', eeFormula: 'ค่าจากสูตรคำนวณ', eeFormulaV: '{v} kcal (ต่าง {d})', eeSuggestCut: 'ถ้าตั้งไว้ −{a} kcal ต่อวัน', eeSuggestBulk: 'ถ้าตั้งไว้ +{a} kcal ต่อวัน', eeSuggestV: 'เป้าหมาย {v} kcal',
+    eeNote: 'เป็นค่าประมาณจากข้อมูล 28 วันจนถึงเมื่อวาน โดยคิดว่าน้ำหนัก 1 kg เท่ากับประมาณ 7,700 kcal ค่านี้อาจคลาดเคลื่อนได้หลายร้อย kcal จากน้ำในร่างกายหรือการบันทึกอาหารไม่ครบ', eeNeed: 'ยังประมาณไม่ได้ ต้องบันทึกน้ำหนักอย่างน้อย 8 วัน (ครอบคลุม 2 สัปดาห์ขึ้นไป) และบันทึกอาหารอย่างน้อย 14 วัน ภายใน 28 วันล่าสุด', eeHave: 'ตอนนี้: น้ำหนัก {w} วัน・อาหาร {f} วัน',
     exE1rm: 'ประมาณ 1RM {v} kg', prToast: 'สถิติใหม่! ประมาณ 1RM {v} kg (+{d} kg)', stBest4: 'ดีที่สุดใน 4 สัปดาห์ล่าสุด', stAllTime: 'สถิติสูงสุด {v} kg ({d})', stNote: 'ค่า 1RM โดยประมาณ (สูตร Epley) จากเซ็ตที่ดีที่สุดของแต่ละวัน ใช้เฉพาะเซ็ตที่ไม่เกิน 12 ครั้ง เป็นค่าประมาณ ไม่ใช่ค่าที่วัดจริง', stEmpty: 'บันทึกท่าเดิมต่อเนื่องเพื่อดูแนวโน้ม 1RM โดยประมาณที่นี่',
     errEx: 'กรุณาใส่ท่า', setAdded: 'เพิ่ม {ex} {w} kg × {r} ครั้งแล้ว', cardioAdded: 'เพิ่มคาร์ดิโอแล้ว',
     prevLabel: 'ครั้งก่อน ({d})', prevNone: 'ยังไม่มีบันทึกครั้งก่อนของท่านี้', volume: 'วอลุ่ม {v} kg',
@@ -2055,6 +2065,8 @@ const MSG = {
     formTitle: 'Log weight', listCount: '{n}',
     tHeroSub: '{n} exercises · {s} sets / cardio {m} min', swStart: 'Start', swStop: 'Stop', swResume: 'Resume',
     swNoTime: 'The stopwatch hasn’t started yet', swFilled: 'Set cardio time to {m} min',
+    eeNow: 'Estimated from your logs', eeUnit: 'kcal/day', eeIntake: 'Average intake ({n} days logged)', eeWeight: 'Weight change ({n} days logged)', eeWeightV: '{v} kg/week', eeFormula: 'Formula value', eeFormulaV: '{v} kcal (diff {d})', eeSuggestCut: 'With your −{a} kcal/day setting', eeSuggestBulk: 'With your +{a} kcal/day setting', eeSuggestV: 'Target {v} kcal',
+    eeNote: 'An estimate from the 28 days up to yesterday, counting 1 kg of weight change as about 7,700 kcal. Water shifts and missed food entries can move it by a few hundred kcal.', eeNeed: 'Not enough data yet. Log your weight on 8+ days (spread over 2+ weeks) and your food on 14+ days within the last 28 days.', eeHave: 'So far: weight {w} days · food {f} days',
     exE1rm: 'Est. 1RM {v} kg', prToast: 'New personal best! Est. 1RM {v} kg (+{d} kg)', stBest4: 'Best, last 4 weeks', stAllTime: 'All-time best {v} kg ({d})', stNote: 'Estimated 1RM (Epley formula) from your best set each day. Uses sets of 12 reps or fewer. It is an estimate, not a tested max.', stEmpty: 'Log the same exercise over time to see your estimated 1RM trend here.',
     errEx: 'Enter an exercise', setAdded: 'Added {ex} {w} kg × {r}', cardioAdded: 'Cardio added',
     prevLabel: 'Last time ({d})', prevNone: 'No previous record for this exercise', volume: 'Volume {v} kg',
@@ -2828,6 +2840,32 @@ function calendarHTML(ym, cellFn) {
    ========================================================= */
 let recSel = todayStr();
 const fmtK = (v) => v >= 10000 ? `${(v / 1000).toFixed(v >= 100000 ? 0 : 1)}k` : fmtInt(v);
+/* 記録からの消費カロリーの推定：平均摂取 −（体重の変化率 × 7,700kcal/kg）。前日までの28日間で計算し、足りなければ出さない */
+const EE = { days: 28, minSpan: 14, minW: 8, minFood: 14, kcalPerKg: 7700 };
+function estimateExpenditure() {
+  const end = addDays(todayStr(), -1), start = addDays(end, -(EE.days - 1)), ws = [], ks = [];
+  for (let i = 0; i < EE.days; i++) {
+    const d = addDays(start, i), k = dayKcal(d);
+    if (state.weights[d] !== undefined) ws.push([i, state.weights[d]]);
+    if (k !== null && k > 0) ks.push(k);
+  }
+  const out = { ok: false, wDays: ws.length, fDays: ks.length };
+  if (ws.length < EE.minW || ks.length < EE.minFood || ws[ws.length - 1][0] - ws[0][0] < EE.minSpan) return out;
+  // 体重は1日ごとのブレが大きいので、最初と最後の差ではなく、全部の点に引いた直線の傾きを使う
+  const n = ws.length, mx = ws.reduce((a, p) => a + p[0], 0) / n, my = ws.reduce((a, p) => a + p[1], 0) / n;
+  const slope = ws.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / ws.reduce((a, p) => a + (p[0] - mx) ** 2, 0); // kg/日
+  const intake = ks.reduce((a, b) => a + b, 0) / ks.length, tdee = Math.round(intake - slope * EE.kcalPerKg);
+  if (!(tdee >= 800 && tdee <= 7000)) return out; // 明らかにおかしい値は出さない
+  return { ...out, ok: true, intake: Math.round(intake), perWeek: slope * 7, tdee };
+}
+function renderExpenditure() {
+  const e = estimateExpenditure(), b = state.bmr, row = (k, v) => `<div class="stat-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+  if (!e.ok) { $('eeBody').innerHTML = `<p class="lead" style="margin-top:8px">${esc(t('eeNeed'))}</p><p class="lead" style="margin-top:6px"><b>${esc(t('eeHave', { w: e.wDays, f: e.fDays }))}</b></p>`; return; }
+  let rows = row(t('eeIntake', { n: e.fDays }), `${fmtInt(e.intake)} kcal`) + row(t('eeWeight', { n: e.wDays }), t('eeWeightV', { v: signed(e.perWeek, 2) }));
+  if (b && b.tdee) rows += row(t('eeFormula'), t('eeFormulaV', { v: fmtInt(b.tdee), d: signed(e.tdee - b.tdee, 0) }));
+  if (b && b.targetIntake && b.deficit) rows += row(t(b.dir === 'plus' ? 'eeSuggestBulk' : 'eeSuggestCut', { a: fmtInt(b.deficit) }), t('eeSuggestV', { v: fmtInt(b.dir === 'plus' ? e.tdee + b.deficit : e.tdee - b.deficit) }));
+  $('eeBody').innerHTML = `<div class="pv-sum"><span>${esc(t('eeNow'))}</span><b>${fmtInt(e.tdee)}<small>${esc(t('eeUnit'))}</small></b></div><div class="stat-list">${rows}</div><p class="lead" style="margin-top:10px">${esc(t('eeNote'))}</p>`;
+}
 function dayKcal(d) { const it = foodItems(d); return it.length ? it.reduce((s, x) => s + x.kcal, 0) : null; }
 function dayCardio(d) { return trItems(d).filter(it => it.part === 'cardio').reduce((s, it) => s + it.min, 0); }
 function renderRecord() {
@@ -4281,6 +4319,7 @@ function renderEval() {
     [t('sCardio'), s.cardioMin ? t('vCardio', { m: fmtNum(s.cardioMin) }) : t('noData')],
   ];
   $('statList').innerHTML = rows.map(([k, v]) => `<div class="stat-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+  renderExpenditure();
 
   // トレーナー：アイコンのボタン。コメントは押したときだけ下に開く
   const cb = $('coachRun');
