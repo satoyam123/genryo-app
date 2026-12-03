@@ -902,6 +902,8 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .dm-rec .fg{animation:dFgRec var(--d) infinite}
   @keyframes dFgRec{0%,10%{opacity:0;left:51%;top:72px}14%,20%{opacity:1;left:51%;top:62px}23%,100%{opacity:0;left:51%;top:62px}}
   @media (prefers-reduced-motion: reduce){.demo *,.demo .fg{animation:none!important}.demo .fg{display:none}}
+  .pr-badge{flex:0 0 auto;font-family:var(--f-body);font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--on-volt);background:var(--volt);border-radius:6px;padding:2px 6px;line-height:1.3}
+  .pv-sum .st-all{flex-basis:100%;font-size:12px}
   .fx{display:inline-block;width:.56em;text-align:center} .fx.c{width:.26em}
   body.kb-open .rest-bar{bottom:calc(var(--kb) + 8px)}
 </style>
@@ -1154,6 +1156,15 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <div class="pv-sum" id="pvSum"></div>
         <div class="chart-wrap light"><canvas id="pvChart" aria-label="部位別のボリューム推移グラフ" data-i18n-aria="partVolTitle"></canvas></div>
         <p class="lead" style="margin-top:8px" id="pvNote"></p>
+      </div>
+
+      <!-- 種目ごとの筋力の推移（その日のベストセットからの推定1RM・12週） -->
+      <div class="panel">
+        <h2 data-i18n="strTitle">筋力の推移（推定1RM）</h2>
+        <div class="parts scroll-row compact" id="stPicker" role="group" aria-label="種目" data-i18n-aria="strPick"></div>
+        <div class="pv-sum" id="stSum"></div>
+        <div class="chart-wrap light" id="stWrap"><canvas id="stChart" aria-label="筋力の推移グラフ" data-i18n-aria="strTitle"></canvas></div>
+        <p class="lead" style="margin-top:8px" id="stNote"></p>
       </div>
     </div>
   </section>
@@ -1575,7 +1586,7 @@ const STATIC_EN = {
   aiSave: 'Save', aiDelete: 'Delete key',
   dataTitle: 'Delete data', dataLead: 'Deletes every record stored on this phone. This can’t be undone, so back up first.', resetAll: 'Delete all data',
   tutorialTitle: 'Setup and tutorial', tutorialLead: 'Show the first-launch setup (goal and body details) and the how-to again.', tutorialReplay: 'Show again',
-  dialAria: 'Switch screens', navFood: 'Food', navWeight: 'Weight', navTrain: 'Training', navRecord: 'Record', navEval: 'Review',
+  strTitle: 'Strength trend (est. 1RM)', strPick: 'Exercise', dialAria: 'Switch screens', navFood: 'Food', navWeight: 'Weight', navTrain: 'Training', navRecord: 'Record', navEval: 'Review',
   stopwatch: 'Stopwatch', swReset: 'Reset', swToCardio: 'Use this time as cardio minutes',
   category: 'Meal', foodNamePh2: 'Food name (e.g. Soy protein)', foodName: 'Food name', kcalLabel: 'Calories (kcal)',
   pLabel: 'P Protein', fLabel: 'F Fat', cLabel: 'C Carbs', alsoFav: 'Also save as a favorite', addBtn: 'Add',
@@ -1593,7 +1604,7 @@ const STATIC_TH = {
   navRecord: 'เรคคอร์ด', bmrTitle: 'BMR และแคลอรีเป้าหมาย', otherTitle: 'การตั้งค่าอื่นๆ',
   tutorialTitle: 'การตั้งค่าเริ่มต้นและวิธีใช้', tutorialLead: 'แสดงการตั้งค่าตอนเปิดแอปครั้งแรก (เป้าหมาย・ข้อมูลร่างกาย) และคำอธิบายวิธีใช้อีกครั้ง',
   tutorialReplay: 'ดูอีกครั้ง', obSkip: 'ข้าม', obBack: 'ย้อนกลับ',
-  appTitle: 'Kilobolt', backup: 'สำรองข้อมูล',
+  strTitle: 'แนวโน้มความแข็งแรง (ประมาณ 1RM)', strPick: 'ท่า', appTitle: 'Kilobolt', backup: 'สำรองข้อมูล',
   installMsg: 'กรุณาเพิ่มแอปนี้ไปยังหน้าจอโฮมก่อนใช้งาน หากเปิดใน Safari และไม่ได้ใช้ 7 วัน ข้อมูลอาจถูกลบ แตะปุ่มแชร์ด้านล่าง → "เพิ่มไปยังหน้าจอโฮม"',
   close: 'ปิด', latestWeight: 'น้ำหนักล่าสุด', sinceStart: 'เทียบกับวันแรก', toGoal: 'เหลือถึงเป้าหมาย',
   pWeek: '1 สัปดาห์', pMonth: '1 เดือน', p3Month: '3 เดือน', pAll: 'ทั้งหมด', chartAria: 'กราฟน้ำหนัก',
@@ -1678,6 +1689,7 @@ const MSG = {
     formTitle: '体重を記録', listCount: '{n}件',
     tHeroSub: '{n}種目・{s}セット／有酸素 {m}分', swStart: 'スタート', swStop: 'ストップ', swResume: '再開',
     swNoTime: 'ストップウォッチがまだ動いていません', swFilled: '有酸素の時間に {m} 分を入れました',
+    exE1rm: '推定1RM {v}kg', prToast: '自己ベスト更新！推定1RM {v}kg（+{d}kg）', stBest4: '直近4週のベスト', stAllTime: '自己ベスト {v}kg（{d}）', stNote: 'その日のいちばん良いセットから計算した推定1RM（Epley式）です。12回以下のセットが対象で、実測ではなく目安です。', stEmpty: '同じ種目を記録していくと、ここに推定1RMの推移が出ます。',
     errEx: '種目を入力してください', setAdded: '{ex} {w}kg × {r}回 を追加しました', cardioAdded: '有酸素を追加しました',
     prevLabel: '前回（{d}）', prevNone: 'この種目の前回の記録はありません', volume: 'ボリューム {v}kg',
     setFmt: '{w}kg × {r}回', noTraining: 'この日のトレーニング記録はありません',
@@ -1854,6 +1866,7 @@ const MSG = {
     formTitle: 'บันทึกน้ำหนัก', listCount: '{n} รายการ',
     tHeroSub: '{n} ท่า・{s} เซ็ต / คาร์ดิโอ {m} นาที', swStart: 'เริ่ม', swStop: 'หยุด', swResume: 'ต่อ',
     swNoTime: 'ยังไม่ได้จับเวลา', swFilled: 'ใส่ {m} นาทีในเวลาคาร์ดิโอแล้ว',
+    exE1rm: 'ประมาณ 1RM {v} kg', prToast: 'สถิติใหม่! ประมาณ 1RM {v} kg (+{d} kg)', stBest4: 'ดีที่สุดใน 4 สัปดาห์ล่าสุด', stAllTime: 'สถิติสูงสุด {v} kg ({d})', stNote: 'ค่า 1RM โดยประมาณ (สูตร Epley) จากเซ็ตที่ดีที่สุดของแต่ละวัน ใช้เฉพาะเซ็ตที่ไม่เกิน 12 ครั้ง เป็นค่าประมาณ ไม่ใช่ค่าที่วัดจริง', stEmpty: 'บันทึกท่าเดิมต่อเนื่องเพื่อดูแนวโน้ม 1RM โดยประมาณที่นี่',
     errEx: 'กรุณาใส่ท่า', setAdded: 'เพิ่ม {ex} {w} kg × {r} ครั้งแล้ว', cardioAdded: 'เพิ่มคาร์ดิโอแล้ว',
     prevLabel: 'ครั้งก่อน ({d})', prevNone: 'ยังไม่มีบันทึกครั้งก่อนของท่านี้', volume: 'วอลุ่ม {v} kg',
     setFmt: '{w} kg × {r}', noTraining: 'ยังไม่มีบันทึกการเทรนของวันนี้',
@@ -2027,6 +2040,7 @@ const MSG = {
     formTitle: 'Log weight', listCount: '{n}',
     tHeroSub: '{n} exercises · {s} sets / cardio {m} min', swStart: 'Start', swStop: 'Stop', swResume: 'Resume',
     swNoTime: 'The stopwatch hasn’t started yet', swFilled: 'Set cardio time to {m} min',
+    exE1rm: 'Est. 1RM {v} kg', prToast: 'New personal best! Est. 1RM {v} kg (+{d} kg)', stBest4: 'Best, last 4 weeks', stAllTime: 'All-time best {v} kg ({d})', stNote: 'Estimated 1RM (Epley formula) from your best set each day. Uses sets of 12 reps or fewer. It is an estimate, not a tested max.', stEmpty: 'Log the same exercise over time to see your estimated 1RM trend here.',
     errEx: 'Enter an exercise', setAdded: 'Added {ex} {w} kg × {r}', cardioAdded: 'Cardio added',
     prevLabel: 'Last time ({d})', prevNone: 'No previous record for this exercise', volume: 'Volume {v} kg',
     setFmt: '{w} kg × {r}', noTraining: 'No training logged on this day',
@@ -2443,7 +2457,7 @@ function showTab(name, opt = {}) {
   if (name === 'weight') renderWeight();
   if (name === 'food') renderFood();
   if (name === 'train') renderTraining();
-  if (name === 'record') { renderRecord(); renderKcalChart(); renderPartVolume(); }
+  if (name === 'record') { renderRecord(); renderKcalChart(); renderPartVolume(); renderStrength(); }
   if (name === 'eval') renderEval();
   if (name === 'settings') renderSettings();
   if (!opt.keepScroll) window.scrollTo(0, 0);
@@ -2987,7 +3001,7 @@ function setPeriod(p, animate = true) {
 })();
 /* 画面サイズ・画素密度が変わったとき、アプリに戻ったときにグラフを描き直す */
 let chartTimer = null;
-function redrawChartsSoon() { clearTimeout(chartTimer); chartTimer = setTimeout(() => { renderChart(); renderKcalChart(); if (currentTab === 'record') renderPartVolume(); }, 150); }
+function redrawChartsSoon() { clearTimeout(chartTimer); chartTimer = setTimeout(() => { renderChart(); renderKcalChart(); if (currentTab === 'record') { renderPartVolume(); renderStrength(); } }, 150); }
 window.addEventListener('resize', redrawChartsSoon);
 window.addEventListener('orientationchange', redrawChartsSoon);
 window.addEventListener('pageshow', redrawChartsSoon);
@@ -3575,6 +3589,20 @@ function previousOf(match, beforeDate) {
   return null;
 }
 const SL = LANG === 'ja' ? ' ／ ' : ' / ', COLON = LANG === 'ja' ? '：' : ': ';
+/* 推定1RM（Epley式：重量 ×（1＋回数÷30））。回数が多いほど誤差が大きいので、12回以下のセットだけを対象にする */
+const E1RM_MAX_REPS = 12;
+function e1rm(it) { return it && it.w > 0 && it.r >= 1 && it.r <= E1RM_MAX_REPS ? (it.r === 1 ? it.w : it.w * (1 + it.r / 30)) : 0; }
+/** 種目ごとの履歴：その日のベスト推定1RM（日付の古い順） */
+function exHistory(ex) {
+  const out = [];
+  for (const d of Object.keys(state.training).sort()) {
+    let best = 0;
+    for (const it of state.training[d] || []) if (it.part !== 'cardio' && it.ex === ex) best = Math.max(best, e1rm(it));
+    if (best > 0) out.push({ date: d, best });
+  }
+  return out;
+}
+function e1rmBestBefore(ex, date) { return exHistory(ex).reduce((a, h) => h.date < date ? Math.max(a, h.best) : a, 0); }
 function fmtSet(it) { return t('setFmt', { w: fmtNum(it.w), r: it.r }); }
 function fmtCardio(it) {
   return it.machine === 'stairs'
@@ -3720,7 +3748,9 @@ function renderTraining() {
     el.dataset.key = g.key;
     const vol = isCardio ? `${fmtNum(g.items.reduce((s, it) => s + it.min, 0))} ${t('uMin')}` : t('volume', { v: fmtInt(dayVolume(g.items)) });
     const best = isCardio ? null : g.items.reduce((a, b) => (b.w > a.w || (b.w === a.w && b.r > a.r)) ? b : a);
-    const sum = isCardio ? t('exSumCardio', { n: g.items.length }) : t('exSum', { n: g.items.length, best: fmtSet(best) });
+    const dayE1 = isCardio ? 0 : g.items.reduce((a, it) => Math.max(a, e1rm(it)), 0);
+    const sum = isCardio ? t('exSumCardio', { n: g.items.length }) : t('exSum', { n: g.items.length, best: fmtSet(best) }) + (dayE1 > 0 ? M.sep + t('exE1rm', { v: fmtNum(round1(dayE1)) }) : '');
+    const prior = isCardio ? 0 : e1rmBestBefore(g.title, trDate); let runBest = prior; // これまでのベストを超えたセットに印を付ける
     el.innerHTML = `<div class="ex-no">${gi + 1} / ${groups.length}</div><div class="tr-head" role="button" tabindex="0"><span class="tags">${partTags([g.part], true)}</span><span class="name"></span><span class="vol">${esc(vol)}</span></div>` +
       `<div class="ex-sum">${esc(sum)}</div><ul class="tr-sets"></ul><div class="tr-prev"></div><div class="ex-gym"></div>`;
     el.querySelector('.name').textContent = g.title;
@@ -3731,6 +3761,7 @@ function renderTraining() {
       const li = document.createElement('li'); li.dataset.id = it.id;
       li.innerHTML = `<span class="no">${i + 1}</span><span class="grow"></span><button type="button" class="x-btn" aria-label="${esc(t('delSetAria'))}">×</button>`;
       li.querySelector('.grow').textContent = isCardio ? fmtCardio(it).replace(M.machines[it.machine] + ' ', '') : fmtSet(it);
+      if (!isCardio && prior > 0 && e1rm(it) > runBest + 0.01) { runBest = e1rm(it); li.querySelector('.grow').insertAdjacentHTML('afterend', '<span class="pr-badge">PR</span>'); }
       li.querySelector('button').onclick = () => deleteTraining(it.id);
       ul.appendChild(li);
     });
@@ -3855,6 +3886,9 @@ function addSet() {
   if (!ok || isNaN(w) || isNaN(r)) { btnFail($('trAddSet')); return; }
   if (!state.training[trDate]) state.training[trDate] = [];
   const newId = uid();
+  const exName = ex.slice(0, 40), newE1 = e1rm({ w, r });
+  const priorBest = e1rmBestBefore(exName, trDate), todayBest = state.training[trDate].reduce((a, it) => it.part !== 'cardio' && it.ex === exName ? Math.max(a, e1rm(it)) : a, 0);
+  const isPR = priorBest > 0 && newE1 > Math.max(priorBest, todayBest) + 0.01;
   state.training[trDate].push({ id: newId, part: trPart, ex: ex.slice(0, 40), w: Math.round(w * 100) / 100, r, gym: state.gymSel });
   const key = 'ex:' + ex.slice(0, 40);
   if (exKeyNow !== key) exOpen.delete(key); // 新しい種目を始めたら、前の種目はたたむ
@@ -3863,7 +3897,8 @@ function addSet() {
   renderTraining();
   haptic(); btnSuccess($('trAddSet'));
   startRest();
-  flashRow($('trList').querySelector(`li[data-id="${newId}"]`), t('setAdded', { ex, w: fmtNum(w), r }));
+  flashRow($('trList').querySelector(`li[data-id="${newId}"]`), isPR ? '' : t('setAdded', { ex, w: fmtNum(w), r }));
+  if (isPR) { toast(t('prToast', { v: fmtNum(round1(newE1)), d: fmtNum(round1(newE1 - priorBest)) })); if (navigator.vibrate) try { navigator.vibrate([40, 60, 40]); } catch (e) {} }
   // キーボードを閉じて休憩タイマーを見せる（重量・回数は入ったままなので、次のセットはそのまま押せる）
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
@@ -4150,6 +4185,51 @@ $('pvPicker').addEventListener('click', (e) => {
   const dir = keys.indexOf(b.dataset.part) > keys.indexOf(pvPart) ? 1 : -1;
   pvPart = b.dataset.part; tick(); renderPartVolume();
   slideEls(['#pvSum'], dir);
+});
+/* 筋力の推移：種目を選ぶと、その日のベスト推定1RMを12週分の線で見せる */
+let stEx = null, stChart = null;
+function renderStrength() {
+  const since = addDays(todayStr(), -PV_WEEKS * 7 + 1), cnt = {}, partOf = {};
+  for (const d of Object.keys(state.training).sort()) {
+    const seen = new Set();
+    for (const it of state.training[d] || []) {
+      if (it.part === 'cardio' || !e1rm(it)) continue;
+      partOf[it.ex] = it.part;
+      if (!seen.has(it.ex)) { seen.add(it.ex); cnt[it.ex] = (cnt[it.ex] || 0) + (d >= since ? 100 : 1); } // 直近12週でよくやる種目を先に
+    }
+  }
+  const exs = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8);
+  if (!exs.includes(stEx)) stEx = exs[0] || null;
+  $('stPicker').innerHTML = exs.map(ex => `<button type="button" class="part single${ex === stEx ? ' on' : ''}" data-ex="${esc(ex)}" style="--pc:${PART[partOf[ex]].color}" aria-pressed="${ex === stEx}">${esc(ex)}</button>`).join('');
+  $('stPicker').hidden = !exs.length; $('stWrap').hidden = !stEx;
+  const hist = stEx ? exHistory(stEx) : [];
+  $('stNote').textContent = hist.length ? t('stNote') : t('stEmpty');
+  if (!stEx) { $('stSum').innerHTML = ''; if (stChart) { stChart.destroy(); stChart = null; } return; }
+  const today = todayStr(), maxIn = (from, to) => hist.reduce((a, h) => h.date >= from && h.date <= to ? Math.max(a, h.best) : a, 0);
+  const last4 = maxIn(addDays(today, -27), today), prev4 = maxIn(addDays(today, -55), addDays(today, -28));
+  const top = hist.reduce((a, h) => h.best > a.best ? h : a, hist[0]);
+  const ch = last4 > 0 && prev4 > 0 ? Math.round((last4 - prev4) / prev4 * 1000) / 10 : null;
+  $('stSum').innerHTML = (last4 > 0 ? `<span>${esc(t('stBest4'))}</span><b>${fmtNum(round1(last4))}<small>kg</small></b>` : '') +
+    (ch !== null ? `<span class="pv-ch">${esc(t('pvVsPrev'))} <em class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch}%</em></span>` : '') +
+    `<span class="st-all">${esc(t('stAllTime', { v: fmtNum(round1(top.best)), d: fmtShort(parseDate(top.date)) }))}</span>`;
+  if (typeof Chart === 'undefined' || !$('tab-record').classList.contains('active')) return;
+  const pts = hist.filter(h => h.date >= since), color = PART[partOf[stEx]].color;
+  const vals = pts.map(h => round1(h.best)), lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max(2.5, (hi - lo) * 0.25);
+  const options = {
+    responsive: true, maintainAspectRatio: false, animation: { duration: 350 }, devicePixelRatio: window.devicePixelRatio || 1,
+    interaction: { mode: 'nearest', intersect: false, axis: 'x' },
+    plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { title: (items) => items.length ? fmtJP(pts[items[0].dataIndex].date, true) : '', label: (it) => `${fmtNum(it.raw)} kg` } } },
+    scales: {
+      x: { ticks: { maxTicksLimit: 6, maxRotation: 0, color: '#9AA3BF', font: { size: 11 } }, grid: { display: false }, border: { display: false } },
+      y: { min: Math.floor(lo - pad), max: Math.ceil(hi + pad), border: { display: false }, grid: { color: '#262C45' }, ticks: { maxTicksLimit: 5, color: '#9AA3BF', font: { size: 11 } } },
+    },
+  };
+  if (stChart) stChart.destroy();
+  stChart = pts.length ? new Chart($('stChart'), { type: 'line', data: { labels: pts.map(h => fmtShort(parseDate(h.date))), datasets: [{ data: vals, borderColor: color, backgroundColor: color, pointBackgroundColor: '#1B2035', pointBorderColor: color, pointBorderWidth: 2, pointRadius: 3.5, borderWidth: 2.5, tension: 0.25 }] }, options }) : null;
+}
+$('stPicker').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-ex]'); if (!b || b.dataset.ex === stEx) return;
+  stEx = b.dataset.ex; tick(); renderStrength();
 });
 function renderEval() {
   // 上部：大会までの日数

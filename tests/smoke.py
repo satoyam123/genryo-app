@@ -105,6 +105,32 @@ def exercise_prefills_from_previous_session(b, errs):
     assert pg.input_value('#trW') == '80' and pg.input_value('#trR') == '8'
 
 @test
+def personal_best_badge_and_strength_trend(b, errs):
+    pg0 = open_app(b, errs=errs); ds = [days_ago(pg0, n) for n in (40, 33, 12, 5)]; pg0.close()
+    tr = {d: [{"id": f"s{i}", "part": "chest", "ex": "Bench", "w": w, "r": 8}] for i, (d, w) in enumerate(zip(ds, (70, 72.5, 75, 77.5)))}
+    tr[ds[0]].append({"id": "hi", "part": "chest", "ex": "Bench", "w": 40, "r": 30})   # 13回以上は推定の対象外
+    pg = open_app(b, dict(BASE, training=tr), lang='en', errs=errs)
+    assert abs(pg.evaluate("e1rm({w:100,r:1})") - 100) < 1e-9 and abs(pg.evaluate("e1rm({w:60,r:10})") - 80) < 1e-9
+    assert pg.evaluate("e1rm({w:40,r:30})") == 0
+    pg.evaluate("showTab('train')"); pg.click('#trOpen'); pg.wait_for_timeout(300)
+    pg.fill('#trEx', 'Bench'); pg.dispatch_event('#trEx', 'change')
+    pg.fill('#trW', '70'); pg.fill('#trR', '8'); pg.click('#trAddSet'); pg.wait_for_timeout(300)
+    assert pg.locator('#trList .pr-badge').count() == 0          # 前より軽いので印なし
+    pg.fill('#trW', '80'); pg.fill('#trR', '8'); pg.click('#trAddSet'); pg.wait_for_timeout(300)
+    assert pg.locator('#trList .pr-badge').count() == 1
+    assert 'personal best' in pg.inner_text('#toastMsg').lower()
+    pg.evaluate("showTab('record')"); pg.wait_for_timeout(900)
+    assert pg.inner_text('#stPicker button.on') == 'Bench'
+    assert pg.evaluate("Chart.getChart('stChart').data.datasets[0].data.length") == 5
+    assert '101.3' in pg.inner_text('#stSum')                   # 80kg×8 → 101.3kg
+
+@test
+def strength_panel_is_empty_without_history(b, errs):
+    pg = open_app(b, errs=errs)
+    pg.evaluate("showTab('record')"); pg.wait_for_timeout(600)
+    assert not pg.is_visible('#stWrap') and pg.inner_text('#stNote') != ''
+
+@test
 def stopwatch_fullscreen_labels_and_fixed_width(b, errs):
     pg = open_app(b, lang='th', errs=errs)
     pg.evaluate("showTab('train'); openStopwatch()"); pg.wait_for_timeout(300)
@@ -132,7 +158,7 @@ def record_tab_draws_charts(b, errs):
 def every_tab_and_language_renders_without_errors(b, errs):
     for lang in ['ja', 'th', 'en']:
         pg = open_app(b, lang=lang, errs=errs)
-        assert pg.title() == 'ZOGEN!!!'
+        assert pg.title() == 'Kilobolt'
         for tab in ['food', 'weight', 'train', 'record', 'eval', 'settings']:
             pg.evaluate(f"showTab('{tab}')"); pg.wait_for_timeout(250)
         pg.close()
