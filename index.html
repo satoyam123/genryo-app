@@ -798,6 +798,111 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .brand-name .brand-z{width:30px;height:31px;color:var(--volt);flex:0 0 auto}
   .brand-name b{color:var(--volt);font-weight:800}
   .ob-hero.brand-name{font-size:56px;gap:8px;color:var(--text);letter-spacing:.02em;margin-bottom:10px} .ob-hero.brand-name .brand-z{width:80px;height:83px}
+
+  /* ===== チュートリアルの画面デモ（7秒でくり返すアニメーション） ===== */
+  .demo{--d:7s;position:relative;width:min(100%,300px);height:300px;margin:4vh 0 20px;border-radius:30px;background:var(--paper);border:1.5px solid var(--line);overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35);font-size:12px;color:var(--text)}
+  .demo *{box-sizing:border-box}
+  .demo .num{font-family:var(--f-num)}
+  .demo .fg{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 6px rgba(255,255,255,.14);z-index:9;opacity:0;pointer-events:none}
+  .demo .card{background:var(--surface);border-radius:14px;padding:10px 12px}
+  .demo .vbtn{background:var(--volt);color:var(--on-volt);border-radius:12px;font-weight:700;text-align:center;padding:9px 0}
+  .demo .fld{background:var(--field);border-radius:9px;padding:7px 9px;height:30px;overflow:hidden;white-space:nowrap}
+  .demo .typed{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;width:0;animation:dTypeW var(--d) steps(8) infinite}
+  .demo .typed.k{animation-name:dTypeK;animation-timing-function:steps(3)}
+  @keyframes dTypeW{0%,20%{width:0}36%,100%{width:100%}}
+  @keyframes dTypeK{0%,38%{width:0}46%,100%{width:3.2ch}}
+
+  /* 1. 画面の切り替え */
+  .dm-dial .strip{position:absolute;inset:0 0 70px 0;display:flex;width:300%;animation:dStrip var(--d) cubic-bezier(.6,0,.2,1) infinite}
+  .dm-dial .pane{width:33.333%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-weight:700;font-size:15px}
+  .dm-dial .pane svg{width:54px;height:54px;color:var(--volt)}
+  @keyframes dStrip{0%,18%{transform:translateX(0)}28%,48%{transform:translateX(-33.333%)}58%,92%{transform:translateX(-66.666%)}100%{transform:translateX(0)}}
+  .dm-dial .knob{position:absolute;left:50%;bottom:14px;width:52px;height:52px;margin-left:-26px;border-radius:50%;border:2.5px solid var(--volt);display:flex;align-items:center;justify-content:center;color:var(--volt);background:var(--paper)}
+  .dm-dial .knob svg{width:24px;height:24px}
+  .dm-dial .arc{position:absolute;left:0;right:0;bottom:76px;display:flex;justify-content:center;gap:8px;opacity:0;animation:dArc var(--d) infinite}
+  .dm-dial .arc i{width:36px;height:36px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .dm-dial .arc i svg{width:18px;height:18px}
+  .dm-dial .arc i.h1{animation:dArcHl var(--d) infinite}
+  .dm-dial .arc i.h2{animation:dArcHl3 var(--d) infinite}
+  @keyframes dArc{0%,66%{opacity:0;transform:translateY(10px)}70%,88%{opacity:1;transform:none}92%,100%{opacity:0}}
+  @keyframes dArcHl{0%,74%{background:var(--surface);color:var(--muted)}76%,80%{background:var(--volt);color:var(--on-volt)}82%,100%{background:var(--surface);color:var(--muted)}}
+  @keyframes dArcHl3{0%,80%{background:var(--surface);color:var(--muted)}82%,90%{background:var(--volt);color:var(--on-volt)}92%,100%{background:var(--surface);color:var(--muted)}}
+  .dm-dial .fg{animation:dFgDial var(--d) infinite}
+  @keyframes dFgDial{0%,10%{opacity:0;left:56%;top:256px;transform:none}13%{opacity:1;left:56%}24%{opacity:1;left:36%}27%{opacity:0;left:32%}40%{opacity:0;left:56%}43%{opacity:1;left:56%}54%{opacity:1;left:36%}57%{opacity:0;left:32%}64%{opacity:0;left:50%;transform:none}67%{opacity:1;left:50%;transform:scale(.85)}75%{opacity:1;left:38%;transform:scale(.85)}84%{opacity:1;left:54%;transform:scale(.85)}88%,100%{opacity:0;left:54%;top:256px;transform:none}}
+
+  /* 2. 食事 */
+  .dm-food .top{position:absolute;left:14px;right:14px;top:14px;display:flex;align-items:center;justify-content:space-between}
+  .dm-food .tot b{display:block;font-size:34px;font-weight:700;line-height:1;position:relative;height:34px;width:96px}
+  .dm-food .tot b span{position:absolute;left:0;top:0}
+  .dm-food .tot b .a{animation:dOld var(--d) infinite} .dm-food .tot b .b{opacity:0;animation:dNew var(--d) infinite}
+  @keyframes dOld{0%,66%{opacity:1}70%,96%{opacity:0}100%{opacity:1}}
+  @keyframes dNew{0%,66%{opacity:0;transform:translateY(6px)}70%,96%{opacity:1;transform:none}100%{opacity:0}}
+  .dm-food .tot small{color:var(--muted)}
+  .dm-food .ring{width:86px;height:86px;transform:rotate(-90deg)}
+  .dm-food .ring .arc2{animation:dRing var(--d) infinite}
+  @keyframes dRing{0%,66%{stroke-dasharray:120 300}74%,96%{stroke-dasharray:156 300}100%{stroke-dasharray:120 300}}
+  .dm-food .add{position:absolute;left:14px;right:14px;top:118px}
+  .dm-food .log{position:absolute;left:14px;right:14px;top:166px;display:flex;flex-direction:column;gap:6px}
+  .dm-food .log .row{display:flex;justify-content:space-between;background:var(--surface);border-radius:10px;padding:8px 10px}
+  .dm-food .log .row.new{opacity:0;animation:dRowIn var(--d) infinite;outline:1.5px solid var(--volt)}
+  @keyframes dRowIn{0%,64%{opacity:0;transform:translateY(-6px)}70%,96%{opacity:1;transform:none}100%{opacity:0}}
+  .dm-food .sheet{position:absolute;left:0;right:0;bottom:0;height:178px;background:var(--surface);border-radius:20px 20px 0 0;padding:14px;display:flex;flex-direction:column;gap:8px;transform:translateY(100%);animation:dSheet var(--d) cubic-bezier(.3,.8,.3,1) infinite;box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+  @keyframes dSheet{0%,14%{transform:translateY(100%)}20%,58%{transform:none}64%,100%{transform:translateY(100%)}}
+  .dm-food .sheet .vbtn{animation:dPress var(--d) infinite}
+  @keyframes dPress{0%,52%{transform:none}54%{transform:scale(.95)}57%,100%{transform:none}}
+  .dm-food .fg{animation:dFgFood var(--d) infinite}
+  @keyframes dFgFood{0%,6%{opacity:0;left:50%;top:150px}9%,13%{opacity:1;left:50%;top:136px}16%{opacity:0}48%{opacity:0;left:50%;top:270px}52%,56%{opacity:1;left:50%;top:268px}59%,100%{opacity:0}}
+
+  /* 3. トレーニング */
+  .dm-train .card{position:absolute;left:14px;right:14px;top:14px;display:flex;flex-direction:column;gap:8px}
+  .dm-train .ex{font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px}
+  .dm-train .ex i{width:9px;height:9px;border-radius:50%;background:#E5484D}
+  .dm-train .ins{display:flex;gap:6px}
+  .dm-train .ins .fld{flex:1;font-family:var(--f-num);font-size:16px;font-weight:600;padding-top:5px;animation:dAuto var(--d) infinite}
+  @keyframes dAuto{0%,4%{box-shadow:none;color:transparent}8%,100%{box-shadow:inset 0 0 0 1.5px rgba(212,242,90,.6);color:var(--text)}}
+  .dm-train .ins .vbtn{flex:1.2;padding:6px 0;animation:dPress2 var(--d) infinite}
+  @keyframes dPress2{0%,18%{transform:none}20%{transform:scale(.94)}23%,100%{transform:none}}
+  .dm-train .sets{position:absolute;left:14px;right:14px;top:122px;display:flex;flex-direction:column;gap:5px}
+  .dm-train .sets .row{display:flex;justify-content:space-between;background:var(--surface);border-radius:10px;padding:7px 10px;font-family:var(--f-num);font-size:14px}
+  .dm-train .sets .row .k{color:var(--muted);font-family:var(--f-body);font-size:11px}
+  .dm-train .sets .row.new{opacity:0;animation:dRowIn2 var(--d) infinite;outline:1.5px solid var(--volt)}
+  @keyframes dRowIn2{0%,20%{opacity:0;transform:translateY(-6px)}25%,96%{opacity:1;transform:none}100%{opacity:0}}
+  .dm-train .rest{position:absolute;left:12px;right:12px;bottom:12px;height:60px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 14px;transform:translateY(90px);animation:dRest var(--d) cubic-bezier(.3,.8,.3,1) infinite}
+  @keyframes dRest{0%,22%{transform:translateY(90px)}28%,94%{transform:none}100%{transform:translateY(90px)}}
+  .dm-train .rest svg{width:36px;height:36px;transform:rotate(-90deg);flex:0 0 auto}
+  .dm-train .rest .rp{animation:dRestRing var(--d) linear infinite}
+  @keyframes dRestRing{0%,26%{stroke-dashoffset:0}94%,100%{stroke-dashoffset:60}}
+  .dm-train .rest .t{position:relative;width:62px;height:26px}
+  .dm-train .rest .t b{position:absolute;left:0;top:0;font-family:var(--f-num);font-size:24px;font-weight:700;line-height:1;opacity:0}
+  .dm-train .rest .t b:nth-child(1){animation:dT1 var(--d) step-end infinite}
+  .dm-train .rest .t b:nth-child(2){animation:dT2 var(--d) step-end infinite}
+  .dm-train .rest .t b:nth-child(3){animation:dT3 var(--d) step-end infinite}
+  @keyframes dT1{0%{opacity:0}26%{opacity:1}48%{opacity:0}}
+  @keyframes dT2{0%{opacity:0}48%{opacity:1}70%{opacity:0}}
+  @keyframes dT3{0%{opacity:0}70%{opacity:1}96%{opacity:0}}
+  .dm-train .rest span{color:var(--muted);font-size:11px}
+  .dm-train .fg{animation:dFgTrain var(--d) infinite}
+  @keyframes dFgTrain{0%,13%{opacity:0;left:78%;top:96px}16%,21%{opacity:1;left:78%;top:86px}24%,100%{opacity:0}}
+
+  /* 4. レコード */
+  .dm-rec .cal{position:absolute;left:12px;right:12px;top:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .dm-rec .cal i{height:30px;border-radius:7px;background:var(--surface);position:relative;font-style:normal;font-family:var(--f-num);font-size:10px;color:var(--muted);padding:2px 4px}
+  .dm-rec .cal i u{position:absolute;left:4px;bottom:4px;width:6px;height:6px;border-radius:50%}
+  .dm-rec .cal i.sel{animation:dSel var(--d) infinite}
+  @keyframes dSel{0%,18%{box-shadow:none}22%,58%{box-shadow:inset 0 0 0 2px var(--volt)}62%,100%{box-shadow:none}}
+  .dm-rec .det{position:absolute;left:12px;right:12px;top:150px;display:flex;flex-direction:column;gap:5px;opacity:0;animation:dDet var(--d) infinite}
+  @keyframes dDet{0%,20%{opacity:0;transform:translateY(8px)}26%,56%{opacity:1;transform:none}60%,100%{opacity:0}}
+  .dm-rec .det .row{display:flex;justify-content:space-between;background:var(--surface);border-radius:9px;padding:7px 10px}
+  .dm-rec .det .row b{font-family:var(--f-num);font-size:14px}
+  .dm-rec .chart{position:absolute;left:12px;right:12px;top:150px;height:130px;display:flex;align-items:flex-end;gap:5px;opacity:0;animation:dChart var(--d) infinite;padding:0 4px;border-bottom:1px solid var(--line)}
+  @keyframes dChart{0%,60%{opacity:0}64%,96%{opacity:1}100%{opacity:0}}
+  .dm-rec .chart span{flex:1;border-radius:4px 4px 0 0;background:#8C9AC4;height:var(--h);transform-origin:bottom;animation:dBar var(--d) cubic-bezier(.3,.8,.3,1) infinite}
+  .dm-rec .chart span.o{background:#F5A524}
+  .dm-rec .chart:before{content:"";position:absolute;left:0;right:0;bottom:86px;border-top:1.5px dashed rgba(245,165,36,.7)}
+  @keyframes dBar{0%,62%{transform:scaleY(0)}74%,100%{transform:none}}
+  .dm-rec .fg{animation:dFgRec var(--d) infinite}
+  @keyframes dFgRec{0%,10%{opacity:0;left:51%;top:72px}14%,20%{opacity:1;left:51%;top:62px}23%,100%{opacity:0;left:51%;top:62px}}
+  @media (prefers-reduced-motion: reduce){.demo *,.demo .fg{animation:none!important}.demo .fg{display:none}}
   .fx{display:inline-block;width:.56em;text-align:center} .fx.c{width:.26em}
   body.kb-open .rest-bar{bottom:calc(var(--kb) + 8px)}
 </style>
@@ -1647,10 +1752,10 @@ const MSG = {
     obResPPlus: '1日の消費カロリーに、増やす量を足して目標を決めます。増やす量は調整できます。',
     obBmr: '基礎代謝（kcal）', obTdee: '1日の消費カロリー（kcal）', obTarget: '目標摂取カロリー（kcal）',
     obNote: '計算式による推定の目安です。医療的な判断には使えません。入れた体重は今日の記録として保存します。', obSaved: '目標を保存しました',
-    tDialT: '画面の切り替え', tDialP: '下の丸いボタンを左右に軽くはじくと、隣の画面に移ります。押したまま左右にスワイプすると、食事・体重・トレーニング・レコード・評価から選べます。設定は右上の歯車からです。',
-    tFoodT: '食事を記録する', tFoodP: '食品名とカロリーを入れて追加します。右上の円が目標カロリーで、超えると赤くなります。写真や料理名からAIでカロリーを推定することもできます。',
-    tTrainT: 'トレーニングを記録する', tTrainP: '部位を選び、種目・重量・回数を入れてセットを追加します。前回の記録がグレーで出ます。時計のボタンはワンタップで計測スタート／ストップ、ダブルタップでリセット、長押しで全画面です。',
-    tRecordT: 'レコードで振り返る', tRecordP: 'カレンダーに、体重の前回比・カロリー・トレーニングのボリューム・有酸素の分数がまとめて出ます。「評価」ではAIコーチが目的に合わせてアドバイスします。',
+    tDialT: '画面の切り替え', tDialP: '下の丸いボタンを左右にはじくと隣の画面へ。押したまま左右に動かすと、5つの画面から選べます。設定は右上の歯車です。', dFood: '鶏むね肉', dEx: 'ベンチプレス',
+    tFoodT: '食事を記録する', tFoodP: '「＋ 食品を追加」から食品とカロリーを入れます。円は目標までの残りで、目標を超えた分は橙色で出ます。',
+    tTrainT: 'トレーニングを記録する', tTrainP: '種目を入れると前回の重量と回数が入ります。押すだけでセットを記録でき、休憩タイマーが自動で始まります。',
+    tRecordT: 'レコードで振り返る', tRecordP: 'カレンダーで毎日のカロリーと鍛えた部位を振り返れます。下ではカロリーと部位ごとのボリュームの推移が見られます。',
     goalNotSet: '未設定', aiKeySet: 'キー設定済み', aiKeyNotSet: 'キー未設定', langName: '日本語',
     errLiftRange: '重量は0〜500kgで入力してください', kcalWord: 'カロリー', favEditLabel: '編集',
     cats: { m1: 'Meal 1', m2: 'Meal 2', m3: 'Meal 3', m4: 'Meal 4', m5: 'Meal 5', m6: 'Meal 6', m7: 'Meal 7', m8: 'Meal 8', snack: '間食' },
@@ -1822,10 +1927,10 @@ const MSG = {
     obResPPlus: 'นำแคลอรีที่ใช้ต่อวันมาบวกด้วยปริมาณที่จะเพิ่ม ปรับปริมาณที่จะเพิ่มได้',
     obBmr: 'BMR (kcal)', obTdee: 'แคลอรีที่ใช้ต่อวัน (kcal)', obTarget: 'แคลอรีเป้าหมาย (kcal)',
     obNote: 'เป็นค่าประมาณจากสูตรคำนวณ ใช้ตัดสินใจทางการแพทย์ไม่ได้ น้ำหนักที่ใส่จะบันทึกเป็นข้อมูลของวันนี้', obSaved: 'บันทึกเป้าหมายแล้ว',
-    tDialT: 'การสลับหน้า', tDialP: 'ปัดปุ่มกลมด้านล่างไปซ้าย-ขวาสั้นๆ เพื่อไปหน้าถัดไป กดค้างแล้วปัดเพื่อเลือกอาหาร น้ำหนัก เทรน เรคคอร์ด หรือประเมิน ส่วนการตั้งค่าอยู่ที่ไอคอนเฟืองมุมขวาบน',
-    tFoodT: 'บันทึกอาหาร', tFoodP: 'ใส่ชื่ออาหารและแคลอรีแล้วกดเพิ่ม วงกลมมุมขวาบนคือแคลอรีเป้าหมาย ถ้าเกินจะเป็นสีแดง และใช้ AI ประมาณแคลอรีจากรูปหรือชื่ออาหารได้',
-    tTrainT: 'บันทึกการเทรน', tTrainP: 'เลือกส่วนที่เทรน ใส่ท่า น้ำหนัก และจำนวนครั้งแล้วเพิ่มเซ็ต บันทึกครั้งก่อนจะแสดงเป็นสีเทา ปุ่มนาฬิกา แตะครั้งเดียวเพื่อเริ่ม/หยุดจับเวลา แตะสองครั้งเพื่อรีเซ็ต กดค้างเพื่อเปิดเต็มจอ',
-    tRecordT: 'ดูย้อนหลังในเรคคอร์ด', tRecordP: 'ปฏิทินจะแสดงน้ำหนักเทียบครั้งก่อน แคลอรี วอลุ่มการเทรน และนาทีคาร์ดิโอรวมกัน ในหน้า "ประเมิน" โค้ช AI จะให้คำแนะนำตามเป้าหมายของคุณ',
+    tDialT: 'การสลับหน้า', tDialP: 'ปัดปุ่มกลมด้านล่างไปซ้ายหรือขวาเพื่อไปหน้าถัดไป กดค้างแล้วเลื่อนเพื่อเลือกจาก 5 หน้า ส่วนการตั้งค่าอยู่ที่รูปเฟืองมุมขวาบน', dFood: 'อกไก่', dEx: 'เบนช์เพรส',
+    tFoodT: 'บันทึกอาหาร', tFoodP: 'แตะ “＋ เพิ่มอาหาร” แล้วใส่อาหารและแคลอรี วงกลมแสดงแคลอรีที่เหลือถึงเป้า ส่วนที่เกินจะแสดงเป็นสีส้ม',
+    tTrainT: 'บันทึกการเทรน', tTrainP: 'ใส่ชื่อท่าแล้วน้ำหนักและจำนวนครั้งของครั้งก่อนจะถูกใส่ให้ แตะครั้งเดียวเพื่อบันทึกเซ็ต แล้วตัวจับเวลาพักจะเริ่มเอง',
+    tRecordT: 'ดูย้อนหลังในเรคคอร์ด', tRecordP: 'ดูแคลอรีและส่วนที่เทรนของแต่ละวันในปฏิทิน ด้านล่างแสดงแนวโน้มแคลอรีและวอลุ่มตามส่วนที่เทรน',
     goalNotSet: 'ยังไม่ตั้ง', aiKeySet: 'ตั้งค่า key แล้ว', aiKeyNotSet: 'ยังไม่ได้ตั้งค่า key', langName: 'ไทย',
     errLiftRange: 'ใส่น้ำหนักได้ 0–500 kg', kcalWord: 'แคลอรี', favEditLabel: 'แก้ไข',
     cats: { m1: 'Meal 1', m2: 'Meal 2', m3: 'Meal 3', m4: 'Meal 4', m5: 'Meal 5', m6: 'Meal 6', m7: 'Meal 7', m8: 'Meal 8', snack: 'ของว่าง' },
@@ -1995,10 +2100,10 @@ const MSG = {
     obResPPlus: 'Your target is your daily calories burned plus the amount you add. You can adjust the amount.',
     obBmr: 'BMR (kcal)', obTdee: 'Calories burned per day (kcal)', obTarget: 'Calorie target (kcal)',
     obNote: 'This is an estimate from a formula, not medical advice. The weight you entered is saved as today’s record.', obSaved: 'Target saved',
-    tDialT: 'Switching screens', tDialP: 'Flick the round button at the bottom left or right to move to the next screen. Hold and swipe to choose Food, Weight, Training, Record or Review. Settings are under the gear at the top right.',
-    tFoodT: 'Log your food', tFoodP: 'Enter a food and its calories, then add it. The ring at the top right is your calorie target and turns red when you go over. AI can also estimate calories from a photo or a dish name.',
-    tTrainT: 'Log your training', tTrainP: 'Choose a body part, enter the exercise, weight and reps, and add the set. Your last session shows in gray. The clock button: tap to start or stop, double-tap to reset, hold for full screen.',
-    tRecordT: 'Look back in Record', tRecordP: 'The calendar shows calories, training volume, body parts and cardio minutes for each day. In Review, the AI coach gives advice for your goal.',
+    tDialT: 'Switching screens', tDialP: 'Flick the round button left or right to go to the next screen. Hold and slide to pick from all five. Settings are under the gear, top right.', dFood: 'Chicken breast', dEx: 'Bench press',
+    tFoodT: 'Log your food', tFoodP: 'Tap “+ Add food” and enter the food and calories. The ring shows what’s left to your target; anything over shows in amber.',
+    tTrainT: 'Log your training', tTrainP: 'Enter an exercise and your last weight and reps fill in. One tap logs the set and starts your rest timer.',
+    tRecordT: 'Look back in Record', tRecordP: 'The calendar shows each day’s calories and body parts. Below, see your calorie and volume trends.',
     goalNotSet: 'Not set', aiKeySet: 'Key saved', aiKeyNotSet: 'No key', langName: 'English',
     errLiftRange: 'Enter a weight between 0 and 500 kg', kcalWord: 'Calories', favEditLabel: 'Edit',
     cats: { m1: 'Meal 1', m2: 'Meal 2', m3: 'Meal 3', m4: 'Meal 4', m5: 'Meal 5', m6: 'Meal 6', m7: 'Meal 7', m8: 'Meal 8', snack: 'Snack' },
@@ -4409,6 +4514,41 @@ function obResult() {
   return computeTarget({ sex: ob.sex, age: Number(ob.age), height: Number(ob.height), weight: Number(ob.weight),
     formula: (state.bmr && state.bmr.formula) || (LANG === 'ja' ? 'nihn' : 'mifflin'), activity: ob.activity, amount, goal: ob.goal });
 }
+
+/* チュートリアル：実際の画面をまねた小さなデモ（指の動き付き） */
+function sTxt(key) { const el = document.querySelector(`[data-i18n="${key}"]`); return el ? el.textContent.trim() : ''; }
+function obDemo(step) {
+  const ic = (tab) => obIcon(tab), tn = M.tabNames, fg = '<div class="fg" aria-hidden="true"></div>';
+  if (step === 'tDial') {
+    const panes = ['food', 'weight', 'train'].map(k => `<div class="pane">${ic(k)}<span>${esc(tn[k])}</span></div>`).join('');
+    const arc = ['food', 'weight', 'train', 'record', 'eval'].map((k, i) => `<i class="${i === 1 ? 'h1' : i === 3 ? 'h2' : ''}">${ic(k)}</i>`).join('');
+    return `<div class="demo dm-dial" aria-hidden="true"><div class="strip">${panes}</div><div class="arc">${arc}</div><div class="knob">${ic('train')}</div>${fg}</div>`;
+  }
+  if (step === 'tFood') {
+    return `<div class="demo dm-food" aria-hidden="true">
+      <div class="top"><div class="tot"><b class="num"><span class="a">1,240</span><span class="b">1,405</span></b><small>kcal</small></div>
+        <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--field)" stroke-width="10"/><circle cx="50" cy="50" r="40" fill="none" stroke="#E5484D" stroke-width="10" stroke-dasharray="40 300"/><circle class="arc2" cx="50" cy="50" r="40" fill="none" stroke="#3E6BE8" stroke-width="10" stroke-dasharray="120 300" stroke-dashoffset="-40" style="stroke-dashoffset:-40px"/></svg></div>
+      <div class="add vbtn">＋ ${esc(sTxt('addFood'))}</div>
+      <div class="log"><div class="row new"><span>${esc(t('dFood'))}</span><b class="num">165 kcal</b></div><div class="row"><span>${esc(M.cats.m1)}</span><b class="num">620 kcal</b></div><div class="row"><span>${esc(M.cats.m2)}</span><b class="num">620 kcal</b></div></div>
+      <div class="sheet"><div class="fld"><span class="typed">${esc(t('dFood'))}</span></div><div class="fld num"><span class="typed k">165</span> kcal</div><div class="vbtn">${esc(sTxt('addFood'))}</div></div>${fg}</div>`;
+  }
+  if (step === 'tTrain') {
+    return `<div class="demo dm-train" aria-hidden="true">
+      <div class="card"><div class="ex"><i></i>${esc(t('dEx'))}</div><div class="ins"><div class="fld">80 kg</div><div class="fld">8</div><div class="vbtn">${esc(sTxt('addSetShort'))}</div></div></div>
+      <div class="sets"><div class="row new"><span class="k">3</span><span>80 kg × 8</span></div><div class="row"><span class="k">2</span><span>80 kg × 8</span></div><div class="row"><span class="k">1</span><span>80 kg × 10</span></div></div>
+      <div class="rest"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="9.5" fill="none" stroke="var(--field)" stroke-width="4"/><circle class="rp" cx="18" cy="18" r="9.5" fill="none" stroke="var(--volt)" stroke-width="4" stroke-dasharray="60 60" stroke-linecap="round"/></svg><div class="t"><b>1:30</b><b>1:12</b><b>0:54</b></div><span>${esc(sTxt('restLabel'))}</span></div>${fg}</div>`;
+  }
+  if (step === 'tRecord') {
+    const cols = ['#E5484D', '#2FA36B', '#D9A400', '#3E6BE8', '', '#D6409F', ''];
+    let cells = '';
+    for (let d = 1; d <= 28; d++) { const c = d <= 18 ? cols[d % 7] : ''; cells += `<i class="${d === 11 ? 'sel' : ''}">${d}${c ? `<u style="background:${c}"></u>` : ''}</i>`; }
+    const hs = [62, 55, 70, 58, 66, 80, 52, 60, 72, 57, 63, 59, 68, 54];
+    return `<div class="demo dm-rec" aria-hidden="true"><div class="cal">${cells}</div>
+      <div class="det"><div class="row"><span>${esc(t('weight'))}</span><b>77.8 kg</b></div><div class="row"><span>kcal</span><b>2,480</b></div><div class="row"><span>${esc(tn.train)}</span><b>${esc(M.parts.back[0])}</b></div></div>
+      <div class="chart">${hs.map(h => `<span class="${h > 66 ? 'o' : ''}" style="--h:${h}%"></span>`).join('')}</div>${fg}</div>`;
+  }
+  return '';
+}
 function renderOnboarding() {
   const step = OB_STEPS[ob.step], body = $('obBody');
   $('obDots').innerHTML = OB_STEPS.map((_, i) => `<i class="${i <= ob.step ? 'on' : ''}"></i>`).join('');
@@ -4443,7 +4583,7 @@ function renderOnboarding() {
   } else {
     const tab = { tDial: null, tFood: 'food', tTrain: 'train', tRecord: 'record' }[step];
     const pic = tab ? obIcon(tab) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="17" r="4.5"/><path d="M4.5 11a9 9 0 0 1 15 0M8 7.5l-1.5-2M16 7.5l1.5-2M12 6V3.5"/></svg>';
-    h = `<div class="ob-pic">${pic}</div><h1 id="obTitle">${esc(t(step + 'T'))}</h1><p>${esc(t(step + 'P'))}</p>`;
+    h = `${obDemo(step) || `<div class="ob-pic">${pic}</div>`}<h1 id="obTitle">${esc(t(step + 'T'))}</h1><p>${esc(t(step + 'P'))}</p>`;
   }
   body.innerHTML = h;
   if (step === 'body') $('obAct').value = ob.activity;
