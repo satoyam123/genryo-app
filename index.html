@@ -1280,8 +1280,8 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
     </div>
     <div class="sw-face"><div class="sw seg7" id="swDisplay" role="timer"></div></div>
     <div class="sw-actions">
-      <button type="button" class="sw-round" id="swReset" data-i18n="swReset">リセット</button>
-      <button type="button" class="sw-round main" id="swStart"></button>
+      <button type="button" class="sw-round" id="swReset" lang="en">Reset</button>
+      <button type="button" class="sw-round main" id="swStart" lang="en"></button>
     </div>
     <button class="btn sw-cardio" type="button" id="swToCardio" data-i18n="swToCardio">この時間を有酸素の「分」に入れる</button>
   </div>
@@ -3846,7 +3846,7 @@ function renderSw() {
   const ms = swElapsed(), totalSec = Math.floor(ms / 1000), h = Math.floor(totalSec / 3600), m = Math.floor(totalSec / 60) % 60, s = totalSec % 60, ds = Math.floor(ms / 100) % 10;
   setSeg($('swDisplay'), `${h ? h + ':' : ''}${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`, `.${ds}`);
   $('swDisplay').classList.toggle('running', !!sw.start);
-  $('swStart').textContent = sw.start ? t('swStop') : (sw.acc ? t('swResume') : t('swStart'));
+  $('swStart').textContent = sw.start ? 'Stop' : (sw.acc ? 'Resume' : 'Start'); // 全画面のボタンはどの言語でも英語
   $('swStart').classList.toggle('stop', !!sw.start);
   // 丸ボタンにも経過時間を小さく表示（動いている間は黄緑）
   if (ms) setFixed($('swMini'), `${h ? h + ':' : ''}${h ? String(m).padStart(2, '0') : m}:${String(s).padStart(2, '0')}`); else { $('swMini').innerHTML = ''; delete $('swMini').dataset.v; }
