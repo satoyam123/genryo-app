@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "ZOGEN!!!",
-  "short_name": "ZOGEN!!!",
+  "name": "Kilobolt",
+  "short_name": "Kilobolt",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -20,6 +20,6 @@
       "purpose": "any maskable"
     }
   ],
-  "description": "食事・体重・トレーニングの記録とAIコーチ / บันทึกอาหาร น้ำหนัก การเทรน และโค้ช AI",
-  "lang": "ja"
+  "description": "Food, weight and training log with an AI coach / 食事・体重・トレーニングの記録とAIコーチ / บันทึกอาหาร น้ำหนัก การเทรน และโค้ช AI",
+  "lang": "en"
 }
