@@ -1176,6 +1176,11 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <button class="btn sub" type="button" id="bClearTarget" data-i18n="clearTarget">目標摂取カロリーを解除</button>
       </div>
 
+        <label for="bTol" data-i18n="tolLabel">目標達成とみなす幅（±kcal）</label>
+        <input type="number" id="bTol" inputmode="numeric" placeholder="50">
+        <div class="err" id="bTolErr"></div>
+        <p class="lead" style="margin-top:4px" data-i18n="tolNote">目標からこの幅に入ると「目標達成」と表示します。超えた分だけ橙色で表示します。</p>
+
       <p class="note" data-i18n-html="noteHtml">
         ここに出る数値は、計算式による<b>推定の目安</b>です。個人差が大きく、治療・投薬・食事制限など医療的な判断には使えません。持病のある方や大きく減量したい方は、医師や管理栄養士に相談してください。
       </p>
@@ -1460,7 +1465,7 @@ const STATIC_EN = {
   sex: 'Sex', male: 'Male', female: 'Female', ageLabel: 'Age (years)', heightLabel: 'Height (cm)',
   formula: 'Formula', fNihnOpt: 'NIHN (for Japanese adults)', fMifflinOpt: 'Mifflin-St Jeor',
   activity: 'Activity level', a12: 'Sedentary (×1.2)', a1375: 'Light exercise (×1.375)', a155: 'Moderate (×1.55)', a1725: 'Active (×1.725)', a19: 'Very active (×1.9)',
-  deficitLabel: 'Calories to cut per day (kcal)', deficitPh: '500 (blank = 0)', calcBtn: 'Calculate and save target',
+  tolLabel: 'Range that counts as on target (± kcal)', tolNote: 'Within this range of your target, the ring shows “Target hit”. Anything above it shows in amber.', deficitLabel: 'Calories to cut per day (kcal)', deficitPh: '500 (blank = 0)', calcBtn: 'Calculate and save target',
   result: 'Result', rBmrL: 'BMR', rTdeeL: 'Calories burned per day (TDEE)', rTargetL: 'Calorie target', clearTarget: 'Clear calorie target',
   noteHtml: 'These numbers are <b>estimates</b> from a formula. People vary a lot, so don’t use them for medical decisions such as treatment, medication or diet restrictions. If you have a health condition or want to lose a lot of weight, talk to a doctor or dietitian.',
   otherTitle: 'More settings', fbTitle: 'Sound and vibration',
@@ -1514,7 +1519,7 @@ const STATIC_TH = {
   fNihnOpt: 'สูตรของญี่ปุ่น (สำหรับคนญี่ปุ่น)', fMifflinOpt: 'สูตร Mifflin-St Jeor',
   activity: 'ระดับกิจกรรม', a12: 'แทบไม่ออกกำลังกาย (×1.2)', a1375: 'ออกกำลังกายเบาๆ (×1.375)',
   a155: 'ปานกลาง (×1.55)', a1725: 'หนัก (×1.725)', a19: 'หนักมาก (×1.9)',
-  deficitLabel: 'แคลอรีที่จะลดต่อวัน (kcal)', deficitPh: '500 (เว้นว่าง = 0)', calcBtn: 'คำนวณและบันทึกเป้าหมาย',
+  tolLabel: 'ช่วงที่ถือว่าถึงเป้า (± kcal)', tolNote: 'ถ้าอยู่ในช่วงนี้ของเป้าหมาย จะแสดงว่า “ถึงเป้าแล้ว” ส่วนที่เกินจะแสดงเป็นสีส้ม', deficitLabel: 'แคลอรีที่จะลดต่อวัน (kcal)', deficitPh: '500 (เว้นว่าง = 0)', calcBtn: 'คำนวณและบันทึกเป้าหมาย',
   result: 'ผลการคำนวณ', rBmrL: 'การเผาผลาญพื้นฐาน (BMR)', rTdeeL: 'พลังงานที่ใช้ต่อวัน (TDEE)', rTargetL: 'แคลอรีเป้าหมาย',
   clearTarget: 'ยกเลิกแคลอรีเป้าหมาย',
   noteHtml: 'ตัวเลขที่แสดงเป็น<b>ค่าประมาณ</b>จากสูตรคำนวณ แต่ละคนต่างกันมาก จึงใช้ตัดสินใจทางการแพทย์ เช่น การรักษา การใช้ยา หรือการจำกัดอาหารไม่ได้ ผู้ที่มีโรคประจำตัวหรือต้องการลดน้ำหนักมาก ควรปรึกษาแพทย์หรือนักโภชนาการ',
@@ -1611,7 +1616,7 @@ const MSG = {
     },
     // v4：レコード・ジム・目標の円・ストップウォッチ・はじめての起動
     gymDefault: 'マイジム（ホーム）', gymNew: 'ジム {n}', gymNameAria: 'ジム {n} の名前', confirmGymDel: '「{n}」を削除しますか？（記録は残ります）',
-    favHintTap: 'タップすると、選択中の区分（{c}）に追加します', favAddAria: '{n} を {c} に追加', trEnded: 'お疲れさまでした！今日のボリュームは {v} kg', ringNearTop: '目標達成', ringNear: 'kcal（±50以内）', nearMsg: '目標 {n} kcal を達成しました（±50 kcal 以内）',
+    favHintTap: 'タップすると、選択中の区分（{c}）に追加します', favAddAria: '{n} を {c} に追加', trEnded: 'お疲れさまでした！今日のボリュームは {v} kg', ringNearTop: '目標達成', nearMsg: '目標 {n} kcal 達成',
     focusWeigh: 'まずは体重を記録', focusOver: '今日は目標を超えました。明日で調整しましょう', focusNear: '目標どおりです。この調子で', focusProtein: 'たんぱく質をあと {n}g', focusKcal: 'あと {n} kcal。次の食事を記録', focusSetTarget: '目標カロリーを決めましょう', restDone: '休憩終わり！次のセットへ',
     swReset: 'タイマーをリセットしました', partVolTitle: '部位別のボリューム推移', pvAll: 'すべて', pvAvg: '直近4週の平均', pvWeek: '週', pvVsPrev: '前の4週比', pvNote: '1週間ごとのボリューム（重量×回数）の合計です。部位を選ぶと、その部位だけの推移になります。', pvEmpty: '筋トレを記録すると、ここに1週間ごとのボリュームが出ます。',
     trainerName: 'AIトレーナー', addedShort: '追加しました', itemsCount: '{n}品', moreMeals: 'Mealを増やす', legParts: '部位', gymEditOpt: 'ジムを追加・編集…', ringRemainTop: 'あと', ringNoTarget: '目標未設定', pfcOtherNote: 'グレーはPFC未入力の食品', dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
@@ -1660,7 +1665,7 @@ const MSG = {
     errNum: '数値を入力してください', errNeg: '負の値は入力できません',
     errRange: '{min}〜{max}{unit}の範囲で入力してください', errDecimal: '小数第1位までで入力してください',
     confirmOverwrite: '{d} にはすでに {old}kg の記録があります。\n{val}kg で上書きしますか？',
-    updated: '記録を更新しました', saved: '記録しました',
+    updated: '記録を更新しました', saved: '記録しました', tolSaved: '目標達成の幅を ±{n} kcal にしました',
     train: 'トレ：', confirmDeleteDay: '{d} の記録（{desc}）を削除しますか？', deleted: '削除しました',
     errGoalEmpty: '目標体重を入力してください', goalSet: '目標体重を設定しました',
     confirmGoalClear: '目標体重の設定を解除しますか？', goalCleared: '目標体重を解除しました',
@@ -1786,7 +1791,7 @@ const MSG = {
       bulk: 'เน้นเพิ่มกล้ามเนื้อโดยไม่ให้ไขมันเพิ่มมากเกินไป ตรวจว่าน้ำหนักเพิ่มประมาณ 0.25–0.5% ของน้ำหนักตัวต่อสัปดาห์หรือไม่ และวอลุ่มการเทรนเพิ่มขึ้นหรือไม่',
     },
     gymDefault: 'ยิมของฉัน (โฮม)', gymNew: 'ยิม {n}', gymNameAria: 'ชื่อยิม {n}', confirmGymDel: 'ลบ "{n}" ใช่ไหม? (บันทึกยังอยู่)',
-    favHintTap: 'แตะเพื่อเพิ่มในมื้อที่เลือก ({c})', favAddAria: 'เพิ่ม {n} ใน {c}', trEnded: 'เยี่ยมมาก! วอลุ่มวันนี้ {v} kg', ringNearTop: 'ถึงเป้าแล้ว', ringNear: 'kcal (±50)', nearMsg: 'ถึงเป้า {n} kcal แล้ว (ภายใน ±50 kcal)',
+    favHintTap: 'แตะเพื่อเพิ่มในมื้อที่เลือก ({c})', favAddAria: 'เพิ่ม {n} ใน {c}', trEnded: 'เยี่ยมมาก! วอลุ่มวันนี้ {v} kg', ringNearTop: 'ถึงเป้าแล้ว', nearMsg: 'ถึงเป้า {n} kcal แล้ว',
     focusWeigh: 'บันทึกน้ำหนักก่อน', focusOver: 'วันนี้เกินเป้าแล้ว ปรับพรุ่งนี้กัน', focusNear: 'ตรงเป้าแล้ว ทำแบบนี้ต่อไป', focusProtein: 'โปรตีนอีก {n}g', focusKcal: 'อีก {n} kcal บันทึกมื้อถัดไป', focusSetTarget: 'ตั้งแคลอรีเป้าหมายกัน', restDone: 'หมดเวลาพัก! ไปเซ็ตต่อไป',
     swReset: 'รีเซ็ตตัวจับเวลาแล้ว', partVolTitle: 'วอลุ่มตามส่วนที่เทรน', pvAll: 'ทั้งหมด', pvAvg: 'เฉลี่ย 4 สัปดาห์ล่าสุด', pvWeek: 'สัปดาห์', pvVsPrev: 'เทียบ 4 สัปดาห์ก่อน', pvNote: 'ผลรวมวอลุ่ม (น้ำหนัก×ครั้ง) ต่อสัปดาห์ เลือกส่วนที่เทรนเพื่อดูเฉพาะส่วนนั้น', pvEmpty: 'เมื่อบันทึกการเวทเทรนนิ่ง วอลุ่มต่อสัปดาห์จะแสดงที่นี่',
     trainerName: 'เทรนเนอร์ AI', addedShort: 'เพิ่มแล้ว', itemsCount: '{n} รายการ', moreMeals: 'เพิ่ม Meal', legParts: 'ส่วนที่เทรน', gymEditOpt: 'เพิ่ม/แก้ไขยิม…', ringRemainTop: 'เหลือ', ringNoTarget: 'ยังไม่ตั้งเป้า', pfcOtherNote: 'สีเทาคืออาหารที่ไม่ได้ใส่ PFC', dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
@@ -1835,7 +1840,7 @@ const MSG = {
     errNum: 'กรุณาใส่ตัวเลข', errNeg: 'ใส่ค่าติดลบไม่ได้',
     errRange: 'กรุณาใส่ค่าระหว่าง {min}–{max} {unit}', errDecimal: 'ใส่ทศนิยมได้ไม่เกิน 1 ตำแหน่ง',
     confirmOverwrite: '{d} มีบันทึก {old} kg อยู่แล้ว\nต้องการเขียนทับด้วย {val} kg หรือไม่?',
-    updated: 'อัปเดตบันทึกแล้ว', saved: 'บันทึกแล้ว',
+    updated: 'อัปเดตบันทึกแล้ว', saved: 'บันทึกแล้ว', tolSaved: 'ตั้งช่วงถึงเป้าเป็น ±{n} kcal แล้ว',
     train: 'เทรน: ', confirmDeleteDay: 'ลบบันทึกของ {d} ({desc}) หรือไม่?', deleted: 'ลบแล้ว',
     errGoalEmpty: 'กรุณาใส่น้ำหนักเป้าหมาย', goalSet: 'ตั้งน้ำหนักเป้าหมายแล้ว',
     confirmGoalClear: 'ยกเลิกน้ำหนักเป้าหมายหรือไม่?', goalCleared: 'ยกเลิกน้ำหนักเป้าหมายแล้ว',
@@ -1959,7 +1964,7 @@ const MSG = {
       bulk: 'Focus on gaining muscle without adding too much fat. Check that weekly gain stays around 0.25–0.5% of body weight and that training volume is going up.',
     },
     gymDefault: 'My gym (home)', gymNew: 'Gym {n}', gymNameAria: 'Name of gym {n}', confirmGymDel: 'Delete “{n}”? (Your records stay)',
-    favHintTap: 'Tap to add to the selected meal ({c})', favAddAria: 'Add {n} to {c}', trEnded: 'Nice work! Today’s volume is {v} kg', ringNearTop: 'Target hit', ringNear: 'kcal (within ±50)', nearMsg: 'You hit your {n} kcal target (within ±50 kcal)',
+    favHintTap: 'Tap to add to the selected meal ({c})', favAddAria: 'Add {n} to {c}', trEnded: 'Nice work! Today’s volume is {v} kg', ringNearTop: 'Target hit', nearMsg: 'Hit your {n} kcal target',
     focusWeigh: 'Log your weight first', focusOver: 'Over target today. Adjust tomorrow', focusNear: 'Right on target. Keep it up', focusProtein: '{n} g more protein', focusKcal: '{n} kcal left. Log your next meal', focusSetTarget: 'Set your calorie target', restDone: 'Rest over! Next set',
     swReset: 'Timer reset', partVolTitle: 'Volume by body part', pvAll: 'All', pvAvg: 'Last 4 weeks avg.', pvWeek: 'week', pvVsPrev: 'vs previous 4 weeks', pvNote: 'Weekly total volume (weight × reps). Choose a body part to see only that part.', pvEmpty: 'Log strength training to see your weekly volume here.',
     trainerName: 'AI trainer', addedShort: 'Added', itemsCount: '{n} item(s)', moreMeals: 'Add a meal', legParts: 'Parts', gymEditOpt: 'Add or edit gyms…', ringRemainTop: 'Left', ringNoTarget: 'No target', pfcOtherNote: 'Gray = foods without PFC', dWeight: 'Weight', dKcal: 'Calories', dTrain: 'Training', dCardio: 'Cardio', minShort: 'm', legWeight: 'Weight (vs last)', legKcal: 'kcal eaten', legVol: 'Volume', legCardio: 'Cardio (min)',
@@ -2008,7 +2013,7 @@ const MSG = {
     errNum: 'Enter a number', errNeg: 'Negative values aren’t allowed',
     errRange: 'Enter a value between {min} and {max}{unit}', errDecimal: 'Use at most one decimal place',
     confirmOverwrite: '{d} already has a record of {old} kg.\nReplace it with {val} kg?',
-    updated: 'Record updated', saved: 'Saved',
+    updated: 'Record updated', saved: 'Saved', tolSaved: 'On-target range set to ±{n} kcal',
     train: 'Training: ', confirmDeleteDay: 'Delete the record for {d} ({desc})?', deleted: 'Deleted',
     errGoalEmpty: 'Enter a target weight', goalSet: 'Target weight set',
     confirmGoalClear: 'Clear your target weight?', goalCleared: 'Target weight cleared',
@@ -2166,7 +2171,7 @@ const mod = (n, m) => ((n % m) + m) % m;
 function defaultState() {
   return { version: 3, weights: {}, workouts: {}, training: {}, goalWeight: null, goalType: 'cut', contestDate: null,
            foods: {}, favorites: [], bmr: null, coach: null, lastBackupAt: null,
-           gyms: [{ id: 'home', name: M.gymDefault }], gymSel: 'home', onboarded: false };
+           gyms: [{ id: 'home', name: M.gymDefault }], gymSel: 'home', onboarded: false, kcalTol: 50 };
 }
 
 /** 読み込んだデータ（保存済み・インポート）を検査して、正しい形に整える。旧版のデータもここで移行する */
@@ -2260,6 +2265,7 @@ function normalize(obj) {
   s.onboarded = obj.onboarded === true;
   if (obj.coach && typeof obj.coach.text === 'string') s.coach = { text: obj.coach.text.slice(0, 4000), at: String(obj.coach.at || '') };
   if (typeof obj.lastBackupAt === 'string') s.lastBackupAt = obj.lastBackupAt;
+  { const tl = num(obj.kcalTol); if (Number.isInteger(tl) && tl >= 0 && tl <= 300) s.kcalTol = tl; }
   return s;
 }
 
@@ -2958,7 +2964,7 @@ function renderFood() {
   const pTarget = proteinTarget();
   const target = state.bmr && state.bmr.targetIntake;
   const card = $('totalCard'), ring = $('kcalRing');
-  const C = 2 * Math.PI * 44, over = !!target && total > target + KCAL_BUFFER, near = !!target && !over && total >= target - KCAL_BUFFER; // 目標の±50kcal以内は達成
+  const C = 2 * Math.PI * 44, tol = kcalTol(), over = !!target && total > target + tol, near = !!target && !over && total >= target - tol; // 目標の±設定幅以内は達成
   const filled = target ? Math.min(1, total / target) : (total > 0 ? 1 : 0); // 目標がなければ割合だけを一周で
   // 外側の円：色ごとの弧を並べる
   const parts = [['#E5484D', kP], ['#F2C230', kF], ['#3E6BE8', kC], ['rgba(255,255,255,.4)', kOther]];
@@ -2989,7 +2995,7 @@ function renderFood() {
     const remain = target - total;
     $('kcalRingTop').textContent = over ? '' : near ? t('ringNearTop') : t('ringRemainTop');
     $('kcalRingNum').textContent = over ? `+${fmtInt(-remain)}` : near ? (remain < 0 ? `+${fmtInt(-remain)}` : remain > 0 ? `−${fmtInt(remain)}` : '±0') : fmtInt(remain);
-    $('kcalRingLbl').textContent = over ? t('ringOver') : near ? t('ringNear') : 'kcal';
+    $('kcalRingLbl').textContent = over ? t('ringOver') : 'kcal';
     $('targetArea').innerHTML = `<div class="target-msg${over ? ' over' : ''}${near ? ' near' : ''}">${esc(over ? t('over', { n: fmtInt(-remain) }) : near ? t('nearMsg', { n: fmtInt(target) }) : t('targetSmall', { n: fmtInt(target) }))}</div>`;
   } else {
     $('kcalRingTop').textContent = ''; $('kcalRingNum').textContent = t('ringNoTarget'); $('kcalRingLbl').textContent = '';
@@ -3062,7 +3068,14 @@ function renderFocus({ total, target, over, near, pTarget, protein }) {
   chip.hidden = !text; $('focusText').textContent = text;
   chip.classList.toggle('go', !!go); chip.disabled = !go; chip.onclick = go;
 }
-const KCAL_BUFFER = 50; // 目標を少し超えるのは許容範囲（赤くしない）
+// 目標の±この幅は「目標達成」（設定で変更、初期値50kcal）
+function kcalTol() { return Number.isInteger(state.kcalTol) ? state.kcalTol : 50; }
+$('bTol').value = kcalTol();
+$('bTol').addEventListener('change', () => {
+  const v = checkNum('bTol', { min: 0, max: 300, unit: 'kcal', label: t('tolLabel'), integer: true, optional: true });
+  if (isNaN(v)) return;
+  state.kcalTol = v ?? 50; $('bTol').value = state.kcalTol; saveState(); renderFood(); toast(t('tolSaved', { n: state.kcalTol }));
+});
 let mealOpen = new Set(), mealOpenFor = '', lastFoodTotal = null, lastTrVol = null;
 
 /* =========================================================
@@ -3111,7 +3124,7 @@ function renderKcalChart() {
   for (let i = 29; i >= 0; i--) { const d = addDays(end, -i); labels.push(d); const items = foodItems(d); data.push(items.length ? items.reduce((s, it) => s + it.kcal, 0) : null); }
   const target = state.bmr && state.bmr.targetIntake;
   $('kcalTrendLead').textContent = target ? t('kcalTrendLead') : t('kcalTrendLeadNoTarget');
-  const datasets = [{ type: 'bar', label: t('kcalSeries'), data, backgroundColor: data.map(v => target && v > target + KCAL_BUFFER ? '#F5A524' : '#8C9AC4'), borderRadius: 4, maxBarThickness: 14 }];
+  const datasets = [{ type: 'bar', label: t('kcalSeries'), data, backgroundColor: data.map(v => target && v > target + kcalTol() ? '#F5A524' : '#8C9AC4'), borderRadius: 4, maxBarThickness: 14 }];
   if (target) datasets.push({ type: 'line', label: t('targetSeries'), data: labels.map(() => target), borderColor: '#C9711C', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0 });
   const options = {
     responsive: true, maintainAspectRatio: false, animation: { duration: 200 }, devicePixelRatio: window.devicePixelRatio || 1,
