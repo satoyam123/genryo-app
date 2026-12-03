@@ -786,6 +786,15 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .rest-bar.done{border-color:var(--volt)}
   body.rest-on{padding-bottom:calc(176px + env(safe-area-inset-bottom))}
   .autofilled{color:var(--volt)}
+  /* 7セグメントの数字 */
+  .seg{display:inline-flex;align-items:flex-end;gap:.06em;line-height:1}
+  .seg .sg{height:1em;width:.6em;fill:currentColor;overflow:visible}
+  .seg .sg.col{width:.24em} .seg .sg.dot{width:.22em}
+  .seg .sg .off{opacity:.09}
+  .seg .sg-small{display:inline-flex;align-items:flex-end;gap:.06em;font-size:.42em;opacity:.6;margin-left:.08em}
+  .sw.seg{font-size:clamp(64px,20vw,128px);letter-spacing:0}
+  .sw-fab #swMini{display:inline-flex;font-size:13px;min-height:13px;gap:1px}
+  .rest-time b.seg{display:flex;font-size:30px;margin-bottom:3px}
 </style>
 </head>
 <body>
@@ -843,19 +852,14 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
     </div>
 
     <div class="body">
-      <!-- この日の記録：Meal 1 から番号順に下へ。新しく入れたものは入力欄のすぐ上に出る -->
+      <!-- 食品の追加：ボタンを押すと下から入力シートが開く -->
+      <button class="btn add-open" type="button" id="fOpen" aria-haspopup="dialog" aria-controls="foodSheet"><span aria-hidden="true">＋</span> <span data-i18n="addFood">食品を追加</span></button>
+      <!-- この日の記録：Meal 1 から番号順に下へ -->
       <div class="panel log-panel">
         <h2 data-i18n="dayRecords">この日の記録</h2>
         <div id="foodList"></div>
       </div>
-      <!-- 食品の追加：ボタンを押すと下から入力シートが開く -->
-      <button class="btn add-open" type="button" id="fOpen" aria-haspopup="dialog" aria-controls="foodSheet"><span aria-hidden="true">＋</span> <span data-i18n="addFood">食品を追加</span></button>
 
-      <div class="panel">
-        <h2 data-i18n="kcalTrend">カロリーの推移（1か月）</h2>
-        <p class="lead" id="kcalTrendLead"></p>
-        <div class="chart-wrap light"><canvas id="kcalChart" aria-label="カロリーの推移グラフ" data-i18n-aria="kcalTrend"></canvas></div>
-      </div>
     </div>
   </section>
 
@@ -940,7 +944,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
           <div class="muted" id="tHeroSub" style="margin-top:6px"></div>
         </div>
         <!-- ストップウォッチ：押すと全画面に広がる -->
-        <button type="button" class="sw-fab" id="swOpen" aria-label="ストップウォッチを開く" data-i18n-aria="swOpenAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/></svg><span id="swMini"></span></button>
+        <button type="button" class="sw-fab" id="swOpen" aria-label="ストップウォッチを開く" data-i18n-aria="swOpenAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/></svg><span id="swMini" class="seg"></span></button>
       </div>
     </div>
 
@@ -1030,6 +1034,19 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <div class="cal rec" id="calGrid"></div>
       </div>
       <div class="panel" id="recDay"></div>
+      <div class="panel">
+        <h2 data-i18n="kcalTrend">カロリーの推移（1か月）</h2>
+        <p class="lead" id="kcalTrendLead"></p>
+        <div class="chart-wrap light"><canvas id="kcalChart" aria-label="カロリーの推移グラフ" data-i18n-aria="kcalTrend"></canvas></div>
+      </div>
+      <!-- 部位別のトレーニングボリューム（週ごと・12週）。部位を選ぶとその部位だけの推移 -->
+      <div class="panel">
+        <h2 data-i18n="partVolTitle">部位別のボリューム推移</h2>
+        <div class="parts scroll-row compact" id="pvPicker" role="group" aria-label="部位" data-i18n-aria="partPick"></div>
+        <div class="pv-sum" id="pvSum"></div>
+        <div class="chart-wrap light"><canvas id="pvChart" aria-label="部位別のボリューム推移グラフ" data-i18n-aria="partVolTitle"></canvas></div>
+        <p class="lead" style="margin-top:8px" id="pvNote"></p>
+      </div>
     </div>
   </section>
 
@@ -1058,14 +1075,6 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <div class="stat-list" id="statList"></div>
       </div>
 
-      <!-- 部位別のトレーニングボリューム（週ごと・12週）。部位を選ぶとその部位だけの推移 -->
-      <div class="panel">
-        <h2 data-i18n="partVolTitle">部位別のボリューム推移</h2>
-        <div class="parts scroll-row compact" id="pvPicker" role="group" aria-label="部位" data-i18n-aria="partPick"></div>
-        <div class="pv-sum" id="pvSum"></div>
-        <div class="chart-wrap light"><canvas id="pvChart" aria-label="部位別のボリューム推移グラフ" data-i18n-aria="partVolTitle"></canvas></div>
-        <p class="lead" style="margin-top:8px" id="pvNote"></p>
-      </div>
 
     </div>
   </section>
@@ -1269,7 +1278,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       <span class="sw-title" data-i18n="stopwatch">ストップウォッチ</span>
       <button type="button" class="sw-close" id="swClose" aria-label="閉じる" data-i18n-aria="close">×</button>
     </div>
-    <div class="sw-face"><div class="sw" id="swDisplay">00:00<small>.0</small></div></div>
+    <div class="sw-face"><div class="sw seg" id="swDisplay" role="timer"></div></div>
     <div class="sw-actions">
       <button type="button" class="sw-round" id="swReset" data-i18n="swReset">リセット</button>
       <button type="button" class="sw-round main" id="swStart"></button>
@@ -1365,7 +1374,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 <!-- 休憩タイマー（セットを記録すると自動で開始） -->
 <div class="rest-bar" id="restBar" role="timer" aria-live="off" hidden>
   <div class="rest-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="restFg" cx="50" cy="50" r="44"/></svg></div>
-  <div class="rest-time"><b id="restNum">1:30</b><span data-i18n="restLabel">休憩</span></div>
+  <div class="rest-time"><b id="restNum" class="seg"></b><span data-i18n="restLabel">休憩</span></div>
   <button type="button" id="restMinus" aria-label="15秒へらす" data-i18n-aria="restMinusAria">−15</button>
   <button type="button" id="restPlus" aria-label="15秒ふやす" data-i18n-aria="restPlusAria">＋15</button>
   <button type="button" class="skip" id="restSkip" data-i18n="restSkip">スキップ</button>
@@ -2335,8 +2344,8 @@ function showTab(name, opt = {}) {
   if (name === 'weight') renderWeight();
   if (name === 'food') renderFood();
   if (name === 'train') renderTraining();
-  if (name === 'record') renderRecord();
-  if (name === 'eval') { renderEval(); renderPartVolume(); }
+  if (name === 'record') { renderRecord(); renderKcalChart(); renderPartVolume(); }
+  if (name === 'eval') renderEval();
   if (name === 'settings') renderSettings();
   if (!opt.keepScroll) window.scrollTo(0, 0);
 }
@@ -2879,7 +2888,7 @@ function setPeriod(p, animate = true) {
 })();
 /* 画面サイズ・画素密度が変わったとき、アプリに戻ったときにグラフを描き直す */
 let chartTimer = null;
-function redrawChartsSoon() { clearTimeout(chartTimer); chartTimer = setTimeout(() => { renderChart(); renderKcalChart(); if (currentTab === 'eval') renderPartVolume(); }, 150); }
+function redrawChartsSoon() { clearTimeout(chartTimer); chartTimer = setTimeout(() => { renderChart(); renderKcalChart(); if (currentTab === 'record') renderPartVolume(); }, 150); }
 window.addEventListener('resize', redrawChartsSoon);
 window.addEventListener('orientationchange', redrawChartsSoon);
 window.addEventListener('pageshow', redrawChartsSoon);
@@ -3097,7 +3106,7 @@ function countUp(el, from, to) {
 
 /* カロリーの推移（直近30日・棒グラフ） */
 function renderKcalChart() {
-  if (typeof Chart === 'undefined' || !$('tab-food').classList.contains('active')) return;
+  if (typeof Chart === 'undefined' || !$('tab-record').classList.contains('active')) return;
   const end = todayStr(), labels = [], data = [];
   for (let i = 29; i >= 0; i--) { const d = addDays(end, -i); labels.push(d); const items = foodItems(d); data.push(items.length ? items.reduce((s, it) => s + it.kcal, 0) : null); }
   const target = state.bmr && state.bmr.targetIntake;
@@ -3536,7 +3545,7 @@ function stopRest(done) {
   clearInterval(restIv); restIv = null; rest = null;
   try { localStorage.removeItem(REST_KEY); } catch (e) {}
   if (done) {
-    $('restBar').classList.add('done'); $('restNum').textContent = '0:00';
+    $('restBar').classList.add('done'); setSeg($('restNum'), '0:00');
     try { if (fb.vib && navigator.vibrate) navigator.vibrate([90, 70, 90]); } catch (e) {}
     toast(t('restDone'));
     setTimeout(() => { if (!rest) { $('restBar').hidden = true; document.body.classList.remove('rest-on'); } }, 1600);
@@ -3545,7 +3554,7 @@ function stopRest(done) {
 function tickRest() {
   if (!rest) return;
   const left = Math.max(0, Math.ceil((rest.end - Date.now()) / 1000));
-  $('restNum').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  setSeg($('restNum'), `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`);
   const C = 2 * Math.PI * 44;
   $('restFg').style.strokeDasharray = `${C}`;
   $('restFg').style.strokeDashoffset = String(C * (1 - left / Math.max(1, rest.total)));
@@ -3792,14 +3801,37 @@ let sw = (() => { try { return JSON.parse(localStorage.getItem(SW_STORE)) || { a
 let swTimer = null;
 function swElapsed() { return sw.acc + (sw.start ? Date.now() - sw.start : 0); }
 function swSave() { try { localStorage.setItem(SW_STORE, JSON.stringify(sw)); } catch (e) {} }
+/* タイマーの数字は7セグメント（ジムの電光掲示板ふう）。1文字ずつ同じ幅のSVGで描くので、数字が変わっても横に揺れない */
+const SEG_ON = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g' };
+const SEG_SHAPE = (() => {
+  const H = (yc) => `9,${yc} 14,${yc - 5} 46,${yc - 5} 51,${yc} 46,${yc + 5} 14,${yc + 5}`;
+  const V = (xc, y1, y2) => `${xc},${y1} ${xc + 5},${y1 + 5} ${xc + 5},${y2 - 5} ${xc},${y2} ${xc - 5},${y2 - 5} ${xc - 5},${y1 + 5}`;
+  return { a: H(8), g: H(50), d: H(92), f: V(7, 10, 49), b: V(53, 10, 49), e: V(7, 51, 90), c: V(53, 51, 90) };
+})();
+const segCache = new WeakMap();
+function segChar(ch) {
+  if (ch === ':') return '<svg class="sg col" viewBox="0 0 24 100" aria-hidden="true"><circle cx="12" cy="32" r="5.5"/><circle cx="12" cy="70" r="5.5"/></svg>';
+  if (ch === '.') return '<svg class="sg dot" viewBox="0 0 22 100" aria-hidden="true"><circle cx="11" cy="88" r="5.5"/></svg>';
+  const on = SEG_ON[ch] || '';
+  return '<svg class="sg" viewBox="0 0 60 100" aria-hidden="true"><g transform="skewX(-6) translate(6 0)">' +
+    Object.entries(SEG_SHAPE).map(([k, pts]) => `<polygon points="${pts}"${on.includes(k) ? '' : ' class="off"'}/>`).join('') + '</g></svg>';
+}
+/** 要素に7セグの文字列を入れる（同じなら描き直さない）。読み上げ用に文字のラベルも付ける */
+function setSeg(el, str, small) {
+  const key = str + '|' + (small || '');
+  if (segCache.get(el) === key) return;
+  segCache.set(el, key);
+  el.innerHTML = [...str].map(segChar).join('') + (small ? `<span class="sg-small">${[...small].map(segChar).join('')}</span>` : '');
+  el.setAttribute('aria-label', str + (small || ''));
+}
 function renderSw() {
   const ms = swElapsed(), totalSec = Math.floor(ms / 1000), h = Math.floor(totalSec / 3600), m = Math.floor(totalSec / 60) % 60, s = totalSec % 60, ds = Math.floor(ms / 100) % 10;
-  $('swDisplay').innerHTML = `${h ? h + ':' : ''}${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}<small>.${ds}</small>`;
+  setSeg($('swDisplay'), `${h ? h + ':' : ''}${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`, `.${ds}`);
   $('swDisplay').classList.toggle('running', !!sw.start);
   $('swStart').textContent = sw.start ? t('swStop') : (sw.acc ? t('swResume') : t('swStart'));
   $('swStart').classList.toggle('stop', !!sw.start);
   // 丸ボタンにも経過時間を小さく表示（動いている間は黄緑）
-  $('swMini').textContent = ms ? `${h ? h + ':' : ''}${h ? String(m).padStart(2, '0') : m}:${String(s).padStart(2, '0')}` : '';
+  if (ms) setSeg($('swMini'), `${h ? h + ':' : ''}${h ? String(m).padStart(2, '0') : m}:${String(s).padStart(2, '0')}`); else { $('swMini').innerHTML = ''; segCache.delete($('swMini')); }
   $('swOpen').classList.toggle('running', !!sw.start);
 }
 /* 全画面の開閉：ボタンの中心から円形に広がる／縮む */
@@ -3969,7 +4001,7 @@ function renderPartVolume() {
   $('pvSum').innerHTML = `<span>${esc(t('pvAvg'))}</span><b>${fmtInt(last4)}<small>kg/${esc(t('pvWeek'))}</small></b>` +
     (ch !== null ? `<span class="pv-ch">${esc(t('pvVsPrev'))} <em class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch}%</em></span>` : '');
   $('pvNote').textContent = vals.some(v => v > 0) ? t('pvNote') : t('pvEmpty');
-  if (typeof Chart === 'undefined' || !$('tab-eval').classList.contains('active')) return;
+  if (typeof Chart === 'undefined' || !$('tab-record').classList.contains('active')) return;
   const datasets = pvPart === 'all'
     ? strengthParts.map(p => ({ label: PART[p.key].label, data: weeks.map(w => w.byPart[p.key] || 0), backgroundColor: p.color, borderRadius: 3, maxBarThickness: 22, stack: 'v' }))
     : [{ label: PART[pvPart].label, data: vals, backgroundColor: PART[pvPart].color, borderRadius: 4, maxBarThickness: 22 }];
