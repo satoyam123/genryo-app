@@ -4795,6 +4795,17 @@ function nativePlugins() {
   const c = window.Capacitor;
   return c && typeof c.isNativePlatform === 'function' && c.isNativePlatform() && c.Plugins ? c.Plugins : null;
 }
+/* Androidアプリ：端末の「戻る」操作（画面端のスワイプ・戻るボタン）。
+   全画面タイマーやシートが開いていれば、それを閉じて前の画面に戻す。
+   何も開いていなければアプリを裏に回す（終了はしないので、タイマーや入力途中の内容は残る） */
+(function handleNativeBack() {
+  const P = nativePlugins();
+  if (!P || !P.App) return;
+  P.App.addListener('backButton', () => {
+    if (history.state && history.state.overlay) { history.back(); return; } // popstate 側の処理が実際に閉じる
+    P.App.minimizeApp();
+  });
+})();
 /** Androidアプリ内のバックアップ：ファイルを一時保存して共有シートを開く（アプリ内ではブラウザのダウンロードや共有が使えないため） */
 async function exportNative(json) {
   const P = nativePlugins();
