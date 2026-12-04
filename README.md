@@ -97,3 +97,31 @@ Chart.jsはCDNから読み込まず、ファイル内に埋め込んでいます
 pip install playwright && playwright install chromium
 python3 scripts/build.py && python3 tests/smoke.py
 ```
+
+## Android アプリ（Google Play 用）
+
+Web アプリをそのまま Android アプリの殻（Capacitor）で包んでいます。アプリ ID は `io.github.satoyam123.kilobolt` です（公開後は変更できません）。
+
+- `android/` … Android アプリのプロジェクト（アイコン、起動画面、権限の設定）
+- `capacitor.config.json` … アプリ ID とアプリ名
+- `scripts/copy_www.py` … アプリに入れる Web ファイルを `www/` にそろえる
+- `.github/workflows/android.yml` … GitHub 上で自動ビルドする設定
+
+main に変更が入るたびに GitHub が自動でビルドし、Actions の実行結果ページの「Artifacts」に次のファイルを残します。
+
+- `kilobolt-debug-apk` … 動作確認用。Android 端末に直接入れて試せる
+- `kilobolt-release-aab` … Google Play にアップロードするファイル（署名鍵の Secrets を設定したときだけ作られる）
+
+署名鍵は次の 4 つの Secrets で渡します（リポジトリの Settings → Secrets and variables → Actions）。鍵ファイル本体はリポジトリに入れません。
+
+`KB_KEYSTORE_BASE64` / `KB_KEYSTORE_PASSWORD` / `KB_KEY_ALIAS` / `KB_KEY_PASSWORD`
+
+手元でビルドする場合は Node.js 24 以上・JDK 21・Android SDK が必要です。
+
+```
+npm ci
+npm run sync
+cd android && ./gradlew assembleDebug
+```
+
+アプリの中ではブラウザのダウンロードや共有が使えないため、バックアップは端末の共有シート経由で保存します（`exportNative`）。ブラウザ版とアプリ版では記録の保存場所が別なので、ブラウザ版の記録はバックアップ → 復元で移します。

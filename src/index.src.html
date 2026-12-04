@@ -4778,8 +4778,25 @@ function backupJSON() {
   return JSON.stringify({ app: 'burn', exportedAt: state.lastBackupAt, ...state }, null, 2);
 }
 function afterBackup() { renderBackupInfo(); toast(t('backedUp')); }
+/** Androidアプリ（Capacitor）の中で動いているときだけ、端末側の機能（プラグイン）を返す。ブラウザでは null */
+function nativePlugins() {
+  const c = window.Capacitor;
+  return c && typeof c.isNativePlatform === 'function' && c.isNativePlatform() && c.Plugins ? c.Plugins : null;
+}
+/** Androidアプリ内のバックアップ：ファイルを一時保存して共有シートを開く（アプリ内ではブラウザのダウンロードや共有が使えないため） */
+async function exportNative(json) {
+  const P = nativePlugins();
+  try {
+    const res = await P.Filesystem.writeFile({ path: backupFileName(), data: json, directory: 'CACHE', encoding: 'utf8' });
+    await P.Share.share({ title: t('shareTitle'), files: [res.uri] });
+    afterBackup();
+  } catch (e) {
+    if (!/cancel/i.test(String((e && e.message) || e))) toast(t('shareFail'), { error: true });
+  }
+}
 async function exportShare() {
   const json = backupJSON();
+  if (nativePlugins()) return exportNative(json);
   const file = new File([json], backupFileName(), { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: t('shareTitle') }); afterBackup(); }
@@ -4788,6 +4805,7 @@ async function exportShare() {
 }
 function exportDownload(json) {
   json = typeof json === 'string' ? json : backupJSON();
+  if (nativePlugins()) return exportNative(json);
   const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = backupFileName();
   document.body.appendChild(a); a.click(); a.remove();
