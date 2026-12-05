@@ -1,0 +1,20 @@
+{
+  "name": "kilobolt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kilobolt Android app shell (Capacitor). The web app itself is built by scripts/build.py.",
+  "scripts": {
+    "build:web": "python3 scripts/build.py && python3 scripts/copy_www.py",
+    "sync": "npm run build:web && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0"
+  }
+}

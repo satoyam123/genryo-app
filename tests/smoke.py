@@ -83,14 +83,16 @@ def segmented_controls_keep_full_width(b, errs):
         assert w > 300, (p_, w)
 
 @test
-def add_set_logs_starts_rest_and_closes_keyboard(b, errs):
+def add_set_logs_starts_timer_and_closes_keyboard(b, errs):
     pg = open_app(b, errs=errs)
     pg.evaluate("showTab('train')"); pg.click('#trOpen'); pg.wait_for_timeout(300)
     pg.fill('#trEx', 'ベンチプレス'); pg.fill('#trW', '60'); pg.fill('#trR', '8')
     pg.focus('#trR'); pg.click('#trAddSet'); pg.wait_for_timeout(400)
     sets = stored(pg)['training'][today(pg)]
     assert len(sets) == 1 and sets[0]['w'] == 60 and sets[0]['r'] == 8, sets
-    assert pg.is_visible('#restBar')
+    # 下の休憩バーは廃止。代わりに上のタイマーが0から自動で動き出す
+    assert pg.locator('#restBar').count() == 0
+    assert pg.evaluate("!!sw.start && swElapsed() < 2000") and 'running' in pg.get_attribute('#swOpen', 'class')
     assert pg.evaluate("document.activeElement.tagName") == 'BODY'
     pg.click('#trAddSet'); pg.wait_for_timeout(300)   # 値が残っているので押すだけで次のセット
     assert len(stored(pg)['training'][today(pg)]) == 2
@@ -175,6 +177,40 @@ def record_tab_draws_charts(b, errs):
     assert pg.evaluate("!!Chart.getChart('kcalChart') && !!Chart.getChart('pvChart')")
     ids = pg.evaluate("[...document.querySelector('#tab-record .body').children].map(e=>e.id)")
     assert 'recDay' in ids
+
+@test
+def accent_color_can_be_changed_and_is_remembered(b, errs):
+    pg = open_app(b, errs=errs)
+    pg.evaluate("showTab('settings'); document.getElementById('foldOther').open = true; document.querySelectorAll('#foldOther details').forEach(d => d.open = true)")
+    assert pg.locator('#accentPick button').count() == 5
+    pg.click('#accentPick button[data-c="#5AF2B6"]'); pg.wait_for_timeout(200)
+    assert pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--volt').trim()") == '#5AF2B6'
+    pg.reload(); pg.wait_for_timeout(500)
+    assert pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--volt').trim()") == '#5AF2B6'
+
+@test
+def focused_fields_are_lifted_clear_of_the_keyboard_before_it_appears(b, errs):
+    # スマホ（指で触る端末）として開く。キーボードは出ないが、出る前に欄が上がっていることを確かめる
+    ctx = b.new_context(viewport={'width': 412, 'height': 915}, has_touch=True, is_mobile=True)
+    pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(f'{URL}?lang=ja')
+    pg.evaluate(f"localStorage.clear(); localStorage.setItem('genryo-app-v1', {json.dumps(json.dumps(BASE))}); localStorage.setItem('genryo-dial-learned2','1')")
+    pg.reload(); pg.wait_for_timeout(600)
+    limit = 915 - round(915 * 0.48) - 14
+    def bottom(sel): return pg.evaluate(f"document.querySelector('{sel}').getBoundingClientRect().bottom")
+    # トレーニングの種目・重量・回数（画面の下のほうにある欄）
+    pg.evaluate("showTab('train')"); pg.click('#trOpen'); pg.wait_for_timeout(600)
+    for sel in ('#trEx', '#trW', '#trR'):
+        pg.evaluate(f"window.scrollTo(0, 0); document.activeElement.blur(); document.querySelector('{sel}').focus()")
+        assert bottom(sel) <= limit + 1, (sel, bottom(sel), limit)   # 触れた直後（待たずに）すでに上がっている
+        assert pg.evaluate(f"document.querySelector('{sel}').getBoundingClientRect().top") >= 60, sel
+    # 食品を追加するシートの中の欄
+    pg.evaluate("document.activeElement.blur(); showTab('food')"); pg.wait_for_timeout(300)
+    pg.click('#fOpen'); pg.wait_for_timeout(500)
+    for sel in ('#fName', '#fKcal', '#fP'):
+        pg.evaluate(f"document.activeElement.blur(); document.querySelector('{sel}').focus()")
+        assert bottom(sel) <= limit + 1, (sel, bottom(sel), limit)
+    ctx.close()
 
 @test
 def every_tab_and_language_renders_without_errors(b, errs):

@@ -324,7 +324,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   /* トレーニング */
   /* ストップウォッチ：ヒーロー右側の丸ボタン → 全画面 */
   .vol-row{display:flex;align-items:flex-end;gap:12px}
-  .sw-fab{flex:0 0 auto;width:84px;height:84px;border-radius:50%;border:2px solid rgba(212,242,90,.55);background:rgba(255,255,255,.06);color:var(--volt);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin-bottom:4px;transition:transform .12s}
+  .sw-fab{flex:0 0 auto;width:84px;height:84px;border-radius:50%;border:2px solid color-mix(in srgb,var(--volt) 55%,transparent);background:rgba(255,255,255,.06);color:var(--volt);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin-bottom:4px;transition:transform .12s}
   .sw-fab svg{width:32px;height:32px}
   .sw-fab:active{transform:scale(.94)}
   .sw-fab #swMini{font-family:var(--f-num);font-size:14px;font-weight:600;color:#fff;line-height:1;min-height:14px}
@@ -333,11 +333,27 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .sw-full{position:fixed;inset:0;z-index:60;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:contain}
   .sw-full:not(.show){pointer-events:none}
   .sw-bubble{position:absolute;left:var(--ox,50%);top:var(--oy,50%);width:var(--d,200vmax);height:var(--d,200vmax);margin:calc(var(--d,200vmax) / -2) 0 0 calc(var(--d,200vmax) / -2);
-    border-radius:50%;background:var(--ink);transform:scale(var(--s0,0));will-change:transform;transition:transform .42s cubic-bezier(.2,.85,.25,1)}
+    border-radius:50%;background:var(--ink);transform:scale(var(--s0,0));will-change:transform;transition:transform .56s cubic-bezier(.22,1,.36,1)}
   .sw-full.show .sw-bubble{transform:scale(1)}
   .sw-inner{position:relative}
-  .sw-inner{height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 28px);opacity:0;transform:scale(.92);transition:opacity .25s .12s,transform .35s .08s cubic-bezier(.2,.85,.25,1)}
-  .sw-full.show .sw-inner{opacity:1;transform:none}
+  .sw-inner{height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 28px);}
+  /* 開く：円が広がりながら、数字が丸ボタンの位置から中央へ大きくなる。ボタン類は少し遅れて下から出る
+     閉じる：ボタン類が先に消え、数字が丸ボタンへ吸い込まれながら円が縮む */
+  .sw-top,.sw-face,.sw-actions,.sw-cardio{opacity:0;will-change:transform,opacity;transition:opacity .32s ease,transform .56s cubic-bezier(.22,1,.36,1)}
+  .sw-face{transform:translate(var(--fx,0px),var(--fy,0px)) scale(.2)}
+  .sw-top{transform:translateY(-12px)}
+  .sw-actions,.sw-cardio{transform:translateY(30px)}
+  .sw-full.show .sw-top,.sw-full.show .sw-face,.sw-full.show .sw-actions,.sw-full.show .sw-cardio{opacity:1;transform:none}
+  .sw-full.show .sw-face{transition-delay:.04s}
+  .sw-full.show .sw-top{transition-delay:.24s}
+  .sw-full.show .sw-actions{transition-delay:.2s}
+  .sw-full.show .sw-cardio{transition-delay:.28s}
+  .sw-full.closing .sw-bubble{transition:transform .42s cubic-bezier(.55,0,.8,.2) .08s}
+  .sw-full.closing .sw-top,.sw-full.closing .sw-actions,.sw-full.closing .sw-cardio{transition:opacity .16s ease,transform .22s ease}
+  .sw-full.closing .sw-face{transition:opacity .22s ease .2s,transform .44s cubic-bezier(.55,0,.8,.2)}
+  .sw-brand.brand-name{font-size:18px;color:rgba(255,255,255,.24)}
+  .sw-brand.brand-name .brand-z{width:24px;height:25px;color:inherit}
+  .sw-brand.brand-name b{color:inherit}
   .sw-top{display:flex;align-items:center;justify-content:space-between}
   .sw-title{font-size:15px;color:rgba(255,255,255,.65);font-weight:500}
   .sw-close{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:26px;line-height:1}
@@ -345,7 +361,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .sw{font-family:var(--f-num);font-weight:600;font-size:clamp(72px,24vw,150px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   .sw small{font-size:.45em;color:rgba(255,255,255,.5)}
   .sw.running{color:var(--volt)}
-  .sw.running small{color:rgba(212,242,90,.6)}
+  .sw.running small{color:color-mix(in srgb,var(--volt) 60%,transparent)}
   .sw-actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
   .sw-round{width:104px;height:104px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:17px;font-weight:700}
   .sw-round.main{background:var(--volt);color:var(--ink)}
@@ -513,7 +529,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .ob-choice{display:block;width:100%;text-align:left;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;border-radius:18px;padding:16px 18px;margin-top:12px}
   .ob-choice b{font-size:18px;display:block;margin-bottom:2px}
   .ob-choice span{font-size:13px;color:rgba(255,255,255,.65);line-height:1.6}
-  .ob-choice.on{border-color:var(--volt);background:rgba(212,242,90,.12)}
+  .ob-choice.on{border-color:var(--volt);background:color-mix(in srgb,var(--volt) 12%,transparent)}
   .ob-body label{color:rgba(255,255,255,.7)}
   .ob-body .radio label{color:#fff;border-color:rgba(255,255,255,.25)}
   .ob-body .radio label:has(input:checked){background:var(--volt);border-color:var(--volt);color:var(--ink)}
@@ -522,7 +538,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .ob-res div{background:var(--ink-2);padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline;color:rgba(255,255,255,.7);font-size:14px}
   .ob-res b{font-family:var(--f-num);font-size:26px;color:#fff;font-weight:600}
   .ob-res div.main b{color:var(--volt);font-size:32px}
-  .ob-pic{width:108px;height:108px;border-radius:32px;background:rgba(212,242,90,.12);color:var(--volt);display:flex;align-items:center;justify-content:center;margin:6vh 0 18px}
+  .ob-pic{width:108px;height:108px;border-radius:32px;background:color-mix(in srgb,var(--volt) 12%,transparent);color:var(--volt);display:flex;align-items:center;justify-content:center;margin:6vh 0 18px}
   .ob-pic svg{width:56px;height:56px}
   .ob-actions{display:flex;gap:10px}
   .ob-actions .btn{margin-top:0}
@@ -532,6 +548,8 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   /* トレーニングの入力：コンパクトに */
   .tr-form-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
   .tr-form-head h2{margin:0;white-space:nowrap}
+  /* 見出しの直後の label には上の余白が付く決まり（.panel h2 + label）があるので、ジム名では打ち消して見出しと高さをそろえる */
+  .tr-form-head .gym-chip{margin:0}
   .gym-chip{position:relative;display:flex;align-items:center;gap:5px;margin:0;min-width:0;max-width:52%;background:var(--field);border-radius:999px;padding:0 10px 0 10px;height:34px;color:var(--muted)}
   .gym-chip svg{width:15px;height:15px;flex:0 0 auto}
   .gym-chip select{min-height:0;height:34px;padding:0 16px 0 0;background:transparent;border:0;box-shadow:none;font-size:13px;font-weight:600;color:var(--text);text-overflow:ellipsis;-webkit-appearance:none;appearance:none;
@@ -596,7 +614,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
   .just-added{animation:rowIn .45s cubic-bezier(.2,.8,.2,1),rowGlow 1.3s ease-out}
   @keyframes rowIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-  @keyframes rowGlow{0%,35%{background:rgba(212,242,90,.45)}100%{background:transparent}}
+  @keyframes rowGlow{0%,35%{background:color-mix(in srgb,var(--volt) 45%,transparent)}100%{background:transparent}}
   li.just-added{border-radius:10px}
   .hero-num.bump{animation:bump .5s ease-out}
   @keyframes bump{0%{transform:none}30%{transform:scale(1.04)}100%{transform:none}}
@@ -649,6 +667,10 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .btn.add-open{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 12px;min-height:56px;font-size:16px;border-radius:16px}
   .btn.add-open span:first-child{font-size:20px;line-height:1}
   .sheet[hidden],.sheet-back[hidden]{display:none}
+  /* 入力中は、キーボードで隠れる見込みのぶん（--kbpad）だけシートを上に寄せる。ページの下には余白を足す */
+  .sheet{bottom:var(--kbpad,0px)!important;max-height:calc(90dvh - var(--kbpad,0px))!important}
+  #kbSpacer{height:0}
+  body.typing #kbSpacer{height:70vh}
   .sheet-back{position:fixed;inset:0;z-index:74;background:rgba(22,28,54,.45);opacity:0;transition:opacity .28s}
   .sheet-back.open{opacity:1}
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:75;max-width:640px;margin:0 auto;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(22,28,54,.25);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
@@ -702,7 +724,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .ring-over{fill:none;stroke:var(--over);stroke-width:5;stroke-linecap:round;transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1),opacity .3s}
   .kcal-ring.near .ring-text b,.kcal-ring.near .ring-text span{color:var(--volt)}
   .target-msg.near{color:var(--volt)}
-  .kcal-ring.near .ring-seg{filter:drop-shadow(0 0 6px rgba(212,242,90,.55))}
+  .kcal-ring.near .ring-seg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--volt) 55%,transparent))}
   .kcal-ring.hit{animation:ringHit .7s cubic-bezier(.2,.9,.3,1.3)}
   @keyframes ringHit{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
   @media (prefers-reduced-motion: reduce){.kcal-ring.hit{animation:none}.wform{transition:opacity .2s}}
@@ -755,7 +777,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .dial-hill{background:rgba(27,32,53,.72);border-color:rgba(255,255,255,.12);box-shadow:0 -10px 36px rgba(0,0,0,.45)}
   .dial-item .di-ic{background:rgba(255,255,255,.08);color:var(--text)}
   .dial-item.on .di-ic{background:var(--volt);color:var(--on-volt)}
-  .dial-item.current:not(.on) .di-ic{box-shadow:inset 0 0 0 2px rgba(212,242,90,.5)}
+  .dial-item.current:not(.on) .di-ic{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--volt) 50%,transparent)}
   .dial-label{color:var(--text)}
   .dial-knob{background:#1B2035;box-shadow:0 0 0 2.5px var(--volt),0 8px 22px rgba(0,0,0,.5)}
   /* 体重の入力：すりガラスは一時的な層だけ。数字を入れる場所なので背景は濃いめ */
@@ -769,21 +791,6 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .focus-chip small{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--on-volt);background:var(--volt);border-radius:6px;padding:2px 7px}
   .focus-chip b{flex:1;font-weight:700}
   .focus-chip.go::after{content:"";width:8px;height:8px;border-right:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);transform:rotate(-45deg)}
-  /* 休憩タイマー（セットを記録すると自動で開始。親指の届く下側） */
-  .rest-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:28;width:min(612px,calc(100% - 24px));
-    display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-radius:20px;background:#1B2035;border:1px solid #3A4266;box-shadow:0 12px 30px rgba(0,0,0,.5)}
-  .rest-bar[hidden]{display:none}
-  .rest-ring{position:relative;width:46px;height:46px;flex:0 0 auto}
-  .rest-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-  .rest-ring circle{fill:none;stroke-width:9}
-  .rest-ring .bg{stroke:#2C3352} .rest-ring .fg{stroke:var(--volt);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
-  .rest-time{flex:1;min-width:0;line-height:1.1}
-  .rest-time b{display:block;font-family:var(--f-num);font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
-  .rest-time > span{font-size:11px;color:var(--muted)}
-  .rest-bar button{min-width:48px;height:48px;border:0;border-radius:14px;background:var(--field);color:var(--text);font:inherit;font-size:14px;font-weight:700;padding:0 10px}
-  .rest-bar button.skip{background:var(--text);color:var(--on-volt)}
-  .rest-bar.done{border-color:var(--volt)}
-  body.rest-on{padding-bottom:calc(176px + env(safe-area-inset-bottom))}
   .autofilled{color:var(--volt)}
   /* 7セグメントの数字 */
   .seg7{display:inline-flex;align-items:flex-end;gap:.06em;line-height:1}
@@ -796,6 +803,11 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .brand-name{display:flex;align-items:center;gap:3px;font-size:21px;font-weight:800;letter-spacing:.03em;color:var(--text)}
   .brand-name .brand-z{width:30px;height:31px;color:var(--volt);flex:0 0 auto}
   .brand-name b{color:var(--volt);font-weight:800}
+  /* テーマカラーの見本（設定） */
+  .accent-swatches{display:flex;gap:12px;flex-wrap:wrap;padding:4px 0 8px}
+  .accent-sw{width:48px;height:48px;border-radius:50%;border:0;background:var(--c);position:relative;padding:0}
+  .accent-sw.on{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--c)}
+  .accent-sw.on::after{content:"";position:absolute;left:17px;top:13px;width:10px;height:18px;border-right:3px solid var(--on-volt);border-bottom:3px solid var(--on-volt);transform:rotate(45deg)}
   .ob-hero.brand-name{font-size:56px;gap:8px;color:var(--text);letter-spacing:.02em;margin-bottom:10px} .ob-hero.brand-name .brand-z{width:80px;height:83px}
 
   /* ===== チュートリアルの画面デモ（7秒でくり返すアニメーション） ===== */
@@ -858,7 +870,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .dm-train .ex i{width:9px;height:9px;border-radius:50%;background:#E5484D}
   .dm-train .ins{display:flex;gap:6px}
   .dm-train .ins .fld{flex:1;font-family:var(--f-num);font-size:16px;font-weight:600;padding-top:5px;animation:dAuto var(--d) infinite}
-  @keyframes dAuto{0%,4%{box-shadow:none;color:transparent}8%,100%{box-shadow:inset 0 0 0 1.5px rgba(212,242,90,.6);color:var(--text)}}
+  @keyframes dAuto{0%,4%{box-shadow:none;color:transparent}8%,100%{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--volt) 60%,transparent);color:var(--text)}}
   .dm-train .ins .vbtn{flex:1.2;padding:6px 0;animation:dPress2 var(--d) infinite}
   @keyframes dPress2{0%,18%{transform:none}20%{transform:scale(.94)}23%,100%{transform:none}}
   .dm-train .sets{position:absolute;left:14px;right:14px;top:122px;display:flex;flex-direction:column;gap:5px}
@@ -905,7 +917,6 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .pr-badge{flex:0 0 auto;font-family:var(--f-body);font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--on-volt);background:var(--volt);border-radius:6px;padding:2px 6px;line-height:1.3}
   .pv-sum .st-all{flex-basis:100%;font-size:12px}
   .fx{display:inline-block;width:.56em;text-align:center} .fx.c{width:.26em}
-  body.kb-open .rest-bar{bottom:calc(var(--kb) + 8px)}
 </style>
 </head>
 <body>
@@ -1314,6 +1325,11 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       <details class="panel fold" id="foldOther">
         <summary><h2 data-i18n="otherTitle">その他の設定</h2></summary>
       <details class="fold sub-fold">
+        <summary><h2 data-i18n="accentLabel">テーマカラー</h2></summary>
+        <div class="accent-swatches" id="accentPick" role="radiogroup" aria-label="テーマカラー" data-i18n-aria="accentLabel"></div>
+      </details>
+
+      <details class="fold sub-fold">
         <summary><h2 data-i18n="fbTitle">操作音とバイブ</h2></summary>
         <label class="check"><input type="checkbox" id="fbSound"> <span data-i18n="fbSound">画面を切り替えるときに「カチッ」と音を鳴らす</span></label>
         <label class="check"><input type="checkbox" id="fbVib"> <span data-i18n="fbVib">画面を切り替えるときに軽く振動する</span></label>
@@ -1405,7 +1421,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   <div class="sw-bubble" aria-hidden="true"></div>
   <div class="sw-inner">
     <div class="sw-top">
-      <span class="sw-title" data-i18n="stopwatch">ストップウォッチ</span>
+      <span class="sw-brand brand-name" aria-hidden="true"><svg class="brand-z" viewBox="0 0 62 64"><path d="M36 6 14 36h18l-6 22 22-30H30z" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>KILO<b>BOLT</b></span></span>
       <button type="button" class="sw-close" id="swClose" aria-label="閉じる" data-i18n-aria="close">×</button>
     </div>
     <div class="sw-face"><div class="sw seg7" id="swDisplay" role="timer"></div></div>
@@ -1501,14 +1517,6 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   </div>
 </div>
 
-<!-- 休憩タイマー（セットを記録すると自動で開始） -->
-<div class="rest-bar" id="restBar" role="timer" aria-live="off" hidden>
-  <div class="rest-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="restFg" cx="50" cy="50" r="44"/></svg></div>
-  <div class="rest-time"><b id="restNum"></b><span data-i18n="restLabel">休憩</span></div>
-  <button type="button" id="restMinus" aria-label="15秒へらす" data-i18n-aria="restMinusAria">−15</button>
-  <button type="button" id="restPlus" aria-label="15秒ふやす" data-i18n-aria="restPlusAria">＋15</button>
-  <button type="button" class="skip" id="restSkip" data-i18n="restSkip">スキップ</button>
-</div>
 
 <div class="onboard" id="onboard" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle">
   <div class="ob-inner">
@@ -1524,6 +1532,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 <div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastAct"></button></div>
 
 <!-- Chart.js（オフラインでも動くよう、ファイル内に埋め込み済み） -->
+<div id="kbSpacer" aria-hidden="true"></div>
 <script>/*! Chart.js v4.6.2 | MIT License | https://www.chartjs.org */
 /*!
  * Chart.js v4.6.2
@@ -1594,7 +1603,7 @@ const STATIC_EN = {
   result: 'Result', rBmrL: 'BMR', rTdeeL: 'Calories burned per day (TDEE)', rTargetL: 'Calorie target', clearTarget: 'Clear calorie target',
   noteHtml: 'These numbers are <b>estimates</b> from a formula. People vary a lot, so don’t use them for medical decisions such as treatment, medication or diet restrictions. If you have a health condition or want to lose a lot of weight, talk to a doctor or dietitian.',
   otherTitle: 'More settings', fbTitle: 'Sound and vibration',
-  fbSound: 'Play a click sound when switching screens', fbVib: 'Vibrate briefly when switching screens',
+  accentLabel: 'Accent color', fbSound: 'Play a click sound when switching screens', fbVib: 'Vibrate briefly when switching screens',
   language: 'Language', backupTitle: 'Backup and restore',
   backupInfoHtml: 'Your records are stored only in this phone’s browser. <b>They are lost if you change phones, clear browser data or delete the app.</b> Every so often, tap “Save backup” and keep the file <b>somewhere off your phone</b>, such as iCloud Drive or Google Drive. On a new phone, open the same URL and choose “Restore from file”.',
   exportShare: 'Save backup (share / to Drive)', exportDownload: 'Download as a file', exportCopy: 'Copy as text',
@@ -1677,7 +1686,7 @@ const STATIC_TH = {
   gCut: 'ลดน้ำหนัก', gContest: 'ปรับร่างเพื่อประกวด', gBulk: 'เพิ่มน้ำหนัก', goalWeightKg: 'น้ำหนักเป้าหมาย (kg)',
   contestHint: 'ตั้งวันแข่งได้ที่แท็บ "ประเมิน"', navTrain: 'เทรน', navEval: 'ประเมิน',
   swOpenAria: 'เปิดนาฬิกาจับเวลา', aiCamera: 'ถ่ายรูป', aiLibrary: 'คลังรูป', photoClearAria: 'เอารูปออก',
-  aiNameLabel: 'ชื่ออาหาร (ไม่บังคับ・ใส่แล้วแม่นยำขึ้น)', aiNamePh: 'ข้าวกะเพราไก่ไข่ดาว', fbTitle: 'เสียงและการสั่น', fbSound: 'มีเสียง "แกร๊ก" เมื่อสลับหน้า', fbVib: 'สั่นเบาๆ เมื่อสลับหน้า',
+  aiNameLabel: 'ชื่ออาหาร (ไม่บังคับ・ใส่แล้วแม่นยำขึ้น)', aiNamePh: 'ข้าวกะเพราไก่ไข่ดาว', accentLabel: 'สีธีม', fbTitle: 'เสียงและการสั่น', fbSound: 'มีเสียง "แกร๊ก" เมื่อสลับหน้า', fbVib: 'สั่นเบาๆ เมื่อสลับหน้า',
 };
 
 /* プログラムから出す文言（{名前} は差し込み） */
@@ -1773,7 +1782,7 @@ const MSG = {
     obNote: '計算式による推定の目安です。医療的な判断には使えません。入れた体重は今日の記録として保存します。', obSaved: '目標を保存しました',
     tDialT: '画面の切り替え', tDialP: '下の丸いボタンを左右にはじくと隣の画面へ。押したまま左右に動かすと、5つの画面から選べます。設定は右上の歯車です。', dFood: '鶏むね肉', dEx: 'ベンチプレス',
     tFoodT: '食事を記録する', tFoodP: '「＋ 食品を追加」から食品とカロリーを入れます。円は目標までの残りで、目標を超えた分は橙色で出ます。',
-    tTrainT: 'トレーニングを記録する', tTrainP: '種目を入れると前回の重量と回数が入ります。押すだけでセットを記録でき、休憩タイマーが自動で始まります。',
+    tTrainT: 'トレーニングを記録する', tTrainP: '種目を入れると前回の重量と回数が入ります。押すだけでセットを記録でき、上のタイマーが0から自動で動き出します。',
     tRecordT: 'レコードで振り返る', tRecordP: 'カレンダーで毎日のカロリーと鍛えた部位を振り返れます。下ではカロリーと部位ごとのボリュームの推移が見られます。',
     goalNotSet: '未設定', aiKeySet: 'キー設定済み', aiKeyNotSet: 'キー未設定', langName: '日本語',
     errLiftRange: '重量は0〜500kgで入力してください', kcalWord: 'カロリー', favEditLabel: '編集',
@@ -1951,7 +1960,7 @@ const MSG = {
     obNote: 'เป็นค่าประมาณจากสูตรคำนวณ ใช้ตัดสินใจทางการแพทย์ไม่ได้ น้ำหนักที่ใส่จะบันทึกเป็นข้อมูลของวันนี้', obSaved: 'บันทึกเป้าหมายแล้ว',
     tDialT: 'การสลับหน้า', tDialP: 'ปัดปุ่มกลมด้านล่างไปซ้ายหรือขวาเพื่อไปหน้าถัดไป กดค้างแล้วเลื่อนเพื่อเลือกจาก 5 หน้า ส่วนการตั้งค่าอยู่ที่รูปเฟืองมุมขวาบน', dFood: 'อกไก่', dEx: 'เบนช์เพรส',
     tFoodT: 'บันทึกอาหาร', tFoodP: 'แตะ “＋ เพิ่มอาหาร” แล้วใส่อาหารและแคลอรี วงกลมแสดงแคลอรีที่เหลือถึงเป้า ส่วนที่เกินจะแสดงเป็นสีส้ม',
-    tTrainT: 'บันทึกการเทรน', tTrainP: 'ใส่ชื่อท่าแล้วน้ำหนักและจำนวนครั้งของครั้งก่อนจะถูกใส่ให้ แตะครั้งเดียวเพื่อบันทึกเซ็ต แล้วตัวจับเวลาพักจะเริ่มเอง',
+    tTrainT: 'บันทึกการเทรน', tTrainP: 'ใส่ชื่อท่าแล้วน้ำหนักและจำนวนครั้งของครั้งก่อนจะถูกใส่ให้ แตะครั้งเดียวเพื่อบันทึกเซ็ต แล้วตัวจับเวลาด้านบนจะเริ่มนับจาก 0 เอง',
     tRecordT: 'ดูย้อนหลังในเรคคอร์ด', tRecordP: 'ดูแคลอรีและส่วนที่เทรนของแต่ละวันในปฏิทิน ด้านล่างแสดงแนวโน้มแคลอรีและวอลุ่มตามส่วนที่เทรน',
     goalNotSet: 'ยังไม่ตั้ง', aiKeySet: 'ตั้งค่า key แล้ว', aiKeyNotSet: 'ยังไม่ได้ตั้งค่า key', langName: 'ไทย',
     errLiftRange: 'ใส่น้ำหนักได้ 0–500 kg', kcalWord: 'แคลอรี', favEditLabel: 'แก้ไข',
@@ -2127,7 +2136,7 @@ const MSG = {
     obNote: 'This is an estimate from a formula, not medical advice. The weight you entered is saved as today’s record.', obSaved: 'Target saved',
     tDialT: 'Switching screens', tDialP: 'Flick the round button left or right to go to the next screen. Hold and slide to pick from all five. Settings are under the gear, top right.', dFood: 'Chicken breast', dEx: 'Bench press',
     tFoodT: 'Log your food', tFoodP: 'Tap “+ Add food” and enter the food and calories. The ring shows what’s left to your target; anything over shows in amber.',
-    tTrainT: 'Log your training', tTrainP: 'Enter an exercise and your last weight and reps fill in. One tap logs the set and starts your rest timer.',
+    tTrainT: 'Log your training', tTrainP: 'Enter an exercise and your last weight and reps fill in. One tap logs the set and restarts the timer at the top, so you can see how long you rest.',
     tRecordT: 'Look back in Record', tRecordP: 'The calendar shows each day’s calories and body parts. Below, see your calorie and volume trends.',
     goalNotSet: 'Not set', aiKeySet: 'Key saved', aiKeyNotSet: 'No key', langName: 'English',
     errLiftRange: 'Enter a weight between 0 and 500 kg', kcalWord: 'Calories', favEditLabel: 'Edit',
@@ -2565,6 +2574,16 @@ function spinDialTo(target, done) {
 
 /* 切り替え時の「カチッ」という音と軽い振動（設定でオン／オフ） */
 const FB_STORE = 'genryo-feedback';
+/* テーマカラー（押せるものの色）。端末ごとの好みなので、記録とは別に保存する。色名はどの言語でも英語 */
+const ACCENT_STORE = 'genryo-accent';
+const ACCENTS = [['Volt', '#D4F25A'], ['Lime', '#A8F25A'], ['Mint', '#5AF2B6'], ['Aqua', '#5ADCF2'], ['Lemon', '#F2E75A']];
+function accentColor() { try { const v = localStorage.getItem(ACCENT_STORE); return ACCENTS.some(a => a[1] === v) ? v : ACCENTS[0][1]; } catch (e) { return ACCENTS[0][1]; } }
+function applyAccent() { document.documentElement.style.setProperty('--volt', accentColor()); }
+function renderAccentPick() {
+  const cur = accentColor();
+  $('accentPick').innerHTML = ACCENTS.map(([n, c]) => `<button type="button" role="radio" aria-checked="${c === cur}" class="accent-sw${c === cur ? ' on' : ''}" data-c="${c}" aria-label="${n}" lang="en" style="--c:${c}"></button>`).join('');
+}
+applyAccent();
 let fb = (() => { try { return { sound: true, vib: true, ...JSON.parse(localStorage.getItem(FB_STORE) || '{}') }; } catch (e) { return { sound: true, vib: true }; } })();
 let audioCtx = null, clickBuf = null;
 /** 記録を追加・保存したときの手応え（カチッと短く強めに） */
@@ -2940,8 +2959,8 @@ function renderChart() {
   $('chartEmpty').style.display = data.some(v => v !== null) ? 'none' : '';
   const yr = weightAxisRange(data.filter(v => v !== null));
   const datasets = [{
-    label: t('weight'), data, borderColor: '#D4F25A', backgroundColor: '#D4F25A',
-    pointBackgroundColor: '#161C36', pointBorderColor: '#D4F25A', pointBorderWidth: 2,
+    label: t('weight'), data, borderColor: accentColor(), backgroundColor: accentColor(),
+    pointBackgroundColor: '#161C36', pointBorderColor: accentColor(), pointBorderWidth: 2,
     spanGaps: true, tension: 0.3, pointRadius: labels.length > 60 ? 1.5 : 3, pointHoverRadius: 6, borderWidth: 2.5,
   }];
   if (state.goalWeight !== null) datasets.push({ label: t('goalShort', { v: state.goalWeight.toFixed(1) }), data: labels.map(() => state.goalWeight), borderColor: 'rgba(255,255,255,.5)', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0 });
@@ -3714,59 +3733,80 @@ function updatePrevBox() {
   }
 }
 
-/* 休憩タイマー：長さは前回使った長さを覚える（最初は90秒） */
-const REST_KEY = 'genryo-rest';
-let rest = null, restIv = null;
-function restDefault() { try { const v = Number(localStorage.getItem(REST_KEY + '-len')); return v >= 15 && v <= 600 ? v : 90; } catch (e) { return 90; } }
-// キーボードが開いているあいだは、休憩タイマーをキーボードのすぐ上へ出す
-(function keepRestAboveKeyboard() {
-  const vv = window.visualViewport; if (!vv) return;
-  const upd = () => {
-    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-    document.body.classList.toggle('kb-open', kb > 120);
-    document.documentElement.style.setProperty('--kb', kb + 'px');
-  };
-  vv.addEventListener('resize', upd); vv.addEventListener('scroll', upd); upd();
-})();
-function startRest() {
-  rest = { end: Date.now() + restDefault() * 1000, total: restDefault() };
-  try { localStorage.setItem(REST_KEY, JSON.stringify(rest)); } catch (e) {}
-  showRest();
+/* ===== 入力欄をキーボードに隠さない =====
+   キーボードが出てから動かすと、出てくる途中で一瞬かぶる。
+   そこで欄に触れた時点で、キーボードが出ても見える高さまで先に上げておく。
+   キーボードの高さは一度出たときの実測を覚えて使い、初回だけ画面の48%と見積もる。
+   ブラウザではキーボードが画面に重なり、Androidアプリでは画面そのものが縮むので、両方を見る */
+const KB_STORE = 'genryo-kb-h';
+const COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); // 指で触る端末だけ先回りする
+let kbSeen = (() => { try { return +localStorage.getItem(KB_STORE) || 0; } catch (e) { return 0; } })();
+let fullH = window.innerHeight, kbWait = null, kbExpect = false;
+const isTextField = (el) => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|file|range|button|submit|color|date)$/.test(el.type)));
+/** いま実際に出ているキーボードの高さ */
+function kbNow() {
+  const vv = window.visualViewport;
+  const overlay = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0; // ブラウザ：画面に重なっているぶん
+  const shrink = Math.max(0, fullH - window.innerHeight);                              // アプリ：画面が縮んだぶん
+  return { overlay, shrink, open: overlay > 120 || shrink > 120 };
 }
-function showRest() {
-  if (!rest) return;
-  $('restBar').hidden = false; $('restBar').classList.remove('done'); document.body.classList.add('rest-on');
-  clearInterval(restIv); restIv = setInterval(tickRest, 250); tickRest();
+/** 画面の下から、キーボードで隠れている（これから隠れる見込みの）高さ */
+function kbCover() {
+  const k = kbNow();
+  if (k.open) return k.overlay;
+  return kbExpect ? (kbSeen || Math.round(fullH * 0.48)) : 0;
 }
-function stopRest(done) {
-  clearInterval(restIv); restIv = null; rest = null;
-  try { localStorage.removeItem(REST_KEY); } catch (e) {}
-  if (done) {
-    $('restBar').classList.add('done'); setFixed($('restNum'), '0:00');
-    try { if (fb.vib && navigator.vibrate) navigator.vibrate([90, 70, 90]); } catch (e) {}
-    toast(t('restDone'));
-    setTimeout(() => { if (!rest) { $('restBar').hidden = true; document.body.classList.remove('rest-on'); } }, 1600);
-  } else { $('restBar').hidden = true; document.body.classList.remove('rest-on'); }
+function syncKeyboard() {
+  const k = kbNow();
+  if (!k.open && window.innerHeight > fullH) fullH = window.innerHeight; // 画面の回転など
+  if (k.open) {
+    kbExpect = false; clearTimeout(kbWait);
+    const h = Math.round(k.overlay > 120 ? k.overlay : k.shrink);
+    if (Math.abs(h - kbSeen) > 8) { kbSeen = h; try { localStorage.setItem(KB_STORE, String(h)); } catch (e) {} }
+  }
+  document.body.classList.toggle('kb-open', k.open);
+  document.documentElement.style.setProperty('--kb', k.overlay + 'px');
+  document.documentElement.style.setProperty('--kbpad', kbCover() + 'px'); // シートはこのぶんだけ上に寄せる
+  liftField();
 }
-function tickRest() {
-  if (!rest) return;
-  const left = Math.max(0, Math.ceil((rest.end - Date.now()) / 1000));
-  setFixed($('restNum'), `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`);
-  const C = 2 * Math.PI * 44;
-  $('restFg').style.strokeDasharray = `${C}`;
-  $('restFg').style.strokeDashoffset = String(C * (1 - left / Math.max(1, rest.total)));
-  if (left <= 0) stopRest(true);
+/** 欄を囲んでいる、自分でスクロールする箱（シートの中身など）。なければ null＝画面全体 */
+function scrollBox(el) {
+  for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+    const o = getComputedStyle(n).overflowY;
+    if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n;
+  }
+  return null;
 }
-function adjustRest(sec) {
-  if (!rest) return;
-  rest.end += sec * 1000; rest.total = Math.max(15, rest.total + sec); tick();
-  try { localStorage.setItem(REST_KEY, JSON.stringify(rest)); localStorage.setItem(REST_KEY + '-len', String(Math.min(600, rest.total))); } catch (e) {}
-  tickRest();
+/** 入力中の欄を、キーボードにもヘッダーにも隠れない位置へ動かす（動きは一瞬。途中でかぶらないことを優先） */
+function liftField() {
+  const el = document.activeElement;
+  if (!isTextField(el)) return;
+  const r = el.getBoundingClientRect();
+  if (!r.height) return;
+  const box = scrollBox(el);
+  const limit = window.innerHeight - kbCover() - 14;                  // 欄の下端はここより上に
+  const topLimit = (box ? Math.max(0, box.getBoundingClientRect().top) : 0) + 64; // 欄の上端はここより下に
+  let dy = 0;
+  if (r.bottom > limit) dy = Math.min(r.bottom - limit, Math.max(0, r.top - topLimit));
+  else if (r.top < topLimit) dy = r.top - topLimit;
+  if (Math.abs(dy) < 1) return;
+  if (box) box.scrollTop += dy; else window.scrollBy({ top: dy, behavior: 'instant' });
 }
-$('restMinus').addEventListener('click', () => adjustRest(-15));
-$('restPlus').addEventListener('click', () => adjustRest(15));
-$('restSkip').addEventListener('click', () => { tick(); stopRest(false); });
-try { const r = JSON.parse(localStorage.getItem(REST_KEY) || 'null'); if (r && r.end > Date.now()) { rest = r; showRest(); } } catch (e) {}
+document.addEventListener('focusin', (e) => {
+  if (!isTextField(e.target)) return;
+  document.body.classList.add('typing'); // 下に余白を足して、短いページでも上げられるようにする
+  // 欄に触れているあいだは「キーボードが出る」前提で場所を空けておく（出たのを確認できたら実測に切り替わる）
+  if (COARSE && !kbNow().open) kbExpect = true;
+  syncKeyboard();
+  setTimeout(liftField, 120); setTimeout(liftField, 420); // 中身の描き直しで位置がずれた場合の保険
+});
+document.addEventListener('focusout', () => setTimeout(() => {
+  if (isTextField(document.activeElement)) return;
+  document.body.classList.remove('typing'); kbExpect = false; clearTimeout(kbWait); syncKeyboard();
+}, 80));
+if (window.visualViewport) { visualViewport.addEventListener('resize', syncKeyboard); visualViewport.addEventListener('scroll', syncKeyboard); }
+window.addEventListener('resize', syncKeyboard);
+syncKeyboard();
 
 function renderTraining() {
   const today = todayStr();
@@ -3949,10 +3989,10 @@ function addSet() {
   saveState();
   renderTraining();
   haptic(); btnSuccess($('trAddSet'));
-  startRest();
+  swAutoStart();
   flashRow($('trList').querySelector(`li[data-id="${newId}"]`), isPR ? '' : t('setAdded', { ex, w: fmtNum(w), r }));
   if (isPR) { toast(t('prToast', { v: fmtNum(round1(newE1)), d: fmtNum(round1(newE1 - priorBest)) })); if (navigator.vibrate) try { navigator.vibrate([40, 60, 40]); } catch (e) {} }
-  // キーボードを閉じて休憩タイマーを見せる（重量・回数は入ったままなので、次のセットはそのまま押せる）
+  // キーボードを閉じて上のタイマーを見せる（重量・回数は入ったままなので、次のセットはそのまま押せる）
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
 function addCardio() {
@@ -4054,7 +4094,7 @@ function openStopwatch() {
   try { history.pushState({ overlay: 'sw' }, ''); } catch (e) {}
   keepAwake(true);
   setBubble(r);
-  el.classList.remove('show'); el.hidden = false;
+  el.classList.remove('show', 'closing'); el.hidden = false;
   void el.offsetWidth; // 縮んだ状態を一度確定させてから広げる（いきなり全面が映らないように）
   requestAnimationFrame(() => el.classList.add('show'));
   setTimeout(() => $('swStart').focus({ preventScroll: true }), 300);
@@ -4073,15 +4113,17 @@ function setBubble(r) {
   const d = 2 * Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, H - y))) + 4;
   el.style.setProperty('--ox', `${x}px`); el.style.setProperty('--oy', `${y}px`);
   el.style.setProperty('--d', `${d}px`); el.style.setProperty('--s0', String(Math.max(0.001, r.width / d)));
+  // 数字が丸ボタンの位置から出入りするように、画面中央からのずれを渡す
+  el.style.setProperty('--fx', `${Math.round(x - W / 2)}px`); el.style.setProperty('--fy', `${Math.round(y - H / 2)}px`);
 }
 function hideStopwatch(after) {
   const el = $('swFull');
   if (el.hidden) { if (after) after(); return; }
   setBubble($('swOpen').getBoundingClientRect());
   keepAwake(false);
-  el.classList.remove('show');
-  const done = () => { el.hidden = true; if (after) after(); };
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 380);
+  el.classList.add('closing'); el.classList.remove('show');
+  const done = () => { el.hidden = true; el.classList.remove('closing'); if (after) after(); };
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 520);
 }
 window.addEventListener('popstate', () => {
   if (!$('swFull').hidden) { const a = swAfter; swAfter = null; hideStopwatch(a); }
@@ -4117,9 +4159,23 @@ $('swOpen').addEventListener('click', () => {
     swStartStop(); toast(sw.start ? t('swStarted') : t('swStopped'));
   }, 300);
 });
-/* 全画面のあいだは画面を消さない（対応する端末・ブラウザのみ） */
-let wakeLock = null;
-async function keepAwake(on) {
+/* タイマーが動いているあいだと全画面のあいだは、画面を消さない。
+   止め忘れで電池を使い切らないよう、動かしてから15分たったら元に戻す */
+const AWAKE_MAX_MS = 15 * 60 * 1000;
+let wakeLock = null, awakeTimer = null, nativeAwake = false, fullAwake = false;
+function keepAwake(on) { fullAwake = on; syncAwake(); }
+async function syncAwake() {
+  const running = !!sw.start && Date.now() - sw.start < AWAKE_MAX_MS;
+  const on = (fullAwake || running) && document.visibilityState === 'visible';
+  clearTimeout(awakeTimer);
+  if (running && !fullAwake) awakeTimer = setTimeout(syncAwake, AWAKE_MAX_MS - (Date.now() - sw.start) + 500);
+  const P = nativePlugins();
+  if (P && P.KeepAwake) { // Androidアプリ：端末側の機能で画面を保つ
+    if (on === nativeAwake) return;
+    nativeAwake = on;
+    try { await (on ? P.KeepAwake.keepAwake() : P.KeepAwake.allowSleep()); } catch (e) {}
+    return;
+  }
   try {
     if (on) {
       if (!('wakeLock' in navigator) || wakeLock) return;
@@ -4128,11 +4184,13 @@ async function keepAwake(on) {
     } else if (wakeLock) { const w = wakeLock; wakeLock = null; await w.release(); }
   } catch (e) { wakeLock = null; }
 }
-// アプリに戻ってきたとき、全画面のままなら取り直す（画面を離れると自動で解除されるため）
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('swFull').hidden) keepAwake(true); });
+// アプリに戻ってきたときに取り直す（画面を離れると自動で解除されるため）
+document.addEventListener('visibilitychange', syncAwake);
+/** セットを記録したら、上のタイマーを0から自動で動かす（休憩の長さがそのまま見える） */
+function swAutoStart() { sw = { acc: 0, start: Date.now() }; swSave(); swTick(); }
 $('swClose').addEventListener('click', () => closeStopwatch());
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('swFull').hidden) closeStopwatch(); });
-function swTick() { clearInterval(swTimer); if (sw.start) swTimer = setInterval(renderSw, 100); renderSw(); }
+function swTick() { clearInterval(swTimer); if (sw.start) swTimer = setInterval(renderSw, 100); renderSw(); syncAwake(); }
 function swStartStop() {
   if (sw.start) { sw.acc += Date.now() - sw.start; sw.start = null; } else sw.start = Date.now();
   swSave(); swTick();
@@ -4193,7 +4251,7 @@ const PV_WEEKS = 12;
 function renderPartVolume() {
   const strengthParts = PARTS.filter(p => p.key !== 'cardio');
   $('pvPicker').innerHTML = [{ key: 'all' }, ...strengthParts].map(p => {
-    const on = pvPart === p.key, color = p.key === 'all' ? '#D4F25A' : p.color;
+    const on = pvPart === p.key, color = p.key === 'all' ? accentColor() : p.color;
     return `<button type="button" class="part single${on ? ' on' : ''}" data-part="${p.key}" style="--pc:${color}" aria-pressed="${on}">${esc(p.key === 'all' ? t('pvAll') : PART[p.key].label)}</button>`;
   }).join('');
   // 今日を最後の日とする7日ごとの区切り
@@ -4528,7 +4586,13 @@ function renderSettings() {
   $('langSummary').textContent = t('langName');
   $('aiSummary').textContent = aiConf.key ? t('aiKeySet') : t('aiKeyNotSet');
   $('fbSound').checked = fb.sound; $('fbVib').checked = fb.vib;
+  renderAccentPick();
 }
+$('accentPick').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  try { localStorage.setItem(ACCENT_STORE, b.dataset.c); } catch (e2) {}
+  applyAccent(); renderAll(); haptic();
+});
 ['fbSound', 'fbVib'].forEach(id => $(id).addEventListener('change', () => {
   fb = { sound: $('fbSound').checked, vib: $('fbVib').checked };
   try { localStorage.setItem(FB_STORE, JSON.stringify(fb)); } catch (e) {}
@@ -4654,7 +4718,7 @@ function obDemo(step) {
     return `<div class="demo dm-train" aria-hidden="true">
       <div class="card"><div class="ex"><i></i>${esc(t('dEx'))}</div><div class="ins"><div class="fld">80 kg</div><div class="fld">8</div><div class="vbtn">${esc(sTxt('addSetShort'))}</div></div></div>
       <div class="sets"><div class="row new"><span class="k">3</span><span>80 kg × 8</span></div><div class="row"><span class="k">2</span><span>80 kg × 8</span></div><div class="row"><span class="k">1</span><span>80 kg × 10</span></div></div>
-      <div class="rest"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="9.5" fill="none" stroke="var(--field)" stroke-width="4"/><circle class="rp" cx="18" cy="18" r="9.5" fill="none" stroke="var(--volt)" stroke-width="4" stroke-dasharray="60 60" stroke-linecap="round"/></svg><div class="t"><b>1:30</b><b>1:12</b><b>0:54</b></div><span>${esc(sTxt('restLabel'))}</span></div>${fg}</div>`;
+      <div class="rest"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="9.5" fill="none" stroke="var(--field)" stroke-width="4"/><circle class="rp" cx="18" cy="18" r="9.5" fill="none" stroke="var(--volt)" stroke-width="4" stroke-dasharray="60 60" stroke-linecap="round"/></svg><div class="t"><b>0:12</b><b>0:30</b><b>0:48</b></div><span>${esc(sTxt('restLabel'))}</span></div>${fg}</div>`;
   }
   if (step === 'tRecord') {
     const cols = ['#E5484D', '#2FA36B', '#D9A400', '#3E6BE8', '', '#D6409F', ''];
@@ -4793,8 +4857,36 @@ function backupJSON() {
   return JSON.stringify({ app: 'burn', exportedAt: state.lastBackupAt, ...state }, null, 2);
 }
 function afterBackup() { renderBackupInfo(); toast(t('backedUp')); }
+/** Androidアプリ（Capacitor）の中で動いているときだけ、端末側の機能（プラグイン）を返す。ブラウザでは null */
+function nativePlugins() {
+  const c = window.Capacitor;
+  return c && typeof c.isNativePlatform === 'function' && c.isNativePlatform() && c.Plugins ? c.Plugins : null;
+}
+/* Androidアプリ：端末の「戻る」操作（画面端のスワイプ・戻るボタン）。
+   全画面タイマーやシートが開いていれば、それを閉じて前の画面に戻す。
+   何も開いていなければアプリを裏に回す（終了はしないので、タイマーや入力途中の内容は残る） */
+(function handleNativeBack() {
+  const P = nativePlugins();
+  if (!P || !P.App) return;
+  P.App.addListener('backButton', () => {
+    if (history.state && history.state.overlay) { history.back(); return; } // popstate 側の処理が実際に閉じる
+    P.App.minimizeApp();
+  });
+})();
+/** Androidアプリ内のバックアップ：ファイルを一時保存して共有シートを開く（アプリ内ではブラウザのダウンロードや共有が使えないため） */
+async function exportNative(json) {
+  const P = nativePlugins();
+  try {
+    const res = await P.Filesystem.writeFile({ path: backupFileName(), data: json, directory: 'CACHE', encoding: 'utf8' });
+    await P.Share.share({ title: t('shareTitle'), files: [res.uri] });
+    afterBackup();
+  } catch (e) {
+    if (!/cancel/i.test(String((e && e.message) || e))) toast(t('shareFail'), { error: true });
+  }
+}
 async function exportShare() {
   const json = backupJSON();
+  if (nativePlugins()) return exportNative(json);
   const file = new File([json], backupFileName(), { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: t('shareTitle') }); afterBackup(); }
@@ -4803,6 +4895,7 @@ async function exportShare() {
 }
 function exportDownload(json) {
   json = typeof json === 'string' ? json : backupJSON();
+  if (nativePlugins()) return exportNative(json);
   const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = backupFileName();
   document.body.appendChild(a); a.click(); a.remove();
