@@ -413,6 +413,44 @@ def message_keys_exist_in_all_languages(b, errs):
     assert all(len(v) == 0 for v in miss.values()), miss
 
 @test
+def google_backup_is_only_offered_inside_the_android_app(b, errs):
+    # Web 版：Google の入口は出さない
+    pg = open_app(b, state=None, errs=errs)
+    assert pg.is_visible('#obRestoreFile') and pg.locator('#obRestoreGoogle').count() == 0
+    pg.close()
+    pg = open_app(b, errs=errs); pg.evaluate("renderSettings()")
+    assert pg.evaluate("$('gdBox').hidden") is True
+    # アプリ内（プラグインあり）を模して：バックアップ → 復元が Drive のアプリ専用フォルダを通ること
+    pg.evaluate(r"""() => {
+      const drive = { file: null, calls: [] }; window.__drive = drive;
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { SocialLogin: {
+        initialize: async (o) => { drive.init = o; },
+        login: async (o) => { drive.login = o; return { result: { accessToken: { token: 'tok' }, profile: { email: 'me@example.com' } } }; },
+        logout: async () => {} } } };
+      window.fetch = async (url, opt = {}) => {
+        drive.calls.push([opt.method || 'GET', String(url), (opt.headers || {}).Authorization]);
+        const ok = (body) => ({ ok: true, status: 200, json: async () => body, text: async () => body });
+        if (/upload\/drive/.test(url)) { drive.file = opt.method === 'PATCH' ? opt.body : opt.body.split('\r\n\r\n')[2].split('\r\n--')[0]; return ok({ id: 'f1' }); }
+        if (/alt=media/.test(url)) return ok(drive.file);
+        return ok({ files: drive.file ? [{ id: 'f1', modifiedTime: '2026-01-01T00:00:00Z' }] : [] });
+      };
+    }""")
+    pg.evaluate("state.weights[todayStr()]=81.2; saveState(); renderSettings()")
+    assert pg.evaluate("$('gdBox').hidden") is False
+    pg.evaluate("gdBackup()"); pg.wait_for_function("window.__drive.file && !gdBusy")
+    d = pg.evaluate("window.__drive")
+    assert d['init']['google']['webClientId'].endswith('.apps.googleusercontent.com')
+    assert d['login']['options']['scopes'] == ['https://www.googleapis.com/auth/drive.appdata']
+    assert all(c[2] == 'Bearer tok' for c in d['calls']) and 'appDataFolder' in d['calls'][0][1]
+    assert '81.2' in d['file'] and isinstance(json.loads(d['file']), dict)
+    assert 'me@example.com' in pg.inner_text('#gdStatus') and pg.evaluate("!$('gdUnlink').hidden")
+    pg.evaluate("gdBackup()"); pg.wait_for_function("window.__drive.calls.some(c => c[0] === 'PATCH') && !gdBusy")
+    pg.on('dialog', lambda dlg: dlg.accept())
+    pg.evaluate("state.weights[todayStr()]=99; saveState(); gdRestore()")
+    pg.wait_for_function("state.weights[todayStr()] === 81.2")
+    pg.close()
+
+@test
 def backup_roundtrip_keeps_data(b, errs):
     pg = open_app(b, errs=errs)
     pg.evaluate("addFoodItem({name:'x', kcal:100, cat:'m1', p:10})")
