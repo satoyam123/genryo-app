@@ -690,6 +690,31 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .sw-fab.reset{animation:swReset .45s ease-out}
   @keyframes swReset{0%{transform:rotate(0)}40%{transform:rotate(-25deg) scale(.94)}100%{transform:rotate(0)}}
   #pvPicker{margin-top:2px}
+  /* 週間レビュー */
+  .rv-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .rv-title{text-align:center;min-width:0}
+  .rv-head h2{margin:0}
+  .rv-range{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .rv-nav{flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:var(--field);border:0;color:var(--text);font-size:22px;line-height:1;padding:0 0 3px}
+  .rv-nav:disabled{opacity:.3}
+  .rv-sec{margin-top:18px}
+  .rv-sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
+  .rv-sec-h h3{margin:0;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+  .rv-chip{flex:0 0 auto;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+  .rv-chip.ok{color:var(--ok)} .rv-chip.warn{color:var(--warn)} .rv-chip.bad{color:var(--danger)} .rv-chip.na{color:var(--muted)}
+  .rv-big{font-family:var(--f-num);font-size:36px;font-weight:600;line-height:1.1;margin-top:4px;color:var(--text)}
+  .rv-big small{font-size:14px;color:var(--muted);margin-left:3px;font-weight:500}
+  .rv-big.na{font-family:inherit;font-size:15px;font-weight:600;color:var(--muted);padding:8px 0 2px}
+  .rv-sec .stat-list{margin-top:8px}
+  .rv-sec .stat-row b{font-variant-numeric:tabular-nums}
+  .rv-lift{flex-direction:column;align-items:stretch!important;gap:3px!important}
+  .rv-lift-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .rv-lift-top b{text-align:left!important;font-size:14.5px!important}
+  .rv-lift small{color:var(--muted);font-size:12.5px;line-height:1.5}
+  .rv-list{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+  .rv-list li{background:var(--field);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}
+  .rv-list.wins li{border-left:3px solid var(--ok);border-radius:4px 12px 12px 4px}
+  .rv-note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6}
   .pv-sum{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 4px;font-size:12.5px;color:var(--muted)}
   .pv-sum b{font-family:var(--f-num);font-size:24px;font-weight:600;color:var(--text)}
   .pv-sum b small{font-size:12px;color:var(--muted);margin-left:2px;font-weight:500}
@@ -1201,8 +1226,12 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       </div>
 
       <div class="panel">
-        <h2 data-i18n="weekStats">直近7日のまとめ</h2>
-        <div class="stat-list" id="statList"></div>
+        <div class="rv-head">
+          <button type="button" class="rv-nav" id="rvPrev">‹</button>
+          <div class="rv-title"><h2 id="rvTitle"></h2><div class="rv-range" id="rvRange"></div></div>
+          <button type="button" class="rv-nav" id="rvNext">›</button>
+        </div>
+        <div id="rvBody"></div>
       </div>
 
       <!-- 記録（摂取カロリーと体重の変化）から計算した、1日の消費カロリーの推定 -->
@@ -1733,6 +1762,21 @@ const MSG = {
     contestNone: '設定の「目的と目標体重」で完了予定日を入れると、ここに残り日数が出ます（タップで開く）',
     contestSub: '{d}／目標まで {kg}kg・必要ペース 週{pace}kg', contestSubNoGoal: '{d}／設定タブで目標体重を決めると、必要なペースが出ます',
     errContestPast: '今日以降の日付を選んでください', contestSet: '日程を設定しました', contestCleared: '日程を解除しました',
+    rvTitle: '週間レビュー', rvThisWeek: '今週（進行中）', rvPrev: '前の週', rvNext: '次の週', rvBody: '身体', rvFood: '栄養', rvTrain: 'トレーニング',
+    rvWins: '今週の成果', rvNextUp: '改善できる点', rvTrust: 'データの信頼度', rvNoData: 'データ不足', rvAvgW: '平均体重', rvVsPrev: '前週比', rvVsPrevV: '{d} kg（{p}%）',
+    rvWDays: '体重の測定日数', rvDaysV: '{n} / {m}日', rvDaysOnly: '{n}日', rvPaceOk: '適正ペース', rvPaceFast: '速すぎ', rvPaceSlow: '遅い',
+    rvAvgK: '平均摂取カロリー', rvVsTarget: '目標との差', rvKcalV: '{d} kcal（目標 {t}）', rvInRange: '目標範囲内の日数', rvProtein: 'たんぱく質', rvProteinV: '{g} g（{k} g/kg）', rvProteinOnly: '{g} g',
+    rvFatCarb: '脂質・炭水化物', rvFatCarbV: 'F {f} g・C {c} g', rvBalance: '収支（推定値）', rvBalanceV: '{d} kcal / 日', rvFDays: '食事の記録日数',
+    rvTrDays: '実施日数', rvSets: '部位別セット数', rvStrength: '筋力（参考値）', rvStrHold: '維持', rvStrSlight: 'やや低下', rvStrDown: '低下', rvStrUp: '向上',
+    rvLiftV: '推定1RM {v} kg（直近3週比 {p}%）', rvLiftOnly: '推定1RM {v} kg', rvSameW: '{w} kg：{a}回 → {b}回',
+    rvE1rmHelp: '推定1RM＝1回だけ挙げられる重さの目安。重量と回数から計算しています。',
+    rvWinHold: '主要種目の筋力を維持（{p}%）', rvWinPace: '体重は適正なペース（{p}% / 週）', rvWinRange: 'カロリーが目標範囲内：{n}日', rvWinProtein: 'たんぱく質 {k} g/kg を確保',
+    rvWinTrain: 'トレーニング {n}日', rvWinPR: '自己ベスト更新 {n}件', rvWinNone: '記録がたまると、ここに成果が出ます',
+    rvTipFastStr: 'ペースが速く（{p}% / 週）、筋力も下がり気味（{s}%）。1日100〜200kcal増やす', rvTipFast: 'ペースが速い（{p}% / 週）。1日100kcal増やす', rvTipFastBulk: '増えるペースが速い（{p}% / 週）。1日100kcal減らす',
+    rvTipStr: '筋力が下がっている（{s}%）。睡眠とたんぱく質を確認し、続くなら維持カロリーの期間を検討', rvTipProtein: 'たんぱく質が少なめ（{k} g/kg）。{m} g/kg以上を目安に',
+    rvTipSlow: 'ペースが遅い（{p}% / 週）。1日100kcal減らす', rvTipSlowBulk: '増えるペースが遅い（{p}% / 週）。1日100kcal増やす',
+    rvTipLogFood: '食事の記録が{n}日。5日以上あると平均が安定します', rvTipLogWeight: '体重の記録が{n}日。3日以上で平均を出せます', rvTipKeep: 'この調子で続けましょう', rvTipWait: 'ペースと筋力の判定は、週が終わってから出します',
+    rvNote: '判定は記録から計算した参考値です。体重・食事・トレーニングを並べて見るためのもので、原因を示すものではありません。', avg7: '7日平均',
     sWeight: '体重（7日平均）', sKcal: '摂取カロリー（前日までの7日平均）', sProtein: 'たんぱく質（前日までの7日平均）', sTrain: 'トレーニング', sCardio: '有酸素',
     vWeight: '{a}kg（前の7日比 {d}kg）', vWeightOnly: '{a}kg', vKcal: '{a} kcal（目標 {t}）', vKcalOnly: '{a} kcal',
     vProtein: '{a} g（目標 {t} g）', vProteinOnly: '{a} g', vTrain: '{n}日・ボリューム {v}kg', vCardio: '{m}分', noData: '記録なし',
@@ -1912,6 +1956,21 @@ const MSG = {
     contestNone: 'ใส่วันที่ตั้งเป้าใน "เป้าหมายและน้ำหนักเป้าหมาย" ในหน้าตั้งค่า แล้วจำนวนวันที่เหลือจะแสดงที่นี่ (แตะเพื่อเปิด)',
     contestSub: '{d} / เหลือ {kg} kg ถึงเป้าหมาย・ต้องเปลี่ยนสัปดาห์ละ {pace} kg', contestSubNoGoal: '{d} / ตั้งน้ำหนักเป้าหมายในแท็บตั้งค่า แล้วจะแสดงอัตราที่ต้องเปลี่ยน',
     errContestPast: 'กรุณาเลือกวันนี้หรือหลังจากนี้', contestSet: 'ตั้งวันที่แล้ว', contestCleared: 'ยกเลิกวันที่แล้ว',
+    rvTitle: 'รีวิวรายสัปดาห์', rvThisWeek: 'สัปดาห์นี้ (กำลังดำเนินอยู่)', rvPrev: 'สัปดาห์ก่อน', rvNext: 'สัปดาห์ถัดไป', rvBody: 'ร่างกาย', rvFood: 'โภชนาการ', rvTrain: 'การฝึก',
+    rvWins: 'ผลงานสัปดาห์นี้', rvNextUp: 'จุดที่ปรับได้', rvTrust: 'ความน่าเชื่อถือของข้อมูล', rvNoData: 'ข้อมูลไม่พอ', rvAvgW: 'น้ำหนักเฉลี่ย', rvVsPrev: 'เทียบสัปดาห์ก่อน', rvVsPrevV: '{d} kg ({p}%)',
+    rvWDays: 'วันที่ชั่งน้ำหนัก', rvDaysV: '{n} จาก {m} วัน', rvDaysOnly: '{n} วัน', rvPaceOk: 'ตามแผน', rvPaceFast: 'เร็วเกินไป', rvPaceSlow: 'ช้าเกินไป',
+    rvAvgK: 'แคลอรีเฉลี่ย', rvVsTarget: 'เทียบเป้าหมาย', rvKcalV: '{d} kcal (เป้าหมาย {t})', rvInRange: 'วันที่อยู่ในช่วงเป้าหมาย', rvProtein: 'โปรตีน', rvProteinV: '{g} g ({k} g/kg)', rvProteinOnly: '{g} g',
+    rvFatCarb: 'ไขมัน · คาร์บ', rvFatCarbV: 'F {f} g · C {c} g', rvBalance: 'สมดุลพลังงาน (ค่าประมาณ)', rvBalanceV: '{d} kcal / วัน', rvFDays: 'วันที่บันทึกอาหาร',
+    rvTrDays: 'วันที่ฝึก', rvSets: 'จำนวนเซ็ตตามส่วน', rvStrength: 'ความแข็งแรง (ค่าอ้างอิง)', rvStrHold: 'คงที่', rvStrSlight: 'ลดลงเล็กน้อย', rvStrDown: 'ลดลง', rvStrUp: 'เพิ่มขึ้น',
+    rvLiftV: '1RM โดยประมาณ {v} kg ({p}% เทียบ 3 สัปดาห์ก่อน)', rvLiftOnly: '1RM โดยประมาณ {v} kg', rvSameW: '{w} kg: {a} → {b} ครั้ง',
+    rvE1rmHelp: '1RM โดยประมาณ คือน้ำหนักสูงสุดที่คาดว่ายกได้ 1 ครั้ง คำนวณจากน้ำหนักและจำนวนครั้ง',
+    rvWinHold: 'รักษาความแข็งแรงของท่าหลักได้ ({p}%)', rvWinPace: 'น้ำหนักเปลี่ยนในอัตราที่เหมาะสม ({p}% / สัปดาห์)', rvWinRange: 'แคลอรีอยู่ในช่วงเป้าหมาย {n} วัน', rvWinProtein: 'โปรตีน {k} g/kg',
+    rvWinTrain: 'ฝึก {n} วัน', rvWinPR: 'ทำสถิติใหม่ {n} ครั้ง', rvWinNone: 'เมื่อมีข้อมูลมากขึ้น ผลงานจะแสดงที่นี่',
+    rvTipFastStr: 'ลดเร็ว ({p}% / สัปดาห์) และความแข็งแรงเริ่มลด ({s}%) เพิ่มวันละ 100–200 kcal', rvTipFast: 'ลดเร็ว ({p}% / สัปดาห์) เพิ่มวันละ 100 kcal', rvTipFastBulk: 'เพิ่มเร็ว ({p}% / สัปดาห์) ลดวันละ 100 kcal',
+    rvTipStr: 'ความแข็งแรงลดลง ({s}%) ตรวจสอบการนอนและโปรตีน หากยังลดต่อ ลองกินระดับคงน้ำหนักสักช่วง', rvTipProtein: 'โปรตีนค่อนข้างน้อย ({k} g/kg) ตั้งเป้า {m} g/kg ขึ้นไป',
+    rvTipSlow: 'ลดช้า ({p}% / สัปดาห์) ลดวันละ 100 kcal', rvTipSlowBulk: 'เพิ่มช้า ({p}% / สัปดาห์) เพิ่มวันละ 100 kcal',
+    rvTipLogFood: 'บันทึกอาหาร {n} วัน หากมี 5 วันขึ้นไป ค่าเฉลี่ยจะแม่นยำขึ้น', rvTipLogWeight: 'ชั่งน้ำหนัก {n} วัน ต้องมี 3 วันขึ้นไปจึงคำนวณค่าเฉลี่ยได้', rvTipKeep: 'ทำต่อไปแบบนี้', rvTipWait: 'ผลประเมินอัตราและความแข็งแรงจะแสดงเมื่อจบสัปดาห์',
+    rvNote: 'ผลประเมินเป็นค่าอ้างอิงที่คำนวณจากข้อมูลที่บันทึก ใช้ดูน้ำหนัก อาหาร และการฝึกคู่กัน ไม่ได้บ่งบอกสาเหตุ', avg7: 'เฉลี่ย 7 วัน',
     sWeight: 'น้ำหนัก (เฉลี่ย 7 วัน)', sKcal: 'แคลอรี (เฉลี่ย 7 วันถึงเมื่อวาน)', sProtein: 'โปรตีน (เฉลี่ย 7 วันถึงเมื่อวาน)', sTrain: 'การเทรน', sCardio: 'คาร์ดิโอ',
     vWeight: '{a} kg (เทียบ 7 วันก่อน {d} kg)', vWeightOnly: '{a} kg', vKcal: '{a} kcal (เป้าหมาย {t})', vKcalOnly: '{a} kcal',
     vProtein: '{a} g (เป้าหมาย {t} g)', vProteinOnly: '{a} g', vTrain: '{n} วัน・วอลุ่ม {v} kg', vCardio: '{m} นาที', noData: 'ไม่มีข้อมูล',
@@ -2088,6 +2147,21 @@ const MSG = {
     contestNone: 'Set a finish date in Settings → Goal and target weight to see the days left here (tap to open)',
     contestSub: '{d} / {kg} kg to goal · needs {pace} kg per week', contestSubNoGoal: '{d} / Set a target weight in Settings to see the pace you need',
     errContestPast: 'Choose today or a later date', contestSet: 'Date set', contestCleared: 'Date cleared',
+    rvTitle: 'Weekly review', rvThisWeek: 'This week (in progress)', rvPrev: 'Previous week', rvNext: 'Next week', rvBody: 'Body', rvFood: 'Nutrition', rvTrain: 'Training',
+    rvWins: "This week's wins", rvNextUp: 'What to improve', rvTrust: 'Data confidence', rvNoData: 'Not enough data', rvAvgW: 'Average weight', rvVsPrev: 'vs last week', rvVsPrevV: '{d} kg ({p}%)',
+    rvWDays: 'Days weighed', rvDaysV: '{n} of {m} days', rvDaysOnly: '{n} days', rvPaceOk: 'On pace', rvPaceFast: 'Too fast', rvPaceSlow: 'Too slow',
+    rvAvgK: 'Average intake', rvVsTarget: 'vs target', rvKcalV: '{d} kcal (target {t})', rvInRange: 'Days within target', rvProtein: 'Protein', rvProteinV: '{g} g ({k} g/kg)', rvProteinOnly: '{g} g',
+    rvFatCarb: 'Fat · Carbs', rvFatCarbV: 'F {f} g · C {c} g', rvBalance: 'Balance (est.)', rvBalanceV: '{d} kcal / day', rvFDays: 'Days with food logged',
+    rvTrDays: 'Sessions', rvSets: 'Sets by body part', rvStrength: 'Strength (reference)', rvStrHold: 'Holding', rvStrSlight: 'Slightly down', rvStrDown: 'Down', rvStrUp: 'Up',
+    rvLiftV: 'est. 1RM {v} kg ({p}% vs prior 3 weeks)', rvLiftOnly: 'est. 1RM {v} kg', rvSameW: '{w} kg: {a} → {b} reps',
+    rvE1rmHelp: 'Est. 1RM is an estimate of the most you could lift once, calculated from weight and reps.',
+    rvWinHold: 'Held strength on your main lifts ({p}%)', rvWinPace: 'Weight moved at a sound pace ({p}% / week)', rvWinRange: 'Calories within target on {n} days', rvWinProtein: 'Protein at {k} g/kg',
+    rvWinTrain: '{n} training days', rvWinPR: '{n} personal bests', rvWinNone: 'Wins show up here as your records build up',
+    rvTipFastStr: 'Losing fast ({p}% / week) and strength is slipping ({s}%). Add 100–200 kcal a day', rvTipFast: 'Losing fast ({p}% / week). Add 100 kcal a day', rvTipFastBulk: 'Gaining fast ({p}% / week). Cut 100 kcal a day',
+    rvTipStr: 'Strength is down ({s}%). Check sleep and protein; if it continues, consider a spell at maintenance calories', rvTipProtein: 'Protein is low ({k} g/kg). Aim for {m} g/kg or more',
+    rvTipSlow: 'Progress is slow ({p}% / week). Cut 100 kcal a day', rvTipSlowBulk: 'Gaining slowly ({p}% / week). Add 100 kcal a day',
+    rvTipLogFood: 'Food logged on {n} days. Five or more makes the average reliable', rvTipLogWeight: 'Weighed on {n} days. Three or more are needed for an average', rvTipKeep: 'Keep going as you are', rvTipWait: 'Pace and strength verdicts appear once the week is complete',
+    rvNote: "Verdicts are reference values calculated from your records. They put weight, food and training side by side; they don't show cause.", avg7: '7-day average',
     sWeight: 'Weight (7-day average)', sKcal: 'Calories (7-day average to yesterday)', sProtein: 'Protein (7-day average to yesterday)', sTrain: 'Training', sCardio: 'Cardio',
     vWeight: '{a} kg ({d} kg vs previous 7 days)', vWeightOnly: '{a} kg', vKcal: '{a} kcal (target {t})', vKcalOnly: '{a} kcal',
     vProtein: '{a} g (goal {t} g)', vProteinOnly: '{a} g', vTrain: '{n} days · volume {v} kg', vCardio: '{m} min', noData: 'No records',
@@ -2958,17 +3032,21 @@ function renderChart() {
   $('chartEmpty').textContent = t('chartEmpty');
   $('chartEmpty').style.display = data.some(v => v !== null) ? 'none' : '';
   const yr = weightAxisRange(data.filter(v => v !== null));
+  // 7日平均：その日までの7日間に測定が3日以上あるときだけ出す。日々の値は水分などで上下するので、平均を主役にする
+  const avg7 = labels.map(d => { const vs = rangeDates(d, 7).map(x => state.weights[x]).filter(v => v !== undefined); return vs.length >= 3 ? Math.round(avg(vs) * 100) / 100 : null; });
+  const hasAvg = avg7.filter(v => v !== null).length >= 2;
   const datasets = [{
-    label: t('weight'), data, borderColor: accentColor(), backgroundColor: accentColor(),
-    pointBackgroundColor: '#161C36', pointBorderColor: accentColor(), pointBorderWidth: 2,
+    label: t('weight'), data, showLine: !hasAvg, borderColor: accentColor(), backgroundColor: accentColor(),
+    pointBackgroundColor: '#161C36', pointBorderColor: hasAvg ? 'rgba(255,255,255,.5)' : accentColor(), pointBorderWidth: hasAvg ? 1.5 : 2, pointStyle: 'circle',
     spanGaps: true, tension: 0.3, pointRadius: labels.length > 60 ? 1.5 : 3, pointHoverRadius: 6, borderWidth: 2.5,
   }];
-  if (state.goalWeight !== null) datasets.push({ label: t('goalShort', { v: state.goalWeight.toFixed(1) }), data: labels.map(() => state.goalWeight), borderColor: 'rgba(255,255,255,.5)', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0 });
+  if (hasAvg) datasets.push({ label: t('avg7'), data: avg7, borderColor: accentColor(), backgroundColor: accentColor(), spanGaps: true, tension: 0.35, pointRadius: 0, pointHoverRadius: 0, borderWidth: 3, pointStyle: 'line' });
+  if (state.goalWeight !== null) datasets.push({ label: t('goalShort', { v: state.goalWeight.toFixed(1) }), data: labels.map(() => state.goalWeight), borderColor: 'rgba(255,255,255,.5)', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0, pointStyle: 'line' });
   const options = {
     responsive: true, maintainAspectRatio: false, animation: { duration: 250 }, devicePixelRatio: window.devicePixelRatio || 1,
     interaction: { mode: 'nearest', intersect: false, axis: 'x' },
     plugins: {
-      legend: { display: state.goalWeight !== null, align: 'end', labels: { boxWidth: 12, boxHeight: 2, color: 'rgba(255,255,255,.7)', font: { size: 11 } } },
+      legend: { display: hasAvg || state.goalWeight !== null, align: 'end', labels: { boxWidth: 12, boxHeight: hasAvg ? 6 : 2, usePointStyle: hasAvg, pointStyleWidth: 14, color: 'rgba(255,255,255,.7)', font: { size: 11 } } },
       tooltip: { backgroundColor: '#fff', titleColor: '#687090', bodyColor: '#161C36', displayColors: false, padding: 10,
         bodyFont: { family: '"Barlow Condensed", sans-serif', size: 18, weight: '600' },
         filter: (item) => item.datasetIndex === 0 && item.raw !== null,
@@ -4236,6 +4314,159 @@ function weeklySummary(endDate = todayStr()) {
   const cardioMin = cur.reduce((s, d) => s + trItems(d).filter(it => it.part === 'cardio').reduce((a, it) => a + it.min, 0), 0);
   return { wCur: wAvg(cur), wPrev: wAvg(prev), kcal, foodDays: foodDays.length, protein, trDays: trDays.length, vol, cardioMin };
 }
+/* ===== 週間レビュー =====
+   月曜はじまりの固定週で、身体・栄養・トレーニングを同じ1週間に並べる。
+   数字は記録にある事実だけを使い、足りない項目は平均を出さず「データ不足」と出す。
+   判定のしきい値は検証中の仮の値（設計書 第7項）。画面では「参考値」と明記する */
+const RV = { minW: 3, minFood: 3, fastCut: 1.0, slowCut: 0.25, fastBulk: 0.5, slowBulk: 0.1, strDown: -5, strSlight: -2.5, strUp: 2.5, baseWeeks: 3, sameWDays: 28, minProtein: 1.6, lifts: 3 };
+let rvWeek = null; // 表示中の週の月曜（null＝今週）
+function weekStartOf(d) { return addDays(d, -((parseDate(d).getDay() + 6) % 7)); }
+function weekDates(start) { return Array.from({ length: 7 }, (_, i) => addDays(start, i)); }
+/** その週の体重：測定が RV.minW 日に満たなければ平均は出さない */
+function weekBody(start) {
+  const today = todayStr(), ws = weekDates(start).filter(d => d <= today).map(d => state.weights[d]).filter(v => v !== undefined);
+  return { days: ws.length, avg: ws.length >= RV.minW ? avg(ws) : null };
+}
+/** その週の食事：記録途中の今日は平均に入れない */
+function weekFood(start) {
+  const today = todayStr(), ds = weekDates(start).filter(d => d < today);
+  const ks = ds.map(dayKcal).filter(k => k !== null && k > 0);
+  const pf = ds.filter(d => foodItems(d).some(it => it.p != null || it.f != null || it.c != null)).map(d => sumPfc(foodItems(d)));
+  const target = state.bmr && state.bmr.targetIntake, tol = kcalTol(), ok = ks.length >= RV.minFood;
+  return { days: ks.length, kcal: ok ? avg(ks) : null, target: target || null,
+    inRange: target ? ks.filter(k => Math.abs(k - target) <= tol).length : null,
+    p: pf.length >= RV.minFood ? avg(pf.map(x => x.p)) : null, f: pf.length >= RV.minFood ? avg(pf.map(x => x.f)) : null, c: pf.length >= RV.minFood ? avg(pf.map(x => x.c)) : null };
+}
+/** よく行う種目（直近12週を優先）の上位 n 件 */
+function mainLifts(n) {
+  const since = addDays(todayStr(), -PV_WEEKS * 7 + 1), cnt = {};
+  for (const d of Object.keys(state.training)) {
+    const seen = new Set();
+    for (const it of state.training[d] || []) {
+      if (it.part === 'cardio' || !e1rm(it) || seen.has(it.ex)) continue;
+      seen.add(it.ex); cnt[it.ex] = (cnt[it.ex] || 0) + (d >= since ? 100 : 1);
+    }
+  }
+  return Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, n);
+}
+function weekBestE1rm(ex, start) {
+  let best = 0;
+  for (const d of weekDates(start)) for (const it of state.training[d] || []) if (it.part !== 'cardio' && it.ex === ex) best = Math.max(best, e1rm(it));
+  return best;
+}
+/** 種目ごとの今週：推定1RMを直近3週の平均と比べ、同じ重量での回数の変化も出す */
+function weekLift(ex, start) {
+  const best = weekBestE1rm(ex, start);
+  if (!best) return null;
+  const base = []; for (let w = 1; w <= RV.baseWeeks; w++) { const b = weekBestE1rm(ex, addDays(start, -7 * w)); if (b) base.push(b); }
+  const pct = base.length ? (best / avg(base) - 1) * 100 : null;
+  const sets = weekDates(start).flatMap(d => (state.training[d] || []).filter(it => it.part !== 'cardio' && it.ex === ex && it.w > 0));
+  const topW = Math.max(...sets.map(it => it.w)), nowReps = Math.max(...sets.filter(it => it.w === topW).map(it => it.r));
+  let same = null;
+  for (let i = 1; i <= RV.sameWDays && !same; i++) {
+    const prev = (state.training[addDays(start, -i)] || []).filter(it => it.part !== 'cardio' && it.ex === ex && it.w === topW);
+    if (prev.length) same = { w: topW, a: Math.max(...prev.map(it => it.r)), b: nowReps };
+  }
+  return { ex, best, pct, same };
+}
+function strengthKind(pct) { return pct === null ? 'na' : pct <= RV.strDown ? 'bad' : pct <= RV.strSlight ? 'warn' : 'ok'; }
+function strengthLabel(pct) { return pct === null ? t('rvNoData') : pct <= RV.strDown ? t('rvStrDown') : pct <= RV.strSlight ? t('rvStrSlight') : pct >= RV.strUp ? t('rvStrUp') : t('rvStrHold'); }
+/** その週にこれまでの推定1RMを超えた回数（種目×日） */
+function weekPRs(start) {
+  let n = 0;
+  for (const d of weekDates(start)) {
+    const exs = new Set((state.training[d] || []).filter(it => it.part !== 'cardio').map(it => it.ex));
+    for (const ex of exs) {
+      const before = e1rmBestBefore(ex, d), day = Math.max(0, ...(state.training[d] || []).filter(it => it.ex === ex).map(e1rm));
+      if (before > 0 && day > before) n++;
+    }
+  }
+  return n;
+}
+/** 1週間ぶんのレビューをまとめる（表示とテストの両方で使う） */
+function weekReview(start) {
+  const today = todayStr(), dates = weekDates(start), inProgress = dates[6] >= today, elapsed = dates.filter(d => d <= today).length;
+  const bulk = state.goalType === 'bulk';
+  const body = weekBody(start), prevBody = weekBody(addDays(start, -7)), food = weekFood(start);
+  const pct = body.avg !== null && prevBody.avg !== null ? (body.avg - prevBody.avg) / prevBody.avg * 100 : null;
+  const move = pct === null ? null : (bulk ? pct : -pct); // 目的の向きに進んだ量（%/週）
+  const pace = move === null || inProgress ? null : move > (bulk ? RV.fastBulk : RV.fastCut) ? 'fast' : move < (bulk ? RV.slowBulk : RV.slowCut) ? 'slow' : 'ok';
+  const trDates = dates.filter(d => trItems(d).length), sets = {};
+  for (const d of dates) for (const it of trItems(d)) if (it.part !== 'cardio') sets[it.part] = (sets[it.part] || 0) + 1;
+  const lifts = mainLifts(RV.lifts).map(ex => weekLift(ex, start)).filter(Boolean);
+  const withBase = lifts.filter(l => l.pct !== null), strPct = withBase.length ? avg(withBase.map(l => l.pct)) : null;
+  const perKg = food.p !== null && body.avg !== null ? food.p / body.avg : null;
+  const ee = estimateExpenditure(), balance = ee.ok && food.kcal !== null ? food.kcal - ee.tdee : null;
+  const prs = weekPRs(start), cardio = dates.reduce((a, d) => a + dayCardio(d), 0);
+
+  const f1 = (n) => signed(n, 1), k1 = (n) => n.toFixed(1), wins = [], tips = [];
+  if (!bulk && !inProgress && strPct !== null && strPct > RV.strSlight) wins.push(t('rvWinHold', { p: f1(strPct) }));
+  if (pace === 'ok') wins.push(t('rvWinPace', { p: f1(pct) }));
+  if (food.inRange !== null && food.inRange >= 5) wins.push(t('rvWinRange', { n: food.inRange }));
+  if (perKg !== null && perKg >= 2) wins.push(t('rvWinProtein', { k: k1(perKg) }));
+  if (trDates.length) wins.push(t('rvWinTrain', { n: trDates.length }));
+  if (prs > 0) wins.push(t('rvWinPR', { n: prs }));
+
+  const strBad = strPct !== null && strPct <= RV.strSlight;
+  if (inProgress) tips.push(t('rvTipWait')); else {
+  if (pace === 'fast' && !bulk && strBad) tips.push(t('rvTipFastStr', { p: f1(pct), s: f1(strPct) }));
+  else if (pace === 'fast') tips.push(t(bulk ? 'rvTipFastBulk' : 'rvTipFast', { p: f1(pct) }));
+  else if (strPct !== null && strPct <= RV.strDown) tips.push(t('rvTipStr', { s: f1(strPct) }));
+  if (perKg !== null && perKg < RV.minProtein) tips.push(t('rvTipProtein', { k: k1(perKg), m: RV.minProtein }));
+  if (pace === 'slow') tips.push(t(bulk ? 'rvTipSlowBulk' : 'rvTipSlow', { p: f1(pct) }));
+  if (food.days < 5) tips.push(t('rvTipLogFood', { n: food.days }));
+  if (body.days < RV.minW) tips.push(t('rvTipLogWeight', { n: body.days }));
+  }
+  return { start, end: dates[6], inProgress, elapsed, body, prevBody, pct, pace, food, perKg, balance, trDays: trDates.length, sets, cardio, lifts, strPct, prs, wins, tips: tips.slice(0, 2) };
+}
+function renderReview() {
+  const cur = weekStartOf(todayStr()), first = weekStartOf([...Object.keys(state.weights), ...Object.keys(state.foods), ...Object.keys(state.training)].sort()[0] || cur);
+  if (!rvWeek || rvWeek > cur) rvWeek = cur;
+  if (rvWeek < first) rvWeek = first;
+  const r = weekReview(rvWeek), na = t('rvNoData');
+  $('rvTitle').textContent = t('rvTitle');
+  $('rvRange').textContent = `${fmtShort(parseDate(r.start))} – ${fmtShort(parseDate(r.end))}` + (r.inProgress ? `${M.sep}${t('rvThisWeek')}` : '');
+  $('rvPrev').disabled = rvWeek <= first; $('rvNext').disabled = rvWeek >= cur;
+  $('rvPrev').setAttribute('aria-label', t('rvPrev')); $('rvNext').setAttribute('aria-label', t('rvNext'));
+  const row = (k, v) => `<div class="stat-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+  const chip = (kind, label) => `<span class="rv-chip ${kind}">${esc(label)}</span>`;
+  const sec = (title, chipHTML, inner) => `<div class="rv-sec"><div class="rv-sec-h"><h3>${esc(title)}</h3>${chipHTML || ''}</div>${inner}</div>`;
+  const big = (v, unit) => v === null ? `<div class="rv-big na">${esc(na)}</div>` : `<div class="rv-big">${esc(v)}<small>${esc(unit)}</small></div>`;
+  const span = r.inProgress ? r.elapsed : 7, fSpan = r.inProgress ? Math.max(0, r.elapsed - 1) : 7;
+
+  // 身体
+  const paceChip = r.pace ? chip(r.pace === 'ok' ? 'ok' : 'warn', t(r.pace === 'ok' ? 'rvPaceOk' : r.pace === 'fast' ? 'rvPaceFast' : 'rvPaceSlow')) : '';
+  let h = sec(t('rvBody'), paceChip, big(r.body.avg === null ? null : r.body.avg.toFixed(1), 'kg') + `<div class="stat-list">`
+    + row(t('rvVsPrev'), r.pct === null ? na : t('rvVsPrevV', { d: signed(r.body.avg - r.prevBody.avg, 1), p: signed(r.pct, 2) }))
+    + row(t('rvWDays'), t('rvDaysV', { n: r.body.days, m: span })) + `</div>`);
+
+  // 栄養
+  const fd = r.food;
+  h += sec(t('rvFood'), '', big(fd.kcal === null ? null : fmtInt(fd.kcal), 'kcal') + `<div class="stat-list">`
+    + (fd.target ? row(t('rvVsTarget'), fd.kcal === null ? na : t('rvKcalV', { d: signed(fd.kcal - fd.target, 0), t: fmtInt(fd.target) })) : '')
+    + (fd.target ? row(t('rvInRange'), t('rvDaysV', { n: fd.inRange, m: fSpan })) : '')
+    + row(t('rvProtein'), fd.p === null ? na : r.perKg === null ? t('rvProteinOnly', { g: fmtInt(fd.p) }) : t('rvProteinV', { g: fmtInt(fd.p), k: r.perKg.toFixed(1) }))
+    + row(t('rvFatCarb'), fd.f === null ? na : t('rvFatCarbV', { f: fmtInt(fd.f), c: fmtInt(fd.c) }))
+    + (r.balance !== null ? row(t('rvBalance'), t('rvBalanceV', { d: signed(r.balance, 0) })) : '')
+    + row(t('rvFDays'), t('rvDaysV', { n: fd.days, m: fSpan })) + `</div>`);
+
+  // トレーニング
+  const setTxt = PARTS.filter(p => r.sets[p.key]).map(p => `${p.label} ${r.sets[p.key]}`).join(M.descSep);
+  const liftRows = r.lifts.map(l => `<div class="stat-row rv-lift"><div class="rv-lift-top"><b>${esc(l.ex)}</b>${chip(strengthKind(l.pct), strengthLabel(l.pct))}</div>`
+    + `<small>${esc(l.pct === null ? t('rvLiftOnly', { v: fmtNum(round1(l.best)) }) : t('rvLiftV', { v: fmtNum(round1(l.best)), p: signed(l.pct, 1) }))}`
+    + (l.same ? `<br>${esc(t('rvSameW', { w: fmtNum(l.same.w), a: l.same.a, b: l.same.b }))}` : '') + `</small></div>`).join('');
+  h += sec(t('rvTrain'), '', `<div class="stat-list">` + row(t('rvTrDays'), t('rvDaysOnly', { n: r.trDays }))
+    + (setTxt ? row(t('rvSets'), setTxt) : '') + (r.cardio ? row(t('sCardio'), t('vCardio', { m: fmtNum(r.cardio) })) : '') + `</div>`);
+  if (r.lifts.length) h += sec(t('rvStrength'), r.inProgress ? '' : chip(strengthKind(r.strPct), strengthLabel(r.strPct)), `<div class="stat-list">${liftRows}</div><p class="rv-note" style="margin-top:8px">${esc(t('rvE1rmHelp'))}</p>`);
+
+  // 成果・改善点
+  h += sec(t('rvWins'), '', `<ul class="rv-list wins">${(r.wins.length ? r.wins : [t('rvWinNone')]).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`);
+  h += sec(t('rvNextUp'), '', `<ul class="rv-list">${(r.tips.length ? r.tips : [t('rvTipKeep')]).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`);
+  h += `<p class="rv-note">${esc(t('rvNote'))}</p>`;
+  $('rvBody').innerHTML = h;
+}
+$('rvPrev').addEventListener('click', () => { rvWeek = addDays(rvWeek || weekStartOf(todayStr()), -7); renderReview(); haptic(); });
+$('rvNext').addEventListener('click', () => { rvWeek = addDays(rvWeek || weekStartOf(todayStr()), 7); renderReview(); haptic(); });
 /** 設定の日付欄：目的がコンテスト調整なら「コンテスト日程」、それ以外は「完了予定日」 */
 function syncContestField() {
   const contest = state.goalType === 'contest';
@@ -4367,16 +4598,7 @@ function renderEval() {
   }
   syncContestField();
 
-  // 直近7日のまとめ
-  const s = weeklySummary(), target = state.bmr && state.bmr.targetIntake, pT = proteinTarget();
-  const rows = [
-    [t('sWeight'), s.wCur === null ? t('noData') : s.wPrev === null ? t('vWeightOnly', { a: s.wCur.toFixed(1) }) : t('vWeight', { a: s.wCur.toFixed(1), d: signed(round1(s.wCur - s.wPrev)) })],
-    [t('sKcal'), s.kcal === null ? t('noData') : target ? t('vKcal', { a: fmtInt(s.kcal), t: fmtInt(target) }) : t('vKcalOnly', { a: fmtInt(s.kcal) })],
-    [t('sProtein'), s.protein === null ? t('noData') : pT ? t('vProtein', { a: fmtInt(s.protein), t: pT }) : t('vProteinOnly', { a: fmtInt(s.protein) })],
-    [t('sTrain'), s.trDays ? t('vTrain', { n: s.trDays, v: fmtInt(s.vol) }) : t('noData')],
-    [t('sCardio'), s.cardioMin ? t('vCardio', { m: fmtNum(s.cardioMin) }) : t('noData')],
-  ];
-  $('statList').innerHTML = rows.map(([k, v]) => `<div class="stat-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+  renderReview();
   renderExpenditure();
 
   // トレーナー：アイコンのボタン。コメントは押したときだけ下に開く
