@@ -166,6 +166,27 @@ def coach_payload_keeps_today_separate(b, errs):
         assert 'todaySoFar' in pg.evaluate(f"MSG.{lang}.coachPrompt('{{}}', 'x', 'y')"), lang
 
 @test
+def restore_backup_from_first_screen(b, errs):
+    pg0 = open_app(b, errs=errs); d = today(pg0)
+    pg0.evaluate("state.weights[todayStr()]=77.7; addFoodItem({name:'x', kcal:321, cat:'m1'})")
+    backup = pg0.evaluate("backupJSON()"); pg0.close()
+    # 1) ファイルから
+    pg = open_app(b, state=None, errs=errs)
+    assert pg.is_visible('#onboard') and pg.is_visible('#obRestoreFile')
+    pg.on('dialog', lambda dlg: (_ for _ in ()).throw(AssertionError('no confirm expected on an empty app')))
+    pg.set_input_files('#importFile', {'name': 'kilobolt-backup.json', 'mimeType': 'application/json', 'buffer': backup.encode()})
+    pg.wait_for_timeout(600)
+    assert not pg.is_visible('#onboard')
+    st = stored(pg); assert st['weights'][d] == 77.7 and st['foods'][d][0]['kcal'] == 321 and st['onboarded'] is True
+    pg.close()
+    # 2) 貼り付けたテキストから。壊れたテキストでは案内を閉じない
+    pg = open_app(b, state=None, errs=errs)
+    pg.click('#obRestoreText'); pg.fill('#obRestoreTx', '{broken'); pg.click('#obRestoreDo'); pg.wait_for_timeout(300)
+    assert pg.is_visible('#onboard')
+    pg.fill('#obRestoreTx', backup); pg.click('#obRestoreDo'); pg.wait_for_timeout(600)
+    assert not pg.is_visible('#onboard') and stored(pg)['weights'][d] == 77.7
+
+@test
 def stopwatch_fullscreen_labels_and_fixed_width(b, errs):
     pg = open_app(b, lang='th', errs=errs)
     pg.evaluate("showTab('train'); openStopwatch()"); pg.wait_for_timeout(300)

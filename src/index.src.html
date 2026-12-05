@@ -950,6 +950,9 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   @media (prefers-reduced-motion: reduce){.demo *,.demo .fg{animation:none!important}.demo .fg{display:none}}
   .pr-badge{flex:0 0 auto;font-family:var(--f-body);font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--on-volt);background:var(--volt);border-radius:6px;padding:2px 6px;line-height:1.3}
   .pv-sum .st-all{flex-basis:100%;font-size:12px}
+  .ob-restore{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)} .ob-restore p{font-size:14px;margin:0 0 10px}
+  .ob-restore-b{display:flex;align-items:center;gap:16px;flex-wrap:wrap} .ob-restore-b .btn{width:auto;padding:0 18px;margin:0}
+  #obRestoreArea{margin-top:12px} #obRestoreArea textarea{width:100%;margin-bottom:8px}
   .fx{display:inline-block;width:.56em;text-align:center} .fx.c{width:.26em}
 </style>
 </head>
@@ -1809,7 +1812,7 @@ const MSG = {
     notCalculated: '未計算', targetResynced: '目的に合わせて、目標摂取カロリーを {n} kcal に計算し直しました',
     obSkip: 'スキップ', obSkipTour: '説明をとばす', obStart: 'はじめる', obNext: 'つぎへ', obCalc: '計算する', obUse: 'この目標で始める', obDone: '使いはじめる',
     obSkipConfirm: '初期設定をとばしますか？あとから設定画面で入れられます。',
-    obWelcomeT: 'ようこそ', obWelcomeP: 'はじめに、目的と体の情報を入れてください。あなたに合った1日の目標カロリーを計算します。1分ほどで終わります。',
+    obRestoreT: 'バックアップがある場合は、ここから記録を引き継げます。', obWelcomeT: 'ようこそ', obWelcomeP: 'はじめに、目的と体の情報を入れてください。あなたに合った1日の目標カロリーを計算します。1分ほどで終わります。',
     obPurposeT: '目的を選ぶ', obPurposeP: '目的によって、目標カロリーの計算とAIコーチのアドバイスが変わります。あとから設定画面で変えられます。',
     obDesc_cut: '体脂肪を落として体重を減らす。消費カロリーより少なく食べます。',
     obDesc_contest: 'ボディビル・フィジークなどの大会日に向けて仕上げる。大会日までの日数から逆算します。',
@@ -2008,7 +2011,7 @@ const MSG = {
     notCalculated: 'ยังไม่คำนวณ', targetResynced: 'คำนวณแคลอรีเป้าหมายใหม่ตามเป้าหมายเป็น {n} kcal แล้ว',
     obSkip: 'ข้าม', obSkipTour: 'ข้ามคำอธิบาย', obStart: 'เริ่มต้น', obNext: 'ถัดไป', obCalc: 'คำนวณ', obUse: 'เริ่มด้วยเป้าหมายนี้', obDone: 'เริ่มใช้งาน',
     obSkipConfirm: 'ข้ามการตั้งค่าเริ่มต้นใช่ไหม? ตั้งค่าภายหลังได้ในหน้าตั้งค่า',
-    obWelcomeT: 'ยินดีต้อนรับ', obWelcomeP: 'เริ่มจากใส่เป้าหมายและข้อมูลร่างกาย แอปจะคำนวณแคลอรีเป้าหมายต่อวันที่เหมาะกับคุณ ใช้เวลาประมาณ 1 นาที',
+    obRestoreT: 'ถ้ามีไฟล์สำรองอยู่แล้ว กู้คืนข้อมูลเดิมได้จากที่นี่', obWelcomeT: 'ยินดีต้อนรับ', obWelcomeP: 'เริ่มจากใส่เป้าหมายและข้อมูลร่างกาย แอปจะคำนวณแคลอรีเป้าหมายต่อวันที่เหมาะกับคุณ ใช้เวลาประมาณ 1 นาที',
     obPurposeT: 'เลือกเป้าหมาย', obPurposeP: 'การคำนวณแคลอรีเป้าหมายและคำแนะนำของโค้ช AI จะเปลี่ยนตามเป้าหมาย เปลี่ยนภายหลังได้ในหน้าตั้งค่า',
     obDesc_cut: 'ลดไขมันและน้ำหนัก กินน้อยกว่าแคลอรีที่ใช้',
     obDesc_contest: 'เตรียมร่างให้พร้อมสำหรับวันประกวดเพาะกายหรือฟิสิก วางแผนย้อนกลับจากวันประกวด',
@@ -2205,7 +2208,7 @@ const MSG = {
     notCalculated: 'Not calculated', targetResynced: 'Recalculated your calorie target to {n} kcal for your goal',
     obSkip: 'Skip', obSkipTour: 'Skip the tour', obStart: 'Get started', obNext: 'Next', obCalc: 'Calculate', obUse: 'Start with this target', obDone: 'Start using the app',
     obSkipConfirm: 'Skip the setup? You can enter it later in Settings.',
-    obWelcomeT: 'Welcome', obWelcomeP: 'First, enter your goal and body details. We’ll work out a daily calorie target for you. It takes about a minute.',
+    obRestoreT: 'Have a backup? Bring your records over here.', obWelcomeT: 'Welcome', obWelcomeP: 'First, enter your goal and body details. We’ll work out a daily calorie target for you. It takes about a minute.',
     obPurposeT: 'Choose your goal', obPurposeP: 'Your goal changes how the calorie target is calculated and what the AI coach advises. You can change it later in Settings.',
     obDesc_cut: 'Lose body fat and weight. You eat less than you burn.',
     obDesc_contest: 'Peak for a bodybuilding or physique contest. Plans backwards from the contest date.',
@@ -4986,7 +4989,11 @@ function renderOnboarding() {
   $('obNext').textContent = t(next);
   let h = '';
   if (step === 'welcome') {
-    h = `<div class="ob-hero brand-name" aria-label="Kilobolt">${$('hdrBrand').innerHTML}</div><h1 id="obTitle">${esc(t('obWelcomeT'))}</h1><p>${esc(t('obWelcomeP'))}</p>`;
+    h = `<div class="ob-hero brand-name" aria-label="Kilobolt">${$('hdrBrand').innerHTML}</div><h1 id="obTitle">${esc(t('obWelcomeT'))}</h1><p>${esc(t('obWelcomeP'))}</p>` +
+      // バックアップからの引き継ぎ（Web版や前の端末の記録を移す）
+      `<div class="ob-restore"><p>${esc(t('obRestoreT'))}</p><div class="ob-restore-b"><button type="button" class="btn sub" id="obRestoreFile">${esc(sTxt('importFile'))}</button>` +
+      `<button type="button" class="link-btn" id="obRestoreText" aria-expanded="false">${esc(sTxt('importText'))}</button></div>` +
+      `<div id="obRestoreArea" hidden><textarea id="obRestoreTx" rows="4" placeholder="${esc($('importText').placeholder)}"></textarea><button type="button" class="btn sub" id="obRestoreDo">${esc(sTxt('importDo'))}</button></div></div>`;
   } else if (step === 'purpose') {
     h = `<h1 id="obTitle">${esc(t('obPurposeT'))}</h1><p>${esc(t('obPurposeP'))}</p>` +
       ['cut', 'contest', 'maintain', 'bulk'].map(g => `<button type="button" class="ob-choice${ob.goal === g ? ' on' : ''}" data-g="${g}" aria-pressed="${ob.goal === g}"><b>${esc(M.gTypes[g])}</b><span>${esc(t('obDesc_' + g))}</span></button>`).join('') +
@@ -5158,9 +5165,19 @@ function importFromText(text) {
   try { data = normalize(JSON.parse(text)); } catch (e) { toast(t('importFail'), { error: true }); return; }
   const trDays = (s) => new Set([...Object.keys(s.training), ...Object.keys(s.workouts)]).size;
   const cnt = (s) => t('cnt', { w: Object.keys(s.weights).length, t: trDays(s), f: Object.values(s.foods).reduce((n, a) => n + a.length, 0), v: s.favorites.length });
-  if (!confirm(t('confirmImport', { a: cnt(data), b: cnt(state) }))) return;
-  state = data; saveState(); renderAll(); showTab('food'); toast(t('restored'));
+  // 何も記録がない状態への復元は、上書きで失うものがないので確認しない
+  if (hasAnyData() && !confirm(t('confirmImport', { a: cnt(data), b: cnt(state) }))) return;
+  state = data;
+  if (!$('onboard').hidden) closeOnboarding(); // 初期画面からの復元：設定は引き継がれるので案内を閉じる
+  else { saveState(); renderAll(); showTab('food'); }
+  toast(t('restored'));
 }
+$('obBody').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'obRestoreFile') $('importFile').click();
+  else if (b.id === 'obRestoreText') { const a = $('obRestoreArea'); a.hidden = !a.hidden; b.setAttribute('aria-expanded', String(!a.hidden)); if (!a.hidden) $('obRestoreTx').focus(); }
+  else if (b.id === 'obRestoreDo') { const tx = $('obRestoreTx').value.trim(); if (tx) importFromText(tx); }
+});
 $('exportShare').addEventListener('click', exportShare);
 $('exportDownload').addEventListener('click', () => exportDownload());
 $('exportCopy').addEventListener('click', exportCopy);
