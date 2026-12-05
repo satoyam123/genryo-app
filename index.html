@@ -157,6 +157,7 @@
   .cal .dow.sat,.cal .sat .n{color:#3E63DD}
   .cal .d{min-height:66px;border:1px solid transparent;border-radius:12px;background:var(--field);padding:5px 1px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text)}
   .cal .d.blank{visibility:hidden}
+  .cal .d.out{background:transparent;border-color:var(--line)} .cal .d.out .n,.cal .d.out .m{opacity:.5}
   .cal .d.has{background:#fff;border-color:var(--line)}
   .cal .d.today{border:2px solid var(--ink)}
   .cal .d:disabled{opacity:.35}
@@ -963,7 +964,8 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .ob-restore-b{display:flex;align-items:center;gap:16px;flex-wrap:wrap} .ob-restore-b .btn{width:auto;padding:0 18px;margin:0}
   #obRestoreArea{margin-top:12px} #obRestoreArea textarea{width:100%;margin-bottom:8px}
   .trend-seg{margin:4px 0 0}
-  .trend-seg button{min-height:40px}
+  .trend-seg button{min-height:40px;position:relative;z-index:1}
+  .trend-seg.slide-seg button.on{background:transparent;color:var(--on-volt)}
   .trend-panel[hidden]{display:none}
   .rv-folds{margin-top:14px;display:grid;gap:1px;background:var(--line);border-radius:14px;overflow:hidden}
   .rv-fold{background:var(--field)}
@@ -1248,7 +1250,8 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       </div>
       <div class="panel" id="recDay"></div>
       <!-- 推移グラフ：3つを縦に並べず、切り替えて1つずつ見せる（選んだものは端末に覚える） -->
-      <div class="seg light trend-seg" id="trendSeg" role="tablist" aria-label="推移" data-i18n-aria="trendPick">
+      <div class="seg light slide-seg trend-seg" id="trendSeg" role="tablist" aria-label="推移" data-i18n-aria="trendPick">
+        <span class="seg-thumb" aria-hidden="true"></span>
         <button type="button" role="tab" data-trend="kcal" data-i18n="trendKcal">カロリー</button>
         <button type="button" role="tab" data-trend="vol" data-i18n="trendVol">ボリューム</button>
         <button type="button" role="tab" data-trend="str" data-i18n="trendStr">筋力</button>
@@ -3013,18 +3016,21 @@ function renderWeightList() {
 /* 体重カレンダー：体重の増減＋その日のトレーニング部位 */
 let calMonth = todayStr().slice(0, 7);
 function shiftMonth(ym, n) { const [y, m] = ym.split('-').map(Number); return toDateStr(new Date(y, m - 1 + n, 1)).slice(0, 7); }
-function calendarHTML(ym, cellFn) {
+function calendarHTML(ym, cellFn, fill = false) {
   const [y, m] = ym.split('-').map(Number);
   const first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate(), today = todayStr();
   let html = M.dow.map((w, i) => `<div class="dow${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</div>`).join('');
-  for (let i = 0; i < first.getDay(); i++) html += '<div class="d blank"></div>';
-  for (let day = 1; day <= days; day++) {
-    const d = `${ym}-${String(day).padStart(2, '0')}`, dow = new Date(y, m - 1, day).getDay();
-    const c = cellFn(d);
-    const cls = ['d', dow === 0 ? 'sun' : dow === 6 ? 'sat' : '', d === today ? 'today' : '', c.has ? 'has' : '', c.selected ? 'today' : ''].filter(Boolean).join(' ');
-    html += `<button type="button" class="${cls}" data-date="${d}"${d > today ? ' disabled' : ''} aria-label="${fmtJP(d)}">` +
-            `<span class="n">${day}</span>${c.inner}</button>`;
-  }
+  const cell = (d, out) => {
+    const dt = parseDate(d), dow = dt.getDay(), c = cellFn(d, out);
+    const cls = ['d', out ? 'out' : '', dow === 0 ? 'sun' : dow === 6 ? 'sat' : '', d === today ? 'today' : '', c.has ? 'has' : '', c.selected ? 'today' : ''].filter(Boolean).join(' ');
+    return `<button type="button" class="${cls}" data-date="${d}"${d > today ? ' disabled' : ''} aria-label="${fmtJP(d)}">` +
+           `<span class="n">${dt.getDate()}</span>${c.inner}</button>`;
+  };
+  const d1 = `${ym}-01`, lead = first.getDay(), tail = (7 - (lead + days) % 7) % 7;
+  // fill=true：週の途中で月が変わっても1週間が欠けないよう、前後の月の日も薄く表示する
+  for (let i = lead; i > 0; i--) html += fill ? cell(addDays(d1, -i), true) : '<div class="d blank"></div>';
+  for (let day = 1; day <= days; day++) html += cell(`${ym}-${String(day).padStart(2, '0')}`, false);
+  if (fill) for (let i = 0; i < tail; i++) html += cell(addDays(d1, days + i), true);
   return html;
 }
 /* =========================================================
@@ -3068,12 +3074,14 @@ function renderRecord() {
   const diffs = weightDiffs();
   let kSum = 0, kDays = 0, vol = 0, cardio = 0, trDays = 0;
   const wIn = [];
-  $('calGrid').innerHTML = calendarHTML(calMonth, (d) => {
+  $('calGrid').innerHTML = calendarHTML(calMonth, (d, out) => {
     const w = state.weights[d], k = dayKcal(d), items = trItems(d), v = dayVolume(items), c = dayCardio(d);
-    if (w !== undefined) wIn.push(w);
-    if (k !== null && d < todayStr()) { kSum += k; kDays++; } // 平均は前日まで
-    if (items.length || (state.workouts[d] || []).length) trDays++;
-    vol += v; cardio += c;
+    if (!out) { // 上の「月の合計」に入れるのは、その月の日だけ（前後の月の日は表示のみ）
+      if (w !== undefined) wIn.push(w);
+      if (k !== null && d < todayStr()) { kSum += k; kDays++; } // 平均は前日まで
+      if (items.length || (state.workouts[d] || []).length) trDays++;
+      vol += v; cardio += c;
+    }
     let inner = '';
     const ps = partsOn(d);
     if (ps.length) inner += `<span class="m pd">${ps.map(p => `<i style="background:${PART[p].color}"></i>`).join('')}</span>`;
@@ -3081,7 +3089,7 @@ function renderRecord() {
     if (v) inner += `<span class="m v">${fmtK(v)}</span>`;
     if (c) inner += `<span class="m c">${fmtNum(c)}${esc(t('minShort'))}</span>`;
     return { has: !!inner, inner };
-  });
+  }, true);
   const sel = $('calGrid').querySelector(`[data-date="${recSel}"]`); if (sel) sel.classList.add('sel');
   $('calLegend').innerHTML = `<div class="part-legend"><span class="tags">${partTags(PARTS.map(p => p.key), true)}</span></div>` +
     [['k', t('legKcal')], ['v', t('legVol')], ['c', t('legCardio')]].map(([c, l]) => `<span class="m ${c}"><i style="background:currentColor"></i>${esc(l)}</span>`).join('');
@@ -3219,8 +3227,9 @@ function setPeriod(p, animate = true) {
   period = p; tick(); renderChart();
   if (animate) slideEls(['#tab-weight .chart-wrap'], to > from ? 1 : -1);
 }
-(() => {
-  const seg = $('periodSeg'), thumb = seg.querySelector('.seg-thumb');
+/** つまみ付きスイッチの共通の動き：指でスライド、タップ、←→キー */
+function bindSlideSeg(seg, keys, get, set) {
+  const thumb = seg.querySelector('.seg-thumb'), n = keys.length, btns = () => seg.querySelectorAll('button');
   let d = null;
   seg.addEventListener('pointerdown', (e) => {
     const r = seg.getBoundingClientRect(); d = { x0: e.clientX, r, moved: false, id: e.pointerId };
@@ -3230,25 +3239,24 @@ function setPeriod(p, animate = true) {
     if (!d || e.pointerId !== d.id) return;
     if (!d.moved && Math.abs(e.clientX - d.x0) < 6) return;
     d.moved = true; seg.classList.add('dragging');
-    const w = (d.r.width - 6) / 3, x = Math.max(0, Math.min(d.r.width - 6 - w, e.clientX - d.r.left - 3 - w / 2));
+    const w = (d.r.width - 6) / n, x = Math.max(0, Math.min(d.r.width - 6 - w, e.clientX - d.r.left - 3 - w / 2));
     thumb.style.transform = `translateX(${x}px)`;
-    const i = Math.round(x / w); document.querySelectorAll('#periodSeg button').forEach((b, k) => b.classList.toggle('on', k === i));
+    const i = Math.round(x / w); btns().forEach((b, k) => b.classList.toggle('on', k === i));
   });
-  const end = (e) => {
+  seg.addEventListener('pointerup', (e) => {
     if (!d || e.pointerId !== d.id) return;
     const dd = d; d = null;
-    const w = (dd.r.width - 6) / 3;
-    const i = Math.max(0, Math.min(2, Math.floor((e.clientX - dd.r.left - 3) / w)));
-    setPeriod(PERIODS[i]);
-  };
-  seg.addEventListener('pointerup', end);
-  seg.addEventListener('pointercancel', () => { d = null; setPeriod(period, false); });
+    const w = (dd.r.width - 6) / n;
+    set(keys[Math.max(0, Math.min(n - 1, Math.floor((e.clientX - dd.r.left - 3) / w)))]);
+  });
+  seg.addEventListener('pointercancel', () => { d = null; set(get(), false); });
   seg.addEventListener('keydown', (e) => { // キーボード：←→で切り替え
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault(); setPeriod(PERIODS[Math.max(0, Math.min(2, PERIODS.indexOf(period) + (e.key === 'ArrowRight' ? 1 : -1)))]);
+    e.preventDefault(); set(keys[Math.max(0, Math.min(n - 1, keys.indexOf(get()) + (e.key === 'ArrowRight' ? 1 : -1)))]);
   });
-  seg.addEventListener('click', (e) => { if (e.detail === 0) { const b = e.target.closest('button[data-p]'); if (b) setPeriod(b.dataset.p); } });
-})();
+  seg.addEventListener('click', (e) => { if (e.detail === 0) { const b = e.target.closest('button'); const i = [...btns()].indexOf(b); if (i >= 0) set(keys[i]); } });
+}
+bindSlideSeg($('periodSeg'), PERIODS, () => period, setPeriod);
 /* 画面サイズ・画素密度が変わったとき、アプリに戻ったときにグラフを描き直す */
 let chartTimer = null;
 function redrawChartsSoon() { clearTimeout(chartTimer); chartTimer = setTimeout(() => { renderChart(); renderKcalChart(); if (currentTab === 'record') renderTrends(); }, 150); }
@@ -4640,17 +4648,23 @@ $('pvPicker').addEventListener('click', (e) => {
 });
 /* レコードの推移グラフ：カロリー／ボリューム／筋力を切り替えて1つだけ出す */
 let trendSel = (() => { try { const v = localStorage.getItem('kb-trend'); return ['kcal', 'vol', 'str'].includes(v) ? v : 'kcal'; } catch (e) { return 'kcal'; } })();
+const TRENDS = ['kcal', 'vol', 'str'];
 function renderTrends() {
+  const seg = $('trendSeg'); seg.style.setProperty('--i', TRENDS.indexOf(trendSel)); seg.classList.remove('dragging');
+  seg.querySelector('.seg-thumb').style.transform = '';
   document.querySelectorAll('#trendSeg button').forEach(b => { const on = b.dataset.trend === trendSel; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
   document.querySelectorAll('.trend-panel').forEach(p => { p.hidden = p.dataset.trend !== trendSel; });
   // 描くのは見えているグラフだけ（数字のまとめは3つとも更新しておく）
   renderKcalChart(); renderPartVolume(); renderStrength();
 }
-$('trendSeg').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-trend]'); if (!b || b.dataset.trend === trendSel) return;
-  trendSel = b.dataset.trend; try { localStorage.setItem('kb-trend', trendSel); } catch (e2) {}
+function setTrend(k, animate = true) {
+  const from = TRENDS.indexOf(trendSel), to = TRENDS.indexOf(k);
+  if (k === trendSel) { renderTrends(); return; } // つまみを元の位置へ戻す
+  trendSel = k; try { localStorage.setItem('kb-trend', trendSel); } catch (e2) {}
   tick(); renderTrends();
-});
+  if (animate) slideEls(['.trend-panel:not([hidden])'], to > from ? 1 : -1);
+}
+bindSlideSeg($('trendSeg'), TRENDS, () => trendSel, setTrend);
 /* 筋力の推移：種目を選ぶと、その日のベスト推定1RMを12週分の線で見せる */
 let stEx = null, stChart = null;
 function renderStrength() {

@@ -250,6 +250,32 @@ def goal_picker_shows_one_and_slides(b, errs):
     assert pg.evaluate("Math.round($('goalType').scrollLeft / $('goalType').clientWidth)") == 3   # 開き直すと選んだ目的の位置
 
 @test
+def record_calendar_fills_weeks_across_months(b, errs):
+    # 2026年7月は水曜始まり。前の月の3日（日〜火）と、最後の週の8月1日が薄く出る
+    foods = {"2026-06-30": [{"id": "a", "name": "x", "kcal": 3000, "cat": "m1"}], "2026-07-01": [{"id": "b", "name": "y", "kcal": 2000, "cat": "m1"}]}
+    pg = open_app(b, dict(BASE, foods=foods), lang='en', errs=errs)
+    pg.evaluate("calMonth = '2026-07'; recSel = '2026-07-01'; showTab('record')"); pg.wait_for_timeout(500)
+    dates = pg.evaluate("[...document.querySelectorAll('#calGrid button[data-date]')].map(b => b.dataset.date)")
+    assert dates[0] == '2026-06-28' and dates[-1] == '2026-08-01' and len(dates) % 7 == 0, (dates[0], dates[-1], len(dates))
+    out = pg.evaluate("[...document.querySelectorAll('#calGrid button.out')].map(b => b.dataset.date)")
+    assert out == ['2026-06-28', '2026-06-29', '2026-06-30', '2026-08-01'], out
+    assert '3,000' in pg.inner_text('#calGrid button[data-date="2026-06-30"]')      # 前の月の日も記録が見える
+    assert '2,000' in pg.inner_text('#recStats') and '2,500' not in pg.inner_text('#recStats')  # 月の平均には入れない
+    pg.click('#calGrid button[data-date="2026-06-30"]'); pg.wait_for_timeout(300)
+    assert '3,000' in pg.inner_text('#recDay')                                      # 押すとその日の詳細
+
+@test
+def trend_switch_can_be_dragged(b, errs):
+    pg = open_app(b, lang='en', errs=errs)
+    pg.evaluate("showTab('record')"); pg.wait_for_timeout(400)
+    pg.evaluate("document.getElementById('trendSeg').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200)
+    box = pg.locator('#trendSeg').bounding_box(); y = box['y'] + box['height'] / 2
+    pg.mouse.move(box['x'] + box['width'] / 6, y); pg.mouse.down()
+    pg.mouse.move(box['x'] + box['width'] / 2, y, steps=5); pg.mouse.move(box['x'] + box['width'] * 5 / 6, y, steps=5); pg.mouse.up(); pg.wait_for_timeout(500)
+    assert pg.is_visible('#stWrap') or pg.inner_text('#trendSeg button.on') == 'Strength'
+    assert pg.evaluate("trendSel") == 'str' and pg.evaluate("localStorage.getItem('kb-trend')") == 'str'
+
+@test
 def stopwatch_fullscreen_labels_and_fixed_width(b, errs):
     pg = open_app(b, lang='th', errs=errs)
     pg.evaluate("showTab('train'); openStopwatch()"); pg.wait_for_timeout(300)
