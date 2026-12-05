@@ -949,7 +949,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 
 <header class="top">
   <div class="brand">
-    <span class="brand-name" id="hdrBrand" aria-label="Kilobolt"><svg class="brand-z" viewBox="0 0 62 64" aria-hidden="true"><path d="M36 6 14 36h18l-6 22 22-30H30z" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span aria-hidden="true">KILO<b>BOLT</b></span></span>
+    <span class="brand-name" id="hdrBrand" aria-label="Kilobolt"><svg class="brand-z" viewBox="0 0 62 64" aria-hidden="true"><path d="M36 6 14 36h18l-6 22 22-30H30z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span aria-hidden="true">KILO<b>BOLT</b></span></span>
   </div>
   <button type="button" class="hdr-btn" id="hdrSettings" aria-label="設定" data-i18n-aria="navSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -1452,7 +1452,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   <div class="sw-bubble" aria-hidden="true"></div>
   <div class="sw-inner">
     <div class="sw-top">
-      <span class="sw-brand brand-name" aria-hidden="true"><svg class="brand-z" viewBox="0 0 62 64"><path d="M36 6 14 36h18l-6 22 22-30H30z" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>KILO<b>BOLT</b></span></span>
+      <span class="sw-brand brand-name" aria-hidden="true"><svg class="brand-z" viewBox="0 0 62 64"><path d="M36 6 14 36h18l-6 22 22-30H30z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>KILO<b>BOLT</b></span></span>
       <button type="button" class="sw-close" id="swClose" aria-label="閉じる" data-i18n-aria="close">×</button>
     </div>
     <div class="sw-face"><div class="sw seg7" id="swDisplay" role="timer"></div></div>
@@ -1776,7 +1776,8 @@ const MSG = {
       '設定値（目的、目標体重と残りの量、大会日と残り日数、性別・年齢・身長、活動レベル、基礎代謝・消費カロリー・1日の増減量・目標摂取カロリー、たんぱく質の目標）をすべて踏まえ、実際の記録と比べてください。' +
       'そのうえで、(1)うまくいっている点、(2)改善したい点、(3)次の1週間の具体的な行動を、日本語で300〜500字で書いてください。' +
       '数値を根拠として示し、励ましつつ率直に。設定と記録が合っていない場合（例：目標カロリーと実際の摂取量の差、体重の変化ペース）はその点を指摘してください。' +
-      '医療的な診断や極端な食事制限はすすめないでください。見出しは使わず、項目の先頭に「・」を付けてください。\n\n' + json,
+      '医療的な診断や極端な食事制限はすすめないでください。見出しは使わず、項目の先頭に「・」を付けてください。' +
+      'todaySoFar は今日の途中経過です（localTime が現在時刻）。1日の最終結果として評価せず、「今日は少ない／足りない」とは言わないでください。評価は dailyLast28days（前日までの確定した日）で行い、今日については残りの時間で何をとるとよいかだけを述べてください。\n\n' + json,
     coachFocus: {
       cut: '体脂肪を落としながら筋肉量を保つことを重視し、週あたりの減量ペースが体重の0.5〜1%程度に収まっているかを確認してください。',
       contest: '大会日から逆算した調整として、残り日数に対して必要な減量ペース、トレーニング量の維持、大会直前の過ごし方の注意点まで考えてください。大会日が未設定なら設定をすすめてください。',
@@ -1975,7 +1976,8 @@ const MSG = {
       'ให้พิจารณาค่าที่ตั้งไว้ทั้งหมด (เป้าหมาย น้ำหนักเป้าหมายและส่วนที่เหลือ วันประกวดและจำนวนวันที่เหลือ เพศ อายุ ส่วนสูง ระดับกิจกรรม BMR TDEE แคลอรีที่เพิ่ม/ลดต่อวัน แคลอรีเป้าหมาย เป้าหมายโปรตีน) แล้วเทียบกับบันทึกจริง ' +
       'จากนั้นเขียน (1) สิ่งที่ทำได้ดี (2) สิ่งที่ควรปรับปรุง (3) สิ่งที่ควรทำในสัปดาห์หน้าอย่างเป็นรูปธรรม เป็นภาษาไทย ความยาวประมาณ 300–500 ตัวอักษร ' +
       'อ้างอิงตัวเลขเป็นเหตุผล ให้กำลังใจแต่ตรงไปตรงมา ถ้าค่าที่ตั้งไว้กับบันทึกจริงไม่ตรงกัน (เช่น แคลอรีที่กินจริงกับเป้าหมาย หรือความเร็วในการเปลี่ยนน้ำหนัก) ให้ชี้ให้เห็น ' +
-      'อย่าวินิจฉัยทางการแพทย์หรือแนะนำการจำกัดอาหารแบบสุดโต่ง ไม่ต้องใช้หัวข้อ ให้ขึ้นต้นแต่ละข้อด้วย "・"\n\n' + json,
+      'อย่าวินิจฉัยทางการแพทย์หรือแนะนำการจำกัดอาหารแบบสุดโต่ง ไม่ต้องใช้หัวข้อ ให้ขึ้นต้นแต่ละข้อด้วย "・" ' +
+      'todaySoFar คือข้อมูลของวันนี้ที่ยังไม่จบวัน (localTime คือเวลาปัจจุบัน) อย่าประเมินเหมือนเป็นผลของทั้งวัน และอย่าบอกว่าวันนี้กินน้อยหรือไม่ถึงเป้า ให้ประเมินจาก dailyLast28days (วันที่จบแล้วจนถึงเมื่อวาน) ส่วนวันนี้ให้บอกเพียงว่าเวลาที่เหลือควรกินหรือทำอะไร\n\n' + json,
     coachFocus: {
       cut: 'เน้นลดไขมันโดยรักษากล้ามเนื้อ และตรวจว่าน้ำหนักลดลงประมาณ 0.5–1% ของน้ำหนักตัวต่อสัปดาห์หรือไม่',
       contest: 'วางแผนย้อนกลับจากวันประกวด ดูความเร็วในการลดที่ต้องการเทียบกับจำนวนวันที่เหลือ การรักษาปริมาณการเทรน และข้อควรระวังช่วงก่อนประกวด ถ้ายังไม่ได้ตั้งวันประกวดให้แนะนำให้ตั้ง',
@@ -2171,7 +2173,8 @@ const MSG = {
       'Take all the settings into account (goal, target weight and the amount left, contest date and days left, sex, age, height, activity level, BMR, TDEE, daily calorie adjustment, calorie target, protein goal) and compare them with the actual records. ' +
       'Then write (1) what is going well, (2) what to improve, and (3) concrete actions for the next week, in English, in about 120–200 words. ' +
       'Use the numbers as evidence. Be encouraging but direct. If the settings and the records do not match (for example, the gap between the calorie target and actual intake, or the pace of weight change), point it out. ' +
-      'Do not give medical diagnoses or recommend extreme diets. Do not use headings; start each item with "・".\n\n' + json,
+      'Do not give medical diagnoses or recommend extreme diets. Do not use headings; start each item with "・". ' +
+      'todaySoFar is today\'s partial progress (localTime is the current time). Do not judge it as a finished day or say today\'s intake is low or short. Base your evaluation on dailyLast28days (completed days up to yesterday); for today, only say what to eat or do in the time that is left.\n\n' + json,
     coachFocus: {
       cut: 'Focus on losing body fat while keeping muscle, and check that weekly weight loss stays around 0.5–1% of body weight.',
       contest: 'Plan backwards from the contest date: the weight-loss pace needed for the days left, keeping training volume, and what to watch in the final days. If no contest date is set, suggest setting one.',
@@ -4646,6 +4649,7 @@ function coachPayload() {
   const daily = days.map(d => {
     const fi = foodItems(d), pfc = sumPfc(fi), tr = trItems(d);
     const row = { date: d };
+    if (d === end) row.dayInProgress = true; // 今日はまだ途中。1日の結果として評価させない
     if (state.weights[d] !== undefined) row.weight = state.weights[d];
     if (fi.length) { row.kcal = fi.reduce((s, it) => s + it.kcal, 0); if (pfc.has) { row.protein = round1(pfc.p); row.fat = round1(pfc.f); row.carbs = round1(pfc.c); } }
     if (tr.length) {
@@ -4653,8 +4657,9 @@ function coachPayload() {
       row.volumeKg = Math.round(dayVolume(tr));
       const cm = tr.filter(it => it.part === 'cardio').reduce((s, it) => s + it.min, 0); if (cm) row.cardioMin = cm;
     }
-    return Object.keys(row).length > 1 ? row : null;
+    return Object.keys(row).length > (d === end ? 2 : 1) ? row : null;
   }).filter(Boolean);
+  const todayRow = daily.length && daily[daily.length - 1].date === end ? daily.pop() : null;
   const b = state.bmr, ds = sortedWeightDates();
   return {
     today: end,
@@ -4666,7 +4671,8 @@ function coachPayload() {
       bmrKcal: b.bmr, tdeeKcal: b.tdee, dailyCalorieAdjustKcal: b.dir === 'keep' ? 0 : (b.dir === 'plus' ? 1 : -1) * (b.deficit || 0), targetIntakeKcal: b.targetIntake } : null,
     latestWeightKg: lw ? lw.value : null, startWeightKg: ds.length ? state.weights[ds[0]] : null, startDate: ds[0] || null,
     proteinTargetG: proteinTarget(), proteinRuleGPerKg: PROTEIN_PER_KG,
-    last7days: weeklySummary(end), dailyLast28days: daily,
+    last7days: weeklySummary(end), dailyLast28days: daily, // 確定した日だけ（今日は含めない）
+    todaySoFar: todayRow ? { ...todayRow, localTime: new Date().toTimeString().slice(0, 5), note: 'Day still in progress. Values are partial totals so far, not the final result for the day.' } : null,
   };
 }
 async function runCoach() {

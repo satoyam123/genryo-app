@@ -155,6 +155,17 @@ def expenditure_estimate_needs_enough_data(b, errs):
     assert 'Not enough data' in pg.inner_text('#eeBody') and 'weight 5 days' in pg.inner_text('#eeBody')
 
 @test
+def coach_payload_keeps_today_separate(b, errs):
+    pg0 = open_app(b, errs=errs); y = days_ago(pg0, 1); t0 = today(pg0); pg0.close()
+    foods = {y: [{"id": "a", "name": "x", "kcal": 2400, "cat": "m1"}], t0: [{"id": "b", "name": "y", "kcal": 600, "cat": "m1"}]}
+    pg = open_app(b, dict(BASE, foods=foods), errs=errs)
+    p_ = pg.evaluate("coachPayload()")
+    assert [r['date'] for r in p_['dailyLast28days']] == [y], p_['dailyLast28days']
+    assert p_['todaySoFar']['kcal'] == 600 and p_['todaySoFar']['dayInProgress'] is True
+    for lang in ['ja', 'th', 'en']:
+        assert 'todaySoFar' in pg.evaluate(f"MSG.{lang}.coachPrompt('{{}}', 'x', 'y')"), lang
+
+@test
 def stopwatch_fullscreen_labels_and_fixed_width(b, errs):
     pg = open_app(b, lang='th', errs=errs)
     pg.evaluate("showTab('train'); openStopwatch()"); pg.wait_for_timeout(300)
