@@ -250,6 +250,29 @@ def weight_chart_shows_seven_day_average(b, errs):
     assert pg2.evaluate("chart.data.datasets.length") == 1
 
 @test
+def maintain_phase_uses_maintenance_calories(b, errs):
+    bmr = {"sex": "male", "age": 35, "height": 172, "weight": 80, "formula": "mifflin", "activity": "1.55", "deficit": 500, "dir": "minus", "bmr": 1700, "tdee": 2700, "targetIntake": 2200}
+    pg = open_app(b, dict(BASE, bmr=bmr, goalType='cut'), lang='en', errs=errs)
+    pg.evaluate("document.querySelector('#goalType button[data-g=\"maintain\"]').click()"); pg.wait_for_timeout(200)
+    s = stored(pg)
+    assert s['goalType'] == 'maintain' and s['bmr']['dir'] == 'keep' and s['bmr']['targetIntake'] == 2700 and s['bmr']['deficit'] == 500, s['bmr']
+    assert pg.evaluate("getComputedStyle(document.getElementById('bDeficit')).display") == 'none'
+    assert 'maintenance' in pg.evaluate("document.getElementById('bHeroSub').textContent")
+    pg.evaluate("document.querySelector('#goalType button[data-g=\"cut\"]').click()"); pg.wait_for_timeout(200)
+    s = stored(pg)                                                    # 減量に戻すと、元の引く量で計算し直す
+    assert s['bmr']['dir'] == 'minus' and s['bmr']['targetIntake'] == 2200, s['bmr']
+    pg.reload(); pg.wait_for_timeout(500)
+    assert stored(pg)['goalType'] == 'cut'
+    # 週間レビュー：維持は±0.5%以内なら「安定」、外れたら「変動あり」
+    pg0 = open_app(b, errs=errs); mon = pg0.evaluate("weekStartOf(todayStr())")
+    last = [pg0.evaluate(f"addDays('{mon}', {n})") for n in range(-7, 0)]; prev = [pg0.evaluate(f"addDays('{mon}', {n})") for n in range(-14, -7)]; pg0.close()
+    for w, want in ((79.8, 'ok'), (79.0, 'drift')):
+        pg2 = open_app(b, dict(BASE, weights={**{d: 80.0 for d in prev}, **{d: w for d in last}}, goalType='maintain'), lang='en', errs=errs)
+        r = pg2.evaluate(f"weekReview('{last[0]}')")
+        assert r['pace'] == want, (w, r['pace'], r['pct'])
+        pg2.close()
+
+@test
 def every_tab_and_language_renders_without_errors(b, errs):
     for lang in ['ja', 'th', 'en']:
         pg = open_app(b, lang=lang, errs=errs)

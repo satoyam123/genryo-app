@@ -320,6 +320,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   details.fold[open] > summary{margin-bottom:6px}
   .fold-meta{font-size:12.5px;color:var(--muted)}
   .seg.light.three button{font-size:14px}
+  .seg.light.four{display:grid;grid-template-columns:1fr 1fr}
 
   /* トレーニング */
   /* ストップウォッチ：ヒーロー右側の丸ボタン → 全画面 */
@@ -1257,9 +1258,10 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       <details class="panel fold" id="foldGoal">
         <summary><h2 data-i18n="goalTitle">目的と目標体重</h2><span class="fold-meta" id="goalSummary"></span></summary>
         <label data-i18n="purpose">目的</label>
-        <div class="seg light three" id="goalType">
+        <div class="seg light four" id="goalType">
           <button type="button" data-g="cut" class="on" data-i18n="gCut">減量</button>
           <button type="button" data-g="contest" data-i18n="gContest">コンテスト調整</button>
+          <button type="button" data-g="maintain" data-i18n="gMaintain">維持</button>
           <button type="button" data-g="bulk" data-i18n="gBulk">増量</button>
         </div>
         <label for="goalInput" data-i18n="goalWeightKg">目標体重（kg）</label>
@@ -1623,7 +1625,7 @@ const STATIC_EN = {
   coachTitle: 'Personal trainer', coachLead: 'Tap the icon on the right and the trainer comments on your records (only a summary of the numbers is sent).',
   weekStats: 'Last 7 days', partVolTitle: 'Volume by body part',
   settingsTitle: 'Settings', goalTitle: 'Goal and target weight', purpose: 'Goal',
-  gCut: 'Cut', gContest: 'Contest prep', gBulk: 'Bulk', goalWeightKg: 'Target weight (kg)', set: 'Set', clear: 'Clear',
+  gCut: 'Cut', gContest: 'Contest prep', gMaintain: 'Maintain', gBulk: 'Bulk', goalWeightKg: 'Target weight (kg)', set: 'Set', clear: 'Clear',
   bmrTitle: 'BMR and calorie target', bmrHeroK: 'Daily calorie target',
   sex: 'Sex', male: 'Male', female: 'Female', ageLabel: 'Age (years)', heightLabel: 'Height (cm)',
   formula: 'Formula', fNihnOpt: 'NIHN (for Japanese adults)', fMifflinOpt: 'Mifflin-St Jeor',
@@ -1712,7 +1714,7 @@ const STATIC_TH = {
   weekStats: 'สรุป 7 วันล่าสุด', contestTitle: 'การแข่งขันเพาะกาย',
   contestLead: 'ตั้งวันแข่งแล้วจะแสดงจำนวนวันที่เหลือ และอัตราที่ต้องเปลี่ยนน้ำหนักต่อสัปดาห์เพื่อให้ถึงน้ำหนักเป้าหมาย',
   contestDateAria: 'วันแข่ง', goalTitle: 'เป้าหมายและน้ำหนักเป้าหมาย', purpose: 'เป้าหมาย',
-  gCut: 'ลดน้ำหนัก', gContest: 'ปรับร่างเพื่อประกวด', gBulk: 'เพิ่มน้ำหนัก', goalWeightKg: 'น้ำหนักเป้าหมาย (kg)',
+  gCut: 'ลดน้ำหนัก', gContest: 'ปรับร่างเพื่อประกวด', gMaintain: 'คงน้ำหนัก', gBulk: 'เพิ่มน้ำหนัก', goalWeightKg: 'น้ำหนักเป้าหมาย (kg)',
   contestHint: 'ตั้งวันแข่งได้ที่แท็บ "ประเมิน"', navTrain: 'เทรน', navEval: 'ประเมิน',
   swOpenAria: 'เปิดนาฬิกาจับเวลา', aiCamera: 'ถ่ายรูป', aiLibrary: 'คลังรูป', photoClearAria: 'เอารูปออก',
   aiNameLabel: 'ชื่ออาหาร (ไม่บังคับ・ใส่แล้วแม่นยำขึ้น)', aiNamePh: 'ข้าวกะเพราไก่ไข่ดาว', accentLabel: 'สีธีม', fbTitle: 'เสียงและการสั่น', fbSound: 'มีเสียง "แกร๊ก" เมื่อสลับหน้า', fbVib: 'สั่นเบาๆ เมื่อสลับหน้า',
@@ -1724,7 +1726,7 @@ const MSG = {
     dialKnobAria: '画面を切り替える（タップで一覧、左右にはじくと隣の画面、押したまま左右にスワイプして選ぶ）',
     dialHint: '下の丸いボタンを左右にはじくと隣の画面へ。押したまま左右にスワイプすると一覧から選べます',
     tabNames: { food: '食事', weight: '体重', train: 'トレーニング', record: 'レコード', eval: '評価', settings: '設定' },
-    gTypes: { cut: '減量', contest: 'コンテスト調整', bulk: '増量' },
+    gTypes: { cut: '減量', contest: 'コンテスト調整', maintain: '維持', bulk: '増量' },
     machines: { treadmill: 'トレッドミル', stairs: '階段' },
     exPresets: {
       chest: ['ベンチプレス', 'インクラインベンチプレス', 'ダンベルプレス', 'ダンベルフライ', 'ケーブルクロスオーバー', 'チェストプレス', 'ディップス'],
@@ -1793,6 +1795,7 @@ const MSG = {
     coachFocus: {
       cut: '体脂肪を落としながら筋肉量を保つことを重視し、週あたりの減量ペースが体重の0.5〜1%程度に収まっているかを確認してください。',
       contest: '大会日から逆算した調整として、残り日数に対して必要な減量ペース、トレーニング量の維持、大会直前の過ごし方の注意点まで考えてください。大会日が未設定なら設定をすすめてください。',
+      maintain: '体重と筋力を保てているかを重視し、週あたりの体重の変化が±0.5%程度に収まっているか、主要種目の重量と回数が保たれているかを確認してください。',
       bulk: '脂肪の増え過ぎを抑えながら筋肉量を増やすことを重視し、週あたりの増加ペースが体重の0.25〜0.5%程度に収まっているか、トレーニングのボリュームが伸びているかを確認してください。',
     },
     // v4：レコード・ジム・目標の円・ストップウォッチ・はじめての起動
@@ -1816,6 +1819,10 @@ const MSG = {
     obPurposeT: '目的を選ぶ', obPurposeP: '目的によって、目標カロリーの計算とAIコーチのアドバイスが変わります。あとから設定画面で変えられます。',
     obDesc_cut: '体脂肪を落として体重を減らす。消費カロリーより少なく食べます。',
     obDesc_contest: 'ボディビル・フィジークなどの大会日に向けて仕上げる。大会日までの日数から逆算します。',
+    obDesc_maintain: '今の体重を保つ。消費カロリーと同じくらい食べます。減量のあとの休止期間にも使えます。',
+    heroSubKeep: '基礎代謝 {b}kcal／消費 {t}kcal／維持', rMetaKeep: '{f}／{a}／維持カロリー', obResPKeep: '1日の消費カロリーを、そのまま目標にします。',
+    rvPaceStable: '安定', rvPaceDrift: '変動あり', rvWinStable: '体重を維持（{p}% / 週）',
+    rvTipKeepDown: '体重が減っている（{p}% / 週）。維持が目的なら1日100kcal増やす', rvTipKeepUp: '体重が増えている（{p}% / 週）。維持が目的なら1日100kcal減らす',
     obDesc_bulk: '筋肉を増やすために体重を増やす。消費カロリーより少し多く食べます。',
     obContestDate: '大会日（あとで決めてもOK）',
     obBodyT: '体の情報', obBodyP: '基礎代謝と目標カロリーの計算に使います。データはこのスマホの中だけに保存されます。',
@@ -1918,7 +1925,7 @@ const MSG = {
     dialKnobAria: 'สลับหน้า (แตะเพื่อดูทั้งหมด ปัดซ้าย-ขวาสั้นๆ เพื่อไปหน้าถัดไป หรือกดค้างแล้วปัดเพื่อเลือก)',
     dialHint: 'ปัดปุ่มวงกลมด้านล่างไปซ้าย-ขวาสั้นๆ เพื่อไปหน้าถัดไป หรือกดค้างแล้วปัดเพื่อเลือกจากทั้งหมด',
     tabNames: { food: 'อาหาร', weight: 'น้ำหนัก', train: 'เทรน', record: 'เรคคอร์ด', eval: 'ประเมิน', settings: 'ตั้งค่า' },
-    gTypes: { cut: 'ลดน้ำหนัก', contest: 'ปรับร่างเพื่อประกวด', bulk: 'เพิ่มน้ำหนัก' },
+    gTypes: { cut: 'ลดน้ำหนัก', contest: 'ปรับร่างเพื่อประกวด', maintain: 'คงน้ำหนัก', bulk: 'เพิ่มน้ำหนัก' },
     machines: { treadmill: 'ลู่วิ่ง', stairs: 'เครื่องขึ้นบันได' },
     exPresets: {
       chest: ['Bench Press', 'Incline Bench Press', 'Dumbbell Press', 'Dumbbell Fly', 'Cable Crossover', 'Chest Press', 'Dips'],
@@ -1987,6 +1994,7 @@ const MSG = {
     coachFocus: {
       cut: 'เน้นลดไขมันโดยรักษากล้ามเนื้อ และตรวจว่าน้ำหนักลดลงประมาณ 0.5–1% ของน้ำหนักตัวต่อสัปดาห์หรือไม่',
       contest: 'วางแผนย้อนกลับจากวันประกวด ดูความเร็วในการลดที่ต้องการเทียบกับจำนวนวันที่เหลือ การรักษาปริมาณการเทรน และข้อควรระวังช่วงก่อนประกวด ถ้ายังไม่ได้ตั้งวันประกวดให้แนะนำให้ตั้ง',
+      maintain: 'เน้นว่ารักษาน้ำหนักและความแข็งแรงได้หรือไม่ ตรวจสอบว่าน้ำหนักเปลี่ยนไม่เกินประมาณ ±0.5% ต่อสัปดาห์ และน้ำหนักกับจำนวนครั้งของท่าหลักยังคงเดิม',
       bulk: 'เน้นเพิ่มกล้ามเนื้อโดยไม่ให้ไขมันเพิ่มมากเกินไป ตรวจว่าน้ำหนักเพิ่มประมาณ 0.25–0.5% ของน้ำหนักตัวต่อสัปดาห์หรือไม่ และวอลุ่มการเทรนเพิ่มขึ้นหรือไม่',
     },
     gymDefault: 'ยิมของฉัน (โฮม)', gymNew: 'ยิม {n}', gymNameAria: 'ชื่อยิม {n}', confirmGymDel: 'ลบ "{n}" ใช่ไหม? (บันทึกยังอยู่)',
@@ -2009,6 +2017,10 @@ const MSG = {
     obPurposeT: 'เลือกเป้าหมาย', obPurposeP: 'การคำนวณแคลอรีเป้าหมายและคำแนะนำของโค้ช AI จะเปลี่ยนตามเป้าหมาย เปลี่ยนภายหลังได้ในหน้าตั้งค่า',
     obDesc_cut: 'ลดไขมันและน้ำหนัก กินน้อยกว่าแคลอรีที่ใช้',
     obDesc_contest: 'เตรียมร่างให้พร้อมสำหรับวันประกวดเพาะกายหรือฟิสิก วางแผนย้อนกลับจากวันประกวด',
+    obDesc_maintain: 'รักษาน้ำหนักปัจจุบัน กินเท่ากับแคลอรีที่ใช้ ใช้เป็นช่วงพักหลังลดน้ำหนักได้ด้วย',
+    heroSubKeep: 'BMR {b} kcal / ใช้ไป {t} kcal / คงน้ำหนัก', rMetaKeep: '{f} / {a} / แคลอรีคงน้ำหนัก', obResPKeep: 'ใช้แคลอรีที่ใช้ต่อวันเป็นเป้าหมายโดยตรง',
+    rvPaceStable: 'คงที่', rvPaceDrift: 'มีการเปลี่ยนแปลง', rvWinStable: 'รักษาน้ำหนักได้ ({p}% / สัปดาห์)',
+    rvTipKeepDown: 'น้ำหนักกำลังลด ({p}% / สัปดาห์) หากต้องการคงน้ำหนัก เพิ่มวันละ 100 kcal', rvTipKeepUp: 'น้ำหนักกำลังเพิ่ม ({p}% / สัปดาห์) หากต้องการคงน้ำหนัก ลดวันละ 100 kcal',
     obDesc_bulk: 'เพิ่มน้ำหนักเพื่อสร้างกล้ามเนื้อ กินมากกว่าแคลอรีที่ใช้เล็กน้อย',
     obContestDate: 'วันประกวด (ตั้งทีหลังได้)',
     obBodyT: 'ข้อมูลร่างกาย', obBodyP: 'ใช้คำนวณ BMR และแคลอรีเป้าหมาย ข้อมูลจะเก็บไว้ในมือถือเครื่องนี้เท่านั้น',
@@ -2111,7 +2123,7 @@ const MSG = {
     dialKnobAria: 'Switch screens (tap for the list, flick left or right for the next screen, hold and swipe to choose)',
     dialHint: 'Flick the round button left or right to move to the next screen. Hold and swipe to choose from the list',
     tabNames: { food: 'Food', weight: 'Weight', train: 'Training', record: 'Record', eval: 'Review', settings: 'Settings' },
-    gTypes: { cut: 'Cut', contest: 'Contest prep', bulk: 'Bulk' },
+    gTypes: { cut: 'Cut', contest: 'Contest prep', maintain: 'Maintain', bulk: 'Bulk' },
     machines: { treadmill: 'Treadmill', stairs: 'Stairs' },
     exPresets: {
       chest: ['Bench press', 'Incline bench press', 'Dumbbell press', 'Dumbbell fly', 'Cable crossover', 'Chest press', 'Dips'],
@@ -2178,6 +2190,7 @@ const MSG = {
     coachFocus: {
       cut: 'Focus on losing body fat while keeping muscle, and check that weekly weight loss stays around 0.5–1% of body weight.',
       contest: 'Plan backwards from the contest date: the weight-loss pace needed for the days left, keeping training volume, and what to watch in the final days. If no contest date is set, suggest setting one.',
+      maintain: 'Focus on whether weight and strength are being held: check that weekly weight change stays within about ±0.5% and that load and reps on the main lifts are holding.',
       bulk: 'Focus on gaining muscle without adding too much fat. Check that weekly gain stays around 0.25–0.5% of body weight and that training volume is going up.',
     },
     gymDefault: 'My gym (home)', gymNew: 'Gym {n}', gymNameAria: 'Name of gym {n}', confirmGymDel: 'Delete “{n}”? (Your records stay)',
@@ -2200,6 +2213,10 @@ const MSG = {
     obPurposeT: 'Choose your goal', obPurposeP: 'Your goal changes how the calorie target is calculated and what the AI coach advises. You can change it later in Settings.',
     obDesc_cut: 'Lose body fat and weight. You eat less than you burn.',
     obDesc_contest: 'Peak for a bodybuilding or physique contest. Plans backwards from the contest date.',
+    obDesc_maintain: 'Hold your current weight. You eat about what you burn. Also useful as a break after a cut.',
+    heroSubKeep: 'BMR {b} kcal / TDEE {t} kcal / maintenance', rMetaKeep: '{f} / {a} / maintenance calories', obResPKeep: 'Your target is simply your daily calories burned.',
+    rvPaceStable: 'Stable', rvPaceDrift: 'Drifting', rvWinStable: 'Weight held steady ({p}% / week)',
+    rvTipKeepDown: 'Weight is dropping ({p}% / week). To maintain, add 100 kcal a day', rvTipKeepUp: 'Weight is rising ({p}% / week). To maintain, cut 100 kcal a day',
     obDesc_bulk: 'Gain weight to build muscle. You eat a little more than you burn.',
     obContestDate: 'Contest date (you can set it later)',
     obBodyT: 'Your body', obBodyP: 'Used to calculate your BMR and calorie target. Your data is stored only on this phone.',
@@ -2437,7 +2454,7 @@ function normalize(obj) {
   }
   const g = num(obj.goalWeight);
   if (g >= LIMIT.wMin && g <= LIMIT.wMax) s.goalWeight = round1(g);
-  if (['cut', 'contest', 'bulk'].includes(obj.goalType)) s.goalType = obj.goalType;
+  if (['cut', 'contest', 'maintain', 'bulk'].includes(obj.goalType)) s.goalType = obj.goalType;
   if (isValidDate(obj.contestDate)) s.contestDate = obj.contestDate;
 
   const cleanItem = (it) => {
@@ -2469,7 +2486,7 @@ function normalize(obj) {
       bmr: num(b.bmr) || null, tdee: num(b.tdee) || null,
       targetIntake: num(b.targetIntake) > 0 ? Math.round(num(b.targetIntake)) : null,
       updatedAt: typeof b.updatedAt === 'string' ? b.updatedAt : null,
-      dir: b.dir === 'plus' ? 'plus' : 'minus', // 増量は維持カロリーに足す
+      dir: b.dir === 'plus' ? 'plus' : b.dir === 'keep' ? 'keep' : 'minus', // 増量は足す、維持はそのまま、ほかは引く
     };
   }
   // ジム（最低1つ。最初のジムがホーム）
@@ -2861,7 +2878,8 @@ function deleteWeight(date) {
 }
 
 /* 目標（設定タブ） */
-function goalDirection() { return state.goalType === 'bulk' ? 1 : -1; } // 増量は+、減量・大会減量は−
+function goalDirection() { return state.goalType === 'bulk' ? 1 : state.goalType === 'maintain' ? 0 : -1; } // 増量は+、維持は0、減量・大会減量は−
+const KEEP_BAND = 0.5; // 維持：目標体重との差がこの範囲（kg）なら達成とみなす
 function renderStats() {
   const ds = sortedWeightDates();
   $('goalBar').style.display = 'none';
@@ -2875,10 +2893,10 @@ function renderStats() {
   const diff = round1(latest - start);
   $('stChange').innerHTML = `${signed(diff)}<small>kg</small>`;
   const good = goalDirection() * diff > 0;
-  $('stChange').style.color = diff === 0 ? '' : good ? 'var(--ok)' : 'var(--danger)';
+  $('stChange').style.color = diff === 0 || goalDirection() === 0 ? '' : good ? 'var(--ok)' : 'var(--danger)';
   if (state.goalWeight === null) { $('stRemain').innerHTML = `<small>${t('notSet')}</small>`; return; }
   const goal = state.goalWeight;
-  const reached = goalDirection() > 0 ? latest >= goal : latest <= goal;
+  const reached = goalDirection() === 0 ? Math.abs(latest - goal) <= KEEP_BAND : goalDirection() > 0 ? latest >= goal : latest <= goal;
   $('stRemain').innerHTML = reached ? t('reached') : `${Math.abs(round1(latest - goal)).toFixed(1)}<small>kg</small>`;
   const span = goal - start;
   const pct = span === 0 ? 100 : Math.max(0, Math.min(100, (latest - start) / span * 100));
@@ -2956,7 +2974,7 @@ function renderExpenditure() {
   if (!e.ok) { $('eeBody').innerHTML = `<p class="lead" style="margin-top:8px">${esc(t('eeNeed'))}</p><p class="lead" style="margin-top:6px"><b>${esc(t('eeHave', { w: e.wDays, f: e.fDays }))}</b></p>`; return; }
   let rows = row(t('eeIntake', { n: e.fDays }), `${fmtInt(e.intake)} kcal`) + row(t('eeWeight', { n: e.wDays }), t('eeWeightV', { v: signed(e.perWeek, 2) }));
   if (b && b.tdee) rows += row(t('eeFormula'), t('eeFormulaV', { v: fmtInt(b.tdee), d: signed(e.tdee - b.tdee, 0) }));
-  if (b && b.targetIntake && b.deficit) rows += row(t(b.dir === 'plus' ? 'eeSuggestBulk' : 'eeSuggestCut', { a: fmtInt(b.deficit) }), t('eeSuggestV', { v: fmtInt(b.dir === 'plus' ? e.tdee + b.deficit : e.tdee - b.deficit) }));
+  if (b && b.targetIntake && b.deficit && b.dir !== 'keep') rows += row(t(b.dir === 'plus' ? 'eeSuggestBulk' : 'eeSuggestCut', { a: fmtInt(b.deficit) }), t('eeSuggestV', { v: fmtInt(b.dir === 'plus' ? e.tdee + b.deficit : e.tdee - b.deficit) }));
   $('eeBody').innerHTML = `<div class="pv-sum"><span>${esc(t('eeNow'))}</span><b>${fmtInt(e.tdee)}<small>${esc(t('eeUnit'))}</small></b></div><div class="stat-list">${rows}</div><p class="lead" style="margin-top:10px">${esc(t('eeNote'))}</p>`;
 }
 function dayKcal(d) { const it = foodItems(d); return it.length ? it.reduce((s, x) => s + x.kcal, 0) : null; }
@@ -4318,7 +4336,7 @@ function weeklySummary(endDate = todayStr()) {
    月曜はじまりの固定週で、身体・栄養・トレーニングを同じ1週間に並べる。
    数字は記録にある事実だけを使い、足りない項目は平均を出さず「データ不足」と出す。
    判定のしきい値は検証中の仮の値（設計書 第7項）。画面では「参考値」と明記する */
-const RV = { minW: 3, minFood: 3, fastCut: 1.0, slowCut: 0.25, fastBulk: 0.5, slowBulk: 0.1, strDown: -5, strSlight: -2.5, strUp: 2.5, baseWeeks: 3, sameWDays: 28, minProtein: 1.6, lifts: 3 };
+const RV = { minW: 3, minFood: 3, keepBand: 0.5, fastCut: 1.0, slowCut: 0.25, fastBulk: 0.5, slowBulk: 0.1, strDown: -5, strSlight: -2.5, strUp: 2.5, baseWeeks: 3, sameWDays: 28, minProtein: 1.6, lifts: 3 };
 let rvWeek = null; // 表示中の週の月曜（null＝今週）
 function weekStartOf(d) { return addDays(d, -((parseDate(d).getDay() + 6) % 7)); }
 function weekDates(start) { return Array.from({ length: 7 }, (_, i) => addDays(start, i)); }
@@ -4386,11 +4404,11 @@ function weekPRs(start) {
 /** 1週間ぶんのレビューをまとめる（表示とテストの両方で使う） */
 function weekReview(start) {
   const today = todayStr(), dates = weekDates(start), inProgress = dates[6] >= today, elapsed = dates.filter(d => d <= today).length;
-  const bulk = state.goalType === 'bulk';
+  const bulk = state.goalType === 'bulk', keep = state.goalType === 'maintain';
   const body = weekBody(start), prevBody = weekBody(addDays(start, -7)), food = weekFood(start);
   const pct = body.avg !== null && prevBody.avg !== null ? (body.avg - prevBody.avg) / prevBody.avg * 100 : null;
   const move = pct === null ? null : (bulk ? pct : -pct); // 目的の向きに進んだ量（%/週）
-  const pace = move === null || inProgress ? null : move > (bulk ? RV.fastBulk : RV.fastCut) ? 'fast' : move < (bulk ? RV.slowBulk : RV.slowCut) ? 'slow' : 'ok';
+  const pace = move === null || inProgress ? null : keep ? (Math.abs(pct) <= RV.keepBand ? 'ok' : 'drift') : move > (bulk ? RV.fastBulk : RV.fastCut) ? 'fast' : move < (bulk ? RV.slowBulk : RV.slowCut) ? 'slow' : 'ok';
   const trDates = dates.filter(d => trItems(d).length), sets = {};
   for (const d of dates) for (const it of trItems(d)) if (it.part !== 'cardio') sets[it.part] = (sets[it.part] || 0) + 1;
   const lifts = mainLifts(RV.lifts).map(ex => weekLift(ex, start)).filter(Boolean);
@@ -4401,7 +4419,7 @@ function weekReview(start) {
 
   const f1 = (n) => signed(n, 1), k1 = (n) => n.toFixed(1), wins = [], tips = [];
   if (!bulk && !inProgress && strPct !== null && strPct > RV.strSlight) wins.push(t('rvWinHold', { p: f1(strPct) }));
-  if (pace === 'ok') wins.push(t('rvWinPace', { p: f1(pct) }));
+  if (pace === 'ok') wins.push(t(keep ? 'rvWinStable' : 'rvWinPace', { p: f1(pct) }));
   if (food.inRange !== null && food.inRange >= 5) wins.push(t('rvWinRange', { n: food.inRange }));
   if (perKg !== null && perKg >= 2) wins.push(t('rvWinProtein', { k: k1(perKg) }));
   if (trDates.length) wins.push(t('rvWinTrain', { n: trDates.length }));
@@ -4409,7 +4427,8 @@ function weekReview(start) {
 
   const strBad = strPct !== null && strPct <= RV.strSlight;
   if (inProgress) tips.push(t('rvTipWait')); else {
-  if (pace === 'fast' && !bulk && strBad) tips.push(t('rvTipFastStr', { p: f1(pct), s: f1(strPct) }));
+  if (pace === 'drift') tips.push(t(pct < 0 ? 'rvTipKeepDown' : 'rvTipKeepUp', { p: f1(pct) }));
+  else if (pace === 'fast' && !bulk && strBad) tips.push(t('rvTipFastStr', { p: f1(pct), s: f1(strPct) }));
   else if (pace === 'fast') tips.push(t(bulk ? 'rvTipFastBulk' : 'rvTipFast', { p: f1(pct) }));
   else if (strPct !== null && strPct <= RV.strDown) tips.push(t('rvTipStr', { s: f1(strPct) }));
   if (perKg !== null && perKg < RV.minProtein) tips.push(t('rvTipProtein', { k: k1(perKg), m: RV.minProtein }));
@@ -4435,7 +4454,7 @@ function renderReview() {
   const span = r.inProgress ? r.elapsed : 7, fSpan = r.inProgress ? Math.max(0, r.elapsed - 1) : 7;
 
   // 身体
-  const paceChip = r.pace ? chip(r.pace === 'ok' ? 'ok' : 'warn', t(r.pace === 'ok' ? 'rvPaceOk' : r.pace === 'fast' ? 'rvPaceFast' : 'rvPaceSlow')) : '';
+  const paceChip = r.pace ? chip(r.pace === 'ok' ? 'ok' : 'warn', t(r.pace === 'drift' ? 'rvPaceDrift' : r.pace === 'ok' ? (state.goalType === 'maintain' ? 'rvPaceStable' : 'rvPaceOk') : r.pace === 'fast' ? 'rvPaceFast' : 'rvPaceSlow')) : '';
   let h = sec(t('rvBody'), paceChip, big(r.body.avg === null ? null : r.body.avg.toFixed(1), 'kg') + `<div class="stat-list">`
     + row(t('rvVsPrev'), r.pct === null ? na : t('rvVsPrevV', { d: signed(r.body.avg - r.prevBody.avg, 1), p: signed(r.pct, 2) }))
     + row(t('rvWDays'), t('rvDaysV', { n: r.body.days, m: span })) + `</div>`);
@@ -4659,7 +4678,7 @@ function coachPayload() {
       remainingKg: state.goalWeight !== null && lw ? round1(state.goalWeight - lw.value) : null,
       contestDate: state.contestDate, daysToContest: state.contestDate ? daysBetween(end, state.contestDate) : null },
     profile: b ? { sex: b.sex, age: b.age, heightCm: b.height, weightAtCalcKg: b.weight, formula: b.formula, activityFactor: Number(b.activity),
-      bmrKcal: b.bmr, tdeeKcal: b.tdee, dailyCalorieAdjustKcal: (b.dir === 'plus' ? 1 : -1) * (b.deficit || 0), targetIntakeKcal: b.targetIntake } : null,
+      bmrKcal: b.bmr, tdeeKcal: b.tdee, dailyCalorieAdjustKcal: b.dir === 'keep' ? 0 : (b.dir === 'plus' ? 1 : -1) * (b.deficit || 0), targetIntakeKcal: b.targetIntake } : null,
     latestWeightKg: lw ? lw.value : null, startWeightKg: ds.length ? state.weights[ds[0]] : null, startDate: ds[0] || null,
     proteinTargetG: proteinTarget(), proteinRuleGPerKg: PROTEIN_PER_KG,
     last7days: weeklySummary(end), dailyLast28days: daily,
@@ -4734,38 +4753,44 @@ function doCalc() {
   saveState(); renderBmrResult(); renderSettingsSummary(); toast(t('targetSaved'));
   $('bmrResultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-/** 目標摂取カロリー：減量・コンテスト調整は維持カロリーから引き、増量は足す */
+/** 目標摂取カロリー：減量・コンテスト調整は維持カロリーから引き、増量は足し、維持はそのまま使う */
+const goalDir = (g) => g === 'bulk' ? 'plus' : g === 'maintain' ? 'keep' : 'minus';
+const targetFor = (tdee, dir, a) => Math.round(dir === 'plus' ? tdee + a : dir === 'keep' ? tdee : tdee - a);
 function computeTarget({ sex, age, height, weight, formula, activity, amount, goal }) {
   const bmr = Math.round(calcBMR(sex, age, height, weight, formula)), tdee = Math.round(bmr * parseFloat(activity));
-  const dir = goal === 'bulk' ? 'plus' : 'minus', a = Math.round(amount || 0);
-  return { bmr, tdee, deficit: a, dir, targetIntake: Math.round(dir === 'plus' ? tdee + a : tdee - a) };
+  const dir = goalDir(goal), a = Math.round(amount || 0);
+  return { bmr, tdee, deficit: a, dir, targetIntake: targetFor(tdee, dir, a) };
 }
 /** 目的が変わったら、増やす／減らすの向きを合わせて目標を計算し直す */
 function syncTargetToGoal() {
   const b = state.bmr; if (!b || !b.tdee || !b.targetIntake) return false;
-  const dir = state.goalType === 'bulk' ? 'plus' : 'minus';
+  const dir = goalDir(state.goalType);
   if (b.dir === dir) return false;
-  b.dir = dir; b.targetIntake = dir === 'plus' ? b.tdee + (b.deficit || 0) : b.tdee - (b.deficit || 0);
+  // 維持から戻るとき、増減の量が未設定なら標準の量（減量500・増量300）を入れる
+  if (b.dir === 'keep' && !b.deficit) b.deficit = obDefaultAmount(state.goalType);
+  b.dir = dir; b.targetIntake = targetFor(b.tdee, dir, b.deficit || 0);
   return true;
 }
 function updateDeficitLabel() {
-  const bulk = state.goalType === 'bulk';
-  const l = document.querySelector('label[for="bDeficit"]'); if (l) l.textContent = bulk ? t('surplusLabel') : t('deficitLabelDyn');
+  const bulk = state.goalType === 'bulk', keep = state.goalType === 'maintain';
+  const l = document.querySelector('label[for="bDeficit"]'); if (l) l.style.display = keep ? 'none' : '';
+  $('bDeficit').style.display = keep ? 'none' : ''; // 維持は消費カロリーをそのまま目標にするので、増減の量は聞かない
+  if (l) l.textContent = bulk ? t('surplusLabel') : t('deficitLabelDyn');
   $('bDeficit').placeholder = bulk ? t('surplusPh') : t('deficitPhDyn');
 }
 function renderBmrResult() {
   const b = state.bmr;
-  if (b && b.targetIntake) { $('bHeroNum').innerHTML = `${fmtInt(b.targetIntake)}<small>kcal</small>`; $('bHeroSub').textContent = t(b.dir === 'plus' ? 'heroSubPlus' : 'heroSub', { b: fmtInt(b.bmr), t: fmtInt(b.tdee), d: fmtInt(b.deficit) }); }
+  if (b && b.targetIntake) { $('bHeroNum').innerHTML = `${fmtInt(b.targetIntake)}<small>kcal</small>`; $('bHeroSub').textContent = t(b.dir === 'plus' ? 'heroSubPlus' : b.dir === 'keep' ? 'heroSubKeep' : 'heroSub', { b: fmtInt(b.bmr), t: fmtInt(b.tdee), d: fmtInt(b.deficit) }); }
   else { $('bHeroNum').innerHTML = '—<small>kcal</small>'; $('bHeroSub').textContent = t('heroEmpty'); }
   if (!b || !b.bmr) { $('bmrResultCard').style.display = 'none'; return; }
   $('bmrResultCard').style.display = '';
   $('rBmr').textContent = fmtInt(b.bmr); $('rTdee').textContent = fmtInt(b.tdee);
   $('rTarget').textContent = b.targetIntake ? fmtInt(b.targetIntake) : t('notSet');
   const when = b.updatedAt ? new Date(b.updatedAt) : null;
-  $('rMeta').textContent = t(b.dir === 'plus' ? 'rMetaPlus' : 'rMeta', { f: FORMULA_LABEL[b.formula], a: ACTIVITY_LABEL[b.activity], d: fmtInt(b.deficit) }) + (when ? t('calcOn', { date: fmtShort(when) }) : '');
+  $('rMeta').textContent = t(b.dir === 'plus' ? 'rMetaPlus' : b.dir === 'keep' ? 'rMetaKeep' : 'rMeta', { f: FORMULA_LABEL[b.formula], a: ACTIVITY_LABEL[b.activity], d: fmtInt(b.deficit) }) + (when ? t('calcOn', { date: fmtShort(when) }) : '');
   const warns = [];
   if (b.targetIntake && b.targetIntake < b.bmr) warns.push(t('warnBelowBmr'));
-  if (b.dir !== 'plus' && b.deficit > 1000) warns.push(t('warnBig'));
+  if (b.dir === 'minus' && b.deficit > 1000) warns.push(t('warnBig'));
   if (b.dir === 'plus' && b.deficit > 700) warns.push(t('warnBigPlus'));
   $('rWarn').innerHTML = warns.map(w => `<div class="warnbox">${esc(w)}</div>`).join('');
   $('bClearTarget').style.display = b.targetIntake ? '' : 'none';
@@ -4911,7 +4936,7 @@ function closeOnboarding() {
   try { localStorage.setItem('genryo-knob-nudged', '0'); } catch (e) {}
   nudgeKnob();
 }
-const obDefaultAmount = (g) => g === 'bulk' ? 300 : 500;
+const obDefaultAmount = (g) => g === 'bulk' ? 300 : g === 'maintain' ? 0 : 500;
 const obIcon = (tab) => { const sv = document.querySelector(`.dial-item[data-tab="${tab}"] svg`); return sv ? sv.outerHTML : ''; };
 function obResult() {
   const amount = ob.amount === '' ? obDefaultAmount(ob.goal) : Number(ob.amount);
@@ -4965,7 +4990,7 @@ function renderOnboarding() {
     h = `<div class="ob-hero brand-name" aria-label="Kilobolt">${$('hdrBrand').innerHTML}</div><h1 id="obTitle">${esc(t('obWelcomeT'))}</h1><p>${esc(t('obWelcomeP'))}</p>`;
   } else if (step === 'purpose') {
     h = `<h1 id="obTitle">${esc(t('obPurposeT'))}</h1><p>${esc(t('obPurposeP'))}</p>` +
-      ['cut', 'contest', 'bulk'].map(g => `<button type="button" class="ob-choice${ob.goal === g ? ' on' : ''}" data-g="${g}" aria-pressed="${ob.goal === g}"><b>${esc(M.gTypes[g])}</b><span>${esc(t('obDesc_' + g))}</span></button>`).join('') +
+      ['cut', 'contest', 'maintain', 'bulk'].map(g => `<button type="button" class="ob-choice${ob.goal === g ? ' on' : ''}" data-g="${g}" aria-pressed="${ob.goal === g}"><b>${esc(M.gTypes[g])}</b><span>${esc(t('obDesc_' + g))}</span></button>`).join('') +
       `<div id="obContestWrap"${ob.goal === 'contest' ? '' : ' hidden'}><label for="obContest">${esc(t('obContestDate'))}</label><input type="date" id="obContest" value="${esc(ob.contest)}" min="${todayStr()}"><div class="err" id="obContestErr"></div></div>`;
   } else if (step === 'body') {
     h = `<h1 id="obTitle">${esc(t('obBodyT'))}</h1><p>${esc(t('obBodyP'))}</p>` +
@@ -4978,11 +5003,11 @@ function renderOnboarding() {
       `<div><label for="obGoalW">${esc(t('obGoalW'))}</label><input type="number" id="obGoalW" inputmode="decimal" step="0.1" placeholder="65.0" value="${esc(ob.goalW)}"><div class="err" id="obGoalWErr"></div></div></div>` +
       `<label for="obAct">${esc(t('obActivity'))}</label><select id="obAct">${$('bActivity').innerHTML}</select>`;
   } else if (step === 'result') {
-    const r = obResult(), plus = ob.goal === 'bulk';
-    h = `<h1 id="obTitle">${esc(t('obResT'))}</h1><p>${esc(t(plus ? 'obResPPlus' : 'obResP'))}</p>` +
+    const r = obResult(), plus = ob.goal === 'bulk', keep = ob.goal === 'maintain';
+    h = `<h1 id="obTitle">${esc(t('obResT'))}</h1><p>${esc(t(plus ? 'obResPPlus' : keep ? 'obResPKeep' : 'obResP'))}</p>` +
       `<div class="ob-res"><div><span>${esc(t('obBmr'))}</span><b id="obRBmr">${fmtInt(r.bmr)}</b></div><div><span>${esc(t('obTdee'))}</span><b id="obRTdee">${fmtInt(r.tdee)}</b></div>` +
       `<div class="main"><span>${esc(t('obTarget'))}</span><b id="obRTarget">${fmtInt(r.targetIntake)}</b></div></div>` +
-      `<label for="obAmount">${esc(t(plus ? 'surplusLabel' : 'deficitLabelDyn'))}</label><input type="number" id="obAmount" inputmode="numeric" value="${esc(ob.amount === '' ? obDefaultAmount(ob.goal) : ob.amount)}"><div class="err" id="obAmountErr"></div>` +
+      `<div${keep ? ' hidden' : ''}><label for="obAmount">${esc(t(plus ? 'surplusLabel' : 'deficitLabelDyn'))}</label><input type="number" id="obAmount" inputmode="numeric" value="${esc(ob.amount === '' ? obDefaultAmount(ob.goal) : ob.amount)}"><div class="err" id="obAmountErr"></div></div>` +
       `<p class="ob-note">${esc(t('obNote'))}</p>`;
   } else {
     const tab = { tDial: null, tFood: 'food', tTrain: 'train', tRecord: 'record' }[step];
