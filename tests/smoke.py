@@ -14,7 +14,7 @@ def test(fn): TESTS.append(fn); return fn
 def open_app(browser, state=BASE, lang='ja', errs=None):
     pg = browser.new_page(viewport={'width': 412, 'height': 915})
     pg.on('pageerror', lambda e: errs.append(str(e)) if errs is not None else None)
-    pg.goto(f'{URL}?lang={lang}')
+    pg.goto(f'{URL}?lang={lang}&splash=0')  # 起動アニメーションはテストでは出さない
     pg.evaluate("localStorage.clear()")
     if state is not None:
         pg.evaluate(f"localStorage.setItem('genryo-app-v1', {json.dumps(json.dumps(state))}); localStorage.setItem('genryo-dial-learned2','1')")
@@ -218,6 +218,15 @@ def weekly_review_rows_open_and_stay_open(b, errs):
     pg.evaluate("renderEval()"); pg.wait_for_timeout(200)
     assert pg.is_visible(food + ' .stat-list')        # 描き直しても閉じない
     assert pg.is_visible('#rvBody .rv-list')          # 成果と改善点は常に見える
+
+@test
+def launch_animation_shows_then_leaves(b, errs):
+    pg = b.new_page(viewport={'width': 412, 'height': 915}); pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(f'{URL}?lang=en'); pg.wait_for_timeout(250)
+    assert pg.is_visible('#launch') and pg.locator('#launch path').count() == 3
+    assert pg.evaluate("getComputedStyle(document.getElementById('launch')).backgroundColor") == 'rgb(212, 242, 90)'
+    pg.wait_for_timeout(1700)
+    assert pg.locator('#launch').count() == 0          # 終わったら要素ごと消える
 
 @test
 def stopwatch_fullscreen_labels_and_fixed_width(b, errs):

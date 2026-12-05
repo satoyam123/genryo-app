@@ -864,16 +864,17 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   @keyframes dStrip{0%,18%{transform:translateX(0)}28%,48%{transform:translateX(-33.333%)}58%,92%{transform:translateX(-66.666%)}100%{transform:translateX(0)}}
   .dm-dial .knob{position:absolute;left:50%;bottom:14px;width:52px;height:52px;margin-left:-26px;border-radius:50%;border:2.5px solid var(--volt);display:flex;align-items:center;justify-content:center;color:var(--volt);background:var(--paper)}
   .dm-dial .knob svg{width:24px;height:24px}
-  .dm-dial .arc{position:absolute;left:0;right:0;bottom:76px;display:flex;justify-content:center;gap:8px;opacity:0;animation:dArc var(--d) infinite}
-  .dm-dial .arc i{width:36px;height:36px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .dm-dial .arc{position:absolute;inset:0;opacity:0;animation:dArc var(--d) infinite;transform-origin:150px 260px}
+  .dm-dial .arc i{position:absolute;width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .dm-dial .arc i:nth-child(1){left:53px;top:213px} .dm-dial .arc i:nth-child(2){left:84px;top:173px} .dm-dial .arc i:nth-child(3){left:132px;top:158px} .dm-dial .arc i:nth-child(4){left:180px;top:173px} .dm-dial .arc i:nth-child(5){left:211px;top:213px}
+  .dm-dial .knob{animation:dKnobHold var(--d) infinite}
+  @keyframes dKnobHold{0%,65%{box-shadow:none}68%,74%{box-shadow:0 0 0 8px rgba(212,242,90,.22)}78%,100%{box-shadow:none}}
   .dm-dial .arc i svg{width:18px;height:18px}
-  .dm-dial .arc i.h1{animation:dArcHl var(--d) infinite}
   .dm-dial .arc i.h2{animation:dArcHl3 var(--d) infinite}
-  @keyframes dArc{0%,66%{opacity:0;transform:translateY(10px)}70%,88%{opacity:1;transform:none}92%,100%{opacity:0}}
-  @keyframes dArcHl{0%,74%{background:var(--surface);color:var(--muted)}76%,80%{background:var(--volt);color:var(--on-volt)}82%,100%{background:var(--surface);color:var(--muted)}}
-  @keyframes dArcHl3{0%,80%{background:var(--surface);color:var(--muted)}82%,90%{background:var(--volt);color:var(--on-volt)}92%,100%{background:var(--surface);color:var(--muted)}}
+  @keyframes dArc{0%,71%{opacity:0;transform:scale(.6)}75%,92%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+  @keyframes dArcHl3{0%,84%{background:var(--surface);color:var(--muted)}86%,93%{background:var(--volt);color:var(--on-volt)}95%,100%{background:var(--surface);color:var(--muted)}}
   .dm-dial .fg{animation:dFgDial var(--d) infinite}
-  @keyframes dFgDial{0%,10%{opacity:0;left:56%;top:256px;transform:none}13%{opacity:1;left:56%}24%{opacity:1;left:36%}27%{opacity:0;left:32%}40%{opacity:0;left:56%}43%{opacity:1;left:56%}54%{opacity:1;left:36%}57%{opacity:0;left:32%}64%{opacity:0;left:50%;transform:none}67%{opacity:1;left:50%;transform:scale(.85)}75%{opacity:1;left:38%;transform:scale(.85)}84%{opacity:1;left:54%;transform:scale(.85)}88%,100%{opacity:0;left:54%;top:256px;transform:none}}
+  @keyframes dFgDial{0%,10%{opacity:0;left:56%;top:256px;transform:none}13%{opacity:1;left:56%}24%{opacity:1;left:36%}27%{opacity:0;left:32%}40%{opacity:0;left:56%}43%{opacity:1;left:56%}54%{opacity:1;left:36%}57%{opacity:0;left:32%}63%{opacity:0;left:50%;top:260px;transform:none}66%,76%{opacity:1;left:50%;top:260px;transform:scale(.85)}85%,92%{opacity:1;left:66%;top:191px;transform:scale(.85)}95%,100%{opacity:0;left:66%;top:191px;transform:none}}
 
   /* 2. 食事 */
   .dm-food .top{position:absolute;left:14px;right:14px;top:14px;display:flex;align-items:center;justify-content:space-between}
@@ -969,10 +970,26 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .rv-fold .stat-row{background:var(--surface)}
   #foldEe > summary{flex-wrap:wrap;row-gap:2px} #foldEe > summary h2{order:1} #foldEe > summary::after{order:2}
   #foldEe .fold-meta{order:3;flex-basis:100%;font-size:14px;color:var(--text)}
+  /* ---------- 起動アニメーション ---------- */
+  #launch{position:fixed;inset:0;z-index:9999;background:#D4F25A;display:flex;align-items:center;justify-content:center;animation:launchOut .42s cubic-bezier(.7,0,.3,1) .95s forwards}
+  #launch svg{width:104px;height:104px;fill:#0C0E0D;overflow:visible;animation:launchPop .42s cubic-bezier(.7,0,.3,1) .95s forwards}
+  #launch path{opacity:0;animation:launchIn .46s cubic-bezier(.2,.9,.25,1) forwards}
+  #launch .l-stem{--lx:0px;--ly:-26px;animation-delay:.08s}
+  #launch .l-up{--lx:22px;--ly:-17px;animation-delay:.2s}
+  #launch .l-lo{--lx:22px;--ly:17px;animation-delay:.3s}
+  @keyframes launchIn{from{opacity:0;transform:translate(var(--lx),var(--ly))}to{opacity:1;transform:none}}
+  @keyframes launchPop{to{transform:scale(.6);opacity:0}}
+  @keyframes launchOut{from{clip-path:circle(150% at 50% 50%)}to{clip-path:circle(0 at 50% 50%);pointer-events:none}}
+  @media (prefers-reduced-motion: reduce){#launch{animation:launchFade .25s linear .5s forwards}#launch svg{animation:none}#launch path{animation:none;opacity:1}}
+  @keyframes launchFade{to{opacity:0;pointer-events:none}}
   .fx{display:inline-block;width:.56em;text-align:center} .fx.c{width:.26em}
 </style>
 </head>
 <body>
+<!-- 起動アニメーション：黄緑一面の中央でロゴの3つのパーツが組み上がり、円が閉じてアプリの画面に切り替わる（約1.3秒） -->
+<div id="launch" aria-hidden="true"><svg viewBox="0 0 100 100"><path class="l-stem" d="M36 7.23A45 45 0 0 0 36 92.77Z"/><path class="l-up" d="M45 50V5.28A45 45 0 0 1 83.48 19.94Z"/><path class="l-lo" d="M45 50V94.72A45 45 0 0 0 83.48 80.06Z"/></svg></div>
+<script>(function () { var el = document.getElementById('launch'); if (/[?&]splash=0/.test(location.search)) { el.remove(); return; }
+  var done = function () { if (el.parentNode) el.remove(); }; el.addEventListener('animationend', function (e) { if (e.target === el) done(); }); setTimeout(done, 2600); })();</script>
 
 <header class="top">
   <div class="brand">
@@ -1850,7 +1867,7 @@ const MSG = {
     obResPPlus: '1日の消費カロリーに、増やす量を足して目標を決めます。増やす量は調整できます。',
     obBmr: '基礎代謝（kcal）', obTdee: '1日の消費カロリー（kcal）', obTarget: '目標摂取カロリー（kcal）',
     obNote: '計算式による推定の目安です。医療的な判断には使えません。入れた体重は今日の記録として保存します。', obSaved: '目標を保存しました',
-    tDialT: '画面の切り替え', tDialP: '下の丸いボタンを左右にはじくと隣の画面へ。押したまま左右に動かすと、5つの画面から選べます。設定は右上の歯車です。', dFood: '鶏むね肉', dEx: 'ベンチプレス',
+    tDialT: '画面の切り替え', tDialP: '下の丸いボタンを左右にはじくと隣の画面へ。長押しすると5つの画面が円形に並び、そのまま指を動かして選べます。設定は右上の歯車です。', dFood: '鶏むね肉', dEx: 'ベンチプレス',
     tFoodT: '食事を記録する', tFoodP: '「＋ 食品を追加」から食品とカロリーを入れます。円は目標までの残りで、目標を超えた分は橙色で出ます。',
     tTrainT: 'トレーニングを記録する', tTrainP: '種目を入れると前回の重量と回数が入ります。押すだけでセットを記録でき、上のタイマーが0から自動で動き出します。',
     tRecordT: 'レコードで振り返る', tRecordP: 'カレンダーで毎日のカロリーと鍛えた部位を振り返れます。下ではカロリーと部位ごとのボリュームの推移が見られます。',
@@ -2049,7 +2066,7 @@ const MSG = {
     obResPPlus: 'นำแคลอรีที่ใช้ต่อวันมาบวกด้วยปริมาณที่จะเพิ่ม ปรับปริมาณที่จะเพิ่มได้',
     obBmr: 'BMR (kcal)', obTdee: 'แคลอรีที่ใช้ต่อวัน (kcal)', obTarget: 'แคลอรีเป้าหมาย (kcal)',
     obNote: 'เป็นค่าประมาณจากสูตรคำนวณ ใช้ตัดสินใจทางการแพทย์ไม่ได้ น้ำหนักที่ใส่จะบันทึกเป็นข้อมูลของวันนี้', obSaved: 'บันทึกเป้าหมายแล้ว',
-    tDialT: 'การสลับหน้า', tDialP: 'ปัดปุ่มกลมด้านล่างไปซ้ายหรือขวาเพื่อไปหน้าถัดไป กดค้างแล้วเลื่อนเพื่อเลือกจาก 5 หน้า ส่วนการตั้งค่าอยู่ที่รูปเฟืองมุมขวาบน', dFood: 'อกไก่', dEx: 'เบนช์เพรส',
+    tDialT: 'การสลับหน้า', tDialP: 'ปัดปุ่มกลมด้านล่างไปซ้ายหรือขวาเพื่อไปหน้าถัดไป กดค้างไว้ หน้าทั้ง 5 จะเรียงเป็นวงกลม แล้วเลื่อนนิ้วไปเลือกได้ ส่วนการตั้งค่าอยู่ที่รูปเฟืองมุมขวาบน', dFood: 'อกไก่', dEx: 'เบนช์เพรส',
     tFoodT: 'บันทึกอาหาร', tFoodP: 'แตะ “＋ เพิ่มอาหาร” แล้วใส่อาหารและแคลอรี วงกลมแสดงแคลอรีที่เหลือถึงเป้า ส่วนที่เกินจะแสดงเป็นสีส้ม',
     tTrainT: 'บันทึกการเทรน', tTrainP: 'ใส่ชื่อท่าแล้วน้ำหนักและจำนวนครั้งของครั้งก่อนจะถูกใส่ให้ แตะครั้งเดียวเพื่อบันทึกเซ็ต แล้วตัวจับเวลาด้านบนจะเริ่มนับจาก 0 เอง',
     tRecordT: 'ดูย้อนหลังในเรคคอร์ด', tRecordP: 'ดูแคลอรีและส่วนที่เทรนของแต่ละวันในปฏิทิน ด้านล่างแสดงแนวโน้มแคลอรีและวอลุ่มตามส่วนที่เทรน',
@@ -2246,7 +2263,7 @@ const MSG = {
     obResPPlus: 'Your target is your daily calories burned plus the amount you add. You can adjust the amount.',
     obBmr: 'BMR (kcal)', obTdee: 'Calories burned per day (kcal)', obTarget: 'Calorie target (kcal)',
     obNote: 'This is an estimate from a formula, not medical advice. The weight you entered is saved as today’s record.', obSaved: 'Target saved',
-    tDialT: 'Switching screens', tDialP: 'Flick the round button left or right to go to the next screen. Hold and slide to pick from all five. Settings are under the gear, top right.', dFood: 'Chicken breast', dEx: 'Bench press',
+    tDialT: 'Switching screens', tDialP: 'Flick the round button left or right to go to the next screen. Press and hold it and all five fan out in a circle; slide to the one you want. Settings are under the gear, top right.', dFood: 'Chicken breast', dEx: 'Bench press',
     tFoodT: 'Log your food', tFoodP: 'Tap “+ Add food” and enter the food and calories. The ring shows what’s left to your target; anything over shows in amber.',
     tTrainT: 'Log your training', tTrainP: 'Enter an exercise and your last weight and reps fill in. One tap logs the set and restarts the timer at the top, so you can see how long you rest.',
     tRecordT: 'Look back in Record', tRecordP: 'The calendar shows each day’s calories and body parts. Below, see your calorie and volume trends.',
