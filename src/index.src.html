@@ -321,6 +321,14 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .fold-meta{font-size:12.5px;color:var(--muted)}
   .seg.light.three button{font-size:14px}
   .seg.light.four{display:grid;grid-template-columns:1fr 1fr}
+  .gpick{display:flex;align-items:center;background:var(--field);border-radius:14px;height:58px;overflow:hidden}
+  .gp-track{flex:1;min-width:0;height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;outline-offset:-3px}
+  .gp-track::-webkit-scrollbar{display:none}
+  .gp-track button{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;border:0;background:none;color:var(--text);font-size:17px;font-weight:700;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gp-arrow{flex:0 0 48px;height:100%;border:0;background:none;color:var(--volt);font-size:26px;line-height:1;padding:0 0 4px}
+  .gp-arrow:disabled{color:var(--muted);opacity:.35}
+  .gp-dots{display:flex;justify-content:center;gap:7px;margin:9px 0 2px}
+  .gp-dots i{width:7px;height:7px;border-radius:50%;background:var(--line)} .gp-dots i.on{background:var(--volt)}
 
   /* トレーニング */
   /* ストップウォッチ：ヒーロー右側の丸ボタン → 全画面 */
@@ -1311,12 +1319,18 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       <details class="panel fold" id="foldGoal">
         <summary><h2 data-i18n="goalTitle">目的と目標体重</h2><span class="fold-meta" id="goalSummary"></span></summary>
         <label data-i18n="purpose">目的</label>
-        <div class="seg light four" id="goalType">
-          <button type="button" data-g="cut" class="on" data-i18n="gCut">減量</button>
-          <button type="button" data-g="contest" data-i18n="gContest">コンテスト調整</button>
-          <button type="button" data-g="maintain" data-i18n="gMaintain">維持</button>
-          <button type="button" data-g="bulk" data-i18n="gBulk">増量</button>
+        <!-- 目的：枠は1つ。中身を横にスライドして選ぶ（左右の矢印でも動く） -->
+        <div class="gpick">
+          <button type="button" class="gp-arrow" id="goalPrev" aria-label="前の目的" data-i18n-aria="goalPrev">‹</button>
+          <div class="gp-track" id="goalType" role="listbox" aria-label="目的" data-i18n-aria="purpose" tabindex="0">
+            <button type="button" role="option" data-g="cut" class="on" data-i18n="gCut">減量</button>
+            <button type="button" role="option" data-g="contest" data-i18n="gContest">コンテスト調整</button>
+            <button type="button" role="option" data-g="maintain" data-i18n="gMaintain">維持</button>
+            <button type="button" role="option" data-g="bulk" data-i18n="gBulk">増量</button>
+          </div>
+          <button type="button" class="gp-arrow" id="goalNext" aria-label="次の目的" data-i18n-aria="goalNext">›</button>
         </div>
+        <div class="gp-dots" id="goalDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <label for="goalInput" data-i18n="goalWeightKg">目標体重（kg）</label>
         <div class="row" style="align-items:center">
           <div><input type="number" id="goalInput" inputmode="decimal" step="0.1" placeholder="70.0"></div>
@@ -1685,7 +1699,7 @@ const STATIC_EN = {
   aiSave: 'Save', aiDelete: 'Delete key',
   dataTitle: 'Delete data', dataLead: 'Deletes every record stored on this phone. This can’t be undone, so back up first.', resetAll: 'Delete all data',
   tutorialTitle: 'Setup and tutorial', tutorialLead: 'Show the first-launch setup (goal and body details) and the how-to again.', tutorialReplay: 'Show again',
-  trendPick: 'Trend', trendKcal: 'Calories', trendVol: 'Volume', trendStr: 'Strength', eeTitle: 'Estimated daily burn', strTitle: 'Strength trend (est. 1RM)', strPick: 'Exercise', dialAria: 'Switch screens', navFood: 'Food', navWeight: 'Weight', navTrain: 'Training', navRecord: 'Record', navEval: 'Review',
+  goalPrev: 'Previous goal', goalNext: 'Next goal', trendPick: 'Trend', trendKcal: 'Calories', trendVol: 'Volume', trendStr: 'Strength', eeTitle: 'Estimated daily burn', strTitle: 'Strength trend (est. 1RM)', strPick: 'Exercise', dialAria: 'Switch screens', navFood: 'Food', navWeight: 'Weight', navTrain: 'Training', navRecord: 'Record', navEval: 'Review',
   stopwatch: 'Stopwatch', swReset: 'Reset', swToCardio: 'Use this time as cardio minutes',
   category: 'Meal', foodNamePh2: 'Food name (e.g. Soy protein)', foodName: 'Food name', kcalLabel: 'Calories (kcal)',
   pLabel: 'P Protein', fLabel: 'F Fat', cLabel: 'C Carbs', alsoFav: 'Also save as a favorite', addBtn: 'Add',
@@ -1703,7 +1717,7 @@ const STATIC_TH = {
   navRecord: 'เรคคอร์ด', bmrTitle: 'BMR และแคลอรีเป้าหมาย', otherTitle: 'การตั้งค่าอื่นๆ',
   tutorialTitle: 'การตั้งค่าเริ่มต้นและวิธีใช้', tutorialLead: 'แสดงการตั้งค่าตอนเปิดแอปครั้งแรก (เป้าหมาย・ข้อมูลร่างกาย) และคำอธิบายวิธีใช้อีกครั้ง',
   tutorialReplay: 'ดูอีกครั้ง', obSkip: 'ข้าม', obBack: 'ย้อนกลับ',
-  trendPick: 'แนวโน้ม', trendKcal: 'แคลอรี', trendVol: 'วอลุ่ม', trendStr: 'ความแข็งแรง', eeTitle: 'ประมาณการเผาผลาญต่อวัน', strTitle: 'แนวโน้มความแข็งแรง (ประมาณ 1RM)', strPick: 'ท่า', appTitle: 'Kilobolt', backup: 'สำรองข้อมูล',
+  goalPrev: 'เป้าหมายก่อนหน้า', goalNext: 'เป้าหมายถัดไป', trendPick: 'แนวโน้ม', trendKcal: 'แคลอรี', trendVol: 'วอลุ่ม', trendStr: 'ความแข็งแรง', eeTitle: 'ประมาณการเผาผลาญต่อวัน', strTitle: 'แนวโน้มความแข็งแรง (ประมาณ 1RM)', strPick: 'ท่า', appTitle: 'Kilobolt', backup: 'สำรองข้อมูล',
   installMsg: 'กรุณาเพิ่มแอปนี้ไปยังหน้าจอโฮมก่อนใช้งาน หากเปิดใน Safari และไม่ได้ใช้ 7 วัน ข้อมูลอาจถูกลบ แตะปุ่มแชร์ด้านล่าง → "เพิ่มไปยังหน้าจอโฮม"',
   close: 'ปิด', latestWeight: 'น้ำหนักล่าสุด', sinceStart: 'เทียบกับวันแรก', toGoal: 'เหลือถึงเป้าหมาย',
   pWeek: '1 สัปดาห์', pMonth: '1 เดือน', p3Month: '3 เดือน', pAll: 'ทั้งหมด', chartAria: 'กราฟน้ำหนัก',
@@ -4894,7 +4908,7 @@ function renderSettings() {
   renderBackupInfo(); requestPersist(); fillAiForm();
   fillBmrWeight(); renderBmrResult(); renderSettingsSummary(); updateDeficitLabel(); syncContestField();
   goalTypeDraft = state.goalType;
-  document.querySelectorAll('#goalType button').forEach(b => b.classList.toggle('on', b.dataset.g === goalTypeDraft));
+  syncGoalPick();
   if (document.activeElement !== $('goalInput')) $('goalInput').value = state.goalWeight !== null ? state.goalWeight.toFixed(1) : '';
   $('goalSummary').textContent = state.goalWeight !== null ? `${M.gTypes[state.goalType]}${M.sep}${state.goalWeight.toFixed(1)}kg` : `${M.gTypes[state.goalType]}${M.sep}${t('goalNotSet')}`;
   $('langSummary').textContent = t('langName');
@@ -4912,16 +4926,45 @@ $('accentPick').addEventListener('click', (e) => {
   try { localStorage.setItem(FB_STORE, JSON.stringify(fb)); } catch (e) {}
   tick(); // 設定の確認用に一度鳴らす
 }));
-$('goalType').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-g]'); if (!b) return;
-  goalTypeDraft = b.dataset.g;
-  document.querySelectorAll('#goalType button').forEach(x => x.classList.toggle('on', x === b));
+/* 目的の選択：横にスライドして1つずつ見せる。止まった位置の目的を選ぶ */
+const GOAL_KEYS = ['cut', 'contest', 'maintain', 'bulk'];
+let goalPickBusy = 0; // 自分で位置を合わせている間は、スクロールを選択として扱わない
+function syncGoalPick(smooth) {
+  const tr = $('goalType'), idx = Math.max(0, GOAL_KEYS.indexOf(goalTypeDraft));
+  tr.querySelectorAll('button').forEach(b => { const on = b.dataset.g === goalTypeDraft; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  $('goalDots').querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === idx));
+  $('goalPrev').disabled = idx === 0; $('goalNext').disabled = idx === GOAL_KEYS.length - 1;
+  const w = tr.clientWidth; if (!w) return;
+  if (Math.abs(tr.scrollLeft - idx * w) > 2) { goalPickBusy = Date.now(); tr.scrollTo({ left: idx * w, behavior: smooth && !reduceMotion() ? 'smooth' : 'auto' }); }
+}
+function setGoalType(g, smooth) {
+  if (!GOAL_KEYS.includes(g)) return;
+  if (g === state.goalType) { goalTypeDraft = g; syncGoalPick(smooth); return; }
+  goalTypeDraft = g;
   // 目的だけ変えた場合も保存する（目標体重は「設定」で保存）
   state.goalType = goalTypeDraft;
   const changed = syncTargetToGoal();
-  saveState(); renderSettings(); renderStats();
+  saveState(); renderSettings(); renderStats(); syncGoalPick(smooth); tick();
   if (changed) toast(t('targetResynced', { n: fmtInt(state.bmr.targetIntake) }));
-});
+}
+(function () {
+  const tr = $('goalType'); let timer = 0;
+  tr.addEventListener('scroll', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (Date.now() - goalPickBusy < 500 || !tr.clientWidth) return;
+      const idx = Math.max(0, Math.min(GOAL_KEYS.length - 1, Math.round(tr.scrollLeft / tr.clientWidth)));
+      setGoalType(GOAL_KEYS[idx]);
+    }, 140);
+  }, { passive: true });
+  const step = (d) => setGoalType(GOAL_KEYS[Math.max(0, Math.min(GOAL_KEYS.length - 1, GOAL_KEYS.indexOf(goalTypeDraft) + d))], true);
+  tr.addEventListener('click', (e) => { const b = e.target.closest('button[data-g]'); if (b) setGoalType(b.dataset.g, true); });
+  $('goalPrev').addEventListener('click', () => step(-1));
+  $('goalNext').addEventListener('click', () => step(1));
+  tr.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } });
+  $('foldGoal').addEventListener('toggle', () => syncGoalPick());
+  window.addEventListener('resize', () => syncGoalPick());
+})();
 $('goalSave').addEventListener('click', () => {
   const raw = $('goalInput').value.trim(), g = parseFloat(raw);
   let msg = '';

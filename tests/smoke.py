@@ -230,6 +230,20 @@ def launch_animation_shows_then_leaves(b, errs):
     assert pg.locator('#launch').count() == 0          # 終わったら要素ごと消える
 
 @test
+def goal_picker_shows_one_and_slides(b, errs):
+    bmr = {"sex": "male", "age": 35, "height": 172, "weight": 80, "formula": "mifflin", "activity": "1.55", "deficit": 500, "dir": "minus", "bmr": 1700, "tdee": 2700, "targetIntake": 2200}
+    pg = open_app(b, dict(BASE, bmr=bmr, goalType='cut'), lang='en', errs=errs)
+    pg.evaluate("showTab('settings'); $('foldGoal').open = true"); pg.wait_for_timeout(400)
+    box = pg.evaluate("(() => { const t = $('goalType').getBoundingClientRect(); return [...document.querySelectorAll('#goalType button')].map(b => { const r = b.getBoundingClientRect(); return r.left >= t.left - 1 && r.right <= t.right + 1; }); })()")
+    assert box == [True, False, False, False], box            # 枠の中に見えるのは1つだけ
+    pg.click('#goalNext'); pg.wait_for_timeout(700)
+    assert stored(pg)['goalType'] == 'contest' and pg.evaluate("document.querySelectorAll('#goalDots i.on').length") == 1
+    pg.evaluate("(() => { const t = $('goalType'); t.scrollTo({ left: t.clientWidth * 3 }); })()"); pg.wait_for_timeout(900)   # 指でスライドしたのと同じ
+    assert stored(pg)['goalType'] == 'bulk' and pg.is_disabled('#goalNext')
+    pg.reload(); pg.wait_for_timeout(500); pg.evaluate("showTab('settings'); $('foldGoal').open = true"); pg.wait_for_timeout(400)
+    assert pg.evaluate("Math.round($('goalType').scrollLeft / $('goalType').clientWidth)") == 3   # 開き直すと選んだ目的の位置
+
+@test
 def stopwatch_fullscreen_labels_and_fixed_width(b, errs):
     pg = open_app(b, lang='th', errs=errs)
     pg.evaluate("showTab('train'); openStopwatch()"); pg.wait_for_timeout(300)
