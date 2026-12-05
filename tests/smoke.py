@@ -143,7 +143,8 @@ def expenditure_estimate_from_logs(b, errs):
     e = pg.evaluate("estimateExpenditure()")
     assert e['ok'] and abs(e['tdee'] - 2785) <= 15 and abs(e['perWeek'] + 0.35) < 0.02, e
     pg.evaluate("showTab('eval')"); pg.wait_for_timeout(300)
-    txt = pg.inner_text('#eeBody')
+    assert not pg.is_visible('#eeBody') and '2,7' in pg.inner_text('#eeMeta') and 'vs formula' in pg.inner_text('#eeMeta')  # 1行の要約
+    pg.click('#foldEe > summary'); txt = pg.inner_text('#eeBody')
     assert 'Formula value' in txt and '2,900' in txt and 'Target 2,2' in txt, txt
 
 @test
@@ -152,6 +153,8 @@ def expenditure_estimate_needs_enough_data(b, errs):
     pg = open_app(b, dict(BASE, weights={d: 80 for d in ds}, foods={d: [{"id": d, "name": "x", "kcal": 2400, "cat": "m1"}] for d in ds}), lang='en', errs=errs)
     assert not pg.evaluate("estimateExpenditure().ok")
     pg.evaluate("showTab('eval')"); pg.wait_for_timeout(300)
+    assert 'Not enough data' in pg.inner_text('#eeMeta')
+    pg.click('#foldEe > summary')
     assert 'Not enough data' in pg.inner_text('#eeBody') and 'weight 5 days' in pg.inner_text('#eeBody')
 
 @test
@@ -185,6 +188,36 @@ def restore_backup_from_first_screen(b, errs):
     assert pg.is_visible('#onboard')
     pg.fill('#obRestoreTx', backup); pg.click('#obRestoreDo'); pg.wait_for_timeout(600)
     assert not pg.is_visible('#onboard') and stored(pg)['weights'][d] == 77.7
+
+@test
+def record_shows_one_trend_chart_at_a_time(b, errs):
+    pg0 = open_app(b, errs=errs); d1, d2 = days_ago(pg0, 1), days_ago(pg0, 8); pg0.close()
+    st = dict(BASE, foods={d1: [{"id": "a", "name": "x", "kcal": 2300, "cat": "m1"}]},
+              training={d: [{"id": d, "part": "chest", "ex": "Bench", "w": 80, "r": 8}] for d in (d1, d2)})
+    pg = open_app(b, st, lang='en', errs=errs)
+    pg.evaluate("showTab('record')"); pg.wait_for_timeout(900)
+    vis = lambda: [pg.is_visible(f'#{c}') for c in ('kcalChart', 'pvChart', 'stChart')]
+    assert vis() == [True, False, False], vis()
+    pg.click('#trendSeg button[data-trend="str"]'); pg.wait_for_timeout(500)
+    assert vis() == [False, False, True] and pg.evaluate("Chart.getChart('stChart').width") > 100
+    pg.click('#trendSeg button[data-trend="vol"]'); pg.wait_for_timeout(500)
+    assert vis() == [False, True, False] and pg.evaluate("Chart.getChart('pvChart').width") > 100
+    pg.reload(); pg.wait_for_timeout(600); pg.evaluate("showTab('record')"); pg.wait_for_timeout(600)
+    assert vis() == [False, True, False]            # 選んだグラフを覚えている
+
+@test
+def weekly_review_rows_open_and_stay_open(b, errs):
+    pg0 = open_app(b, errs=errs); ds = [days_ago(pg0, n) for n in range(10, 0, -1)]; pg0.close()
+    st = dict(BASE, weights={d: 80 for d in ds}, foods={d: [{"id": d, "name": "x", "kcal": 2400, "cat": "m1", "p": 150}] for d in ds})
+    pg = open_app(b, st, lang='en', errs=errs)
+    pg.evaluate("showTab('eval')"); pg.wait_for_timeout(400)
+    assert pg.locator('#rvBody details.rv-fold').count() >= 3
+    food = '#rvBody details.rv-fold[data-k="food"]'
+    assert 'kcal' in pg.inner_text(food + ' summary') and not pg.is_visible(food + ' .stat-list')
+    pg.click(food + ' summary'); assert pg.is_visible(food + ' .stat-list')
+    pg.evaluate("renderEval()"); pg.wait_for_timeout(200)
+    assert pg.is_visible(food + ' .stat-list')        # 描き直しても閉じない
+    assert pg.is_visible('#rvBody .rv-list')          # 成果と改善点は常に見える
 
 @test
 def stopwatch_fullscreen_labels_and_fixed_width(b, errs):

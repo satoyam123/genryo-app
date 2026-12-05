@@ -953,6 +953,22 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .ob-restore{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)} .ob-restore p{font-size:14px;margin:0 0 10px}
   .ob-restore-b{display:flex;align-items:center;gap:16px;flex-wrap:wrap} .ob-restore-b .btn{width:auto;padding:0 18px;margin:0}
   #obRestoreArea{margin-top:12px} #obRestoreArea textarea{width:100%;margin-bottom:8px}
+  .trend-seg{margin:4px 0 0}
+  .trend-seg button{min-height:40px}
+  .trend-panel[hidden]{display:none}
+  .rv-folds{margin-top:14px;display:grid;gap:1px;background:var(--line);border-radius:14px;overflow:hidden}
+  .rv-fold{background:var(--field)}
+  .rv-fold > summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:54px;padding:0 14px;cursor:pointer}
+  .rv-fold > summary::-webkit-details-marker{display:none}
+  .rv-fold > summary h3{margin:0;font-size:13.5px;font-weight:600;color:var(--muted);flex:1;min-width:0}
+  .rv-fold > summary::after{content:"";flex:0 0 auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 2px 4px 2px;transition:transform .2s}
+  .rv-fold[open] > summary::after{transform:rotate(225deg);margin-bottom:-4px}
+  .rv-head-v{font-family:var(--f-num);font-size:22px;font-weight:600;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .rv-head-v small{font-size:12px;color:var(--muted);margin-left:2px;font-weight:500} .rv-head-v i{font:500 13px var(--f-body);color:var(--muted)}
+  .rv-fold > .stat-list,.rv-fold > .rv-note{margin:0 10px 12px}
+  .rv-fold .stat-row{background:var(--surface)}
+  #foldEe > summary{flex-wrap:wrap;row-gap:2px} #foldEe > summary h2{order:1} #foldEe > summary::after{order:2}
+  #foldEe .fold-meta{order:3;flex-basis:100%;font-size:14px;color:var(--text)}
   .fx{display:inline-block;width:.56em;text-align:center} .fx.c{width:.26em}
 </style>
 </head>
@@ -1192,13 +1208,19 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <div class="cal rec" id="calGrid"></div>
       </div>
       <div class="panel" id="recDay"></div>
-      <div class="panel">
+      <!-- 推移グラフ：3つを縦に並べず、切り替えて1つずつ見せる（選んだものは端末に覚える） -->
+      <div class="seg light trend-seg" id="trendSeg" role="tablist" aria-label="推移" data-i18n-aria="trendPick">
+        <button type="button" role="tab" data-trend="kcal" data-i18n="trendKcal">カロリー</button>
+        <button type="button" role="tab" data-trend="vol" data-i18n="trendVol">ボリューム</button>
+        <button type="button" role="tab" data-trend="str" data-i18n="trendStr">筋力</button>
+      </div>
+      <div class="panel trend-panel" data-trend="kcal">
         <h2 data-i18n="kcalTrend">カロリーの推移（1か月）</h2>
         <p class="lead" id="kcalTrendLead"></p>
         <div class="chart-wrap light"><canvas id="kcalChart" aria-label="カロリーの推移グラフ" data-i18n-aria="kcalTrend"></canvas></div>
       </div>
       <!-- 部位別のトレーニングボリューム（週ごと・12週）。部位を選ぶとその部位だけの推移 -->
-      <div class="panel">
+      <div class="panel trend-panel" data-trend="vol">
         <h2 data-i18n="partVolTitle">部位別のボリューム推移</h2>
         <div class="parts scroll-row compact" id="pvPicker" role="group" aria-label="部位" data-i18n-aria="partPick"></div>
         <div class="pv-sum" id="pvSum"></div>
@@ -1207,7 +1229,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       </div>
 
       <!-- 種目ごとの筋力の推移（その日のベストセットからの推定1RM・12週） -->
-      <div class="panel">
+      <div class="panel trend-panel" data-trend="str">
         <h2 data-i18n="strTitle">筋力の推移（推定1RM）</h2>
         <div class="parts scroll-row compact" id="stPicker" role="group" aria-label="種目" data-i18n-aria="strPick"></div>
         <div class="pv-sum" id="stSum"></div>
@@ -1247,10 +1269,10 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       </div>
 
       <!-- 記録（摂取カロリーと体重の変化）から計算した、1日の消費カロリーの推定 -->
-      <div class="panel">
-        <h2 data-i18n="eeTitle">消費カロリーの推定</h2>
+      <details class="panel fold" id="foldEe">
+        <summary><h2 data-i18n="eeTitle">消費カロリーの推定</h2><span class="fold-meta" id="eeMeta"></span></summary>
         <div id="eeBody"></div>
-      </div>
+      </details>
 
 
     </div>
@@ -1643,7 +1665,7 @@ const STATIC_EN = {
   aiSave: 'Save', aiDelete: 'Delete key',
   dataTitle: 'Delete data', dataLead: 'Deletes every record stored on this phone. This can’t be undone, so back up first.', resetAll: 'Delete all data',
   tutorialTitle: 'Setup and tutorial', tutorialLead: 'Show the first-launch setup (goal and body details) and the how-to again.', tutorialReplay: 'Show again',
-  eeTitle: 'Estimated daily burn', strTitle: 'Strength trend (est. 1RM)', strPick: 'Exercise', dialAria: 'Switch screens', navFood: 'Food', navWeight: 'Weight', navTrain: 'Training', navRecord: 'Record', navEval: 'Review',
+  trendPick: 'Trend', trendKcal: 'Calories', trendVol: 'Volume', trendStr: 'Strength', eeTitle: 'Estimated daily burn', strTitle: 'Strength trend (est. 1RM)', strPick: 'Exercise', dialAria: 'Switch screens', navFood: 'Food', navWeight: 'Weight', navTrain: 'Training', navRecord: 'Record', navEval: 'Review',
   stopwatch: 'Stopwatch', swReset: 'Reset', swToCardio: 'Use this time as cardio minutes',
   category: 'Meal', foodNamePh2: 'Food name (e.g. Soy protein)', foodName: 'Food name', kcalLabel: 'Calories (kcal)',
   pLabel: 'P Protein', fLabel: 'F Fat', cLabel: 'C Carbs', alsoFav: 'Also save as a favorite', addBtn: 'Add',
@@ -1661,7 +1683,7 @@ const STATIC_TH = {
   navRecord: 'เรคคอร์ด', bmrTitle: 'BMR และแคลอรีเป้าหมาย', otherTitle: 'การตั้งค่าอื่นๆ',
   tutorialTitle: 'การตั้งค่าเริ่มต้นและวิธีใช้', tutorialLead: 'แสดงการตั้งค่าตอนเปิดแอปครั้งแรก (เป้าหมาย・ข้อมูลร่างกาย) และคำอธิบายวิธีใช้อีกครั้ง',
   tutorialReplay: 'ดูอีกครั้ง', obSkip: 'ข้าม', obBack: 'ย้อนกลับ',
-  eeTitle: 'ประมาณการเผาผลาญต่อวัน', strTitle: 'แนวโน้มความแข็งแรง (ประมาณ 1RM)', strPick: 'ท่า', appTitle: 'Kilobolt', backup: 'สำรองข้อมูล',
+  trendPick: 'แนวโน้ม', trendKcal: 'แคลอรี', trendVol: 'วอลุ่ม', trendStr: 'ความแข็งแรง', eeTitle: 'ประมาณการเผาผลาญต่อวัน', strTitle: 'แนวโน้มความแข็งแรง (ประมาณ 1RM)', strPick: 'ท่า', appTitle: 'Kilobolt', backup: 'สำรองข้อมูล',
   installMsg: 'กรุณาเพิ่มแอปนี้ไปยังหน้าจอโฮมก่อนใช้งาน หากเปิดใน Safari และไม่ได้ใช้ 7 วัน ข้อมูลอาจถูกลบ แตะปุ่มแชร์ด้านล่าง → "เพิ่มไปยังหน้าจอโฮม"',
   close: 'ปิด', latestWeight: 'น้ำหนักล่าสุด', sinceStart: 'เทียบกับวันแรก', toGoal: 'เหลือถึงเป้าหมาย',
   pWeek: '1 สัปดาห์', pMonth: '1 เดือน', p3Month: '3 เดือน', pAll: 'ทั้งหมด', chartAria: 'กราฟน้ำหนัก',
@@ -1746,9 +1768,9 @@ const MSG = {
     formTitle: '体重を記録', listCount: '{n}件',
     tHeroSub: '{n}種目・{s}セット／有酸素 {m}分', swStart: 'スタート', swStop: 'ストップ', swResume: '再開',
     swNoTime: 'ストップウォッチがまだ動いていません', swFilled: '有酸素の時間に {m} 分を入れました',
-    eeNow: '記録からの推定', eeUnit: 'kcal/日', eeIntake: '平均摂取（{n}日分の記録）', eeWeight: '体重の変化（{n}日分の記録）', eeWeightV: '{v} kg/週', eeFormula: '計算式の値', eeFormulaV: '{v} kcal（差 {d}）', eeSuggestCut: '1日 −{a} kcal の設定なら', eeSuggestBulk: '1日 +{a} kcal の設定なら', eeSuggestV: '目標 {v} kcal',
+    eeMetaDiff: '計算式との差 {d}', eeMetaNone: '記録が足りません', eeNow: '記録からの推定', eeUnit: 'kcal/日', eeIntake: '平均摂取（{n}日分の記録）', eeWeight: '体重の変化（{n}日分の記録）', eeWeightV: '{v} kg/週', eeFormula: '計算式の値', eeFormulaV: '{v} kcal（差 {d}）', eeSuggestCut: '1日 −{a} kcal の設定なら', eeSuggestBulk: '1日 +{a} kcal の設定なら', eeSuggestV: '目標 {v} kcal',
     eeNote: '前日までの28日間の記録から計算した推定です。体重1kgの変化を約7,700kcalとして計算しています。体の水分の変動や食事の記録もれがあると、数百kcalずれることがあります。', eeNeed: 'まだ推定できません。直近28日のうち、体重を8日以上（2週間以上にわたって）、食事を14日以上記録すると表示します。', eeHave: '今の記録：体重 {w}日・食事 {f}日',
-    exE1rm: '推定1RM {v}kg', prToast: '自己ベスト更新！推定1RM {v}kg（+{d}kg）', stBest4: '直近4週のベスト', stAllTime: '自己ベスト {v}kg（{d}）', stNote: 'その日のいちばん良いセットから計算した推定1RM（Epley式）です。12回以下のセットが対象で、実測ではなく目安です。', stEmpty: '同じ種目を記録していくと、ここに推定1RMの推移が出ます。',
+    rvLiftCount: '{n}種目', exE1rm: '推定1RM {v}kg', prToast: '自己ベスト更新！推定1RM {v}kg（+{d}kg）', stBest4: '直近4週のベスト', stAllTime: '自己ベスト {v}kg（{d}）', stNote: 'その日のいちばん良いセットから計算した推定1RM（Epley式）です。12回以下のセットが対象で、実測ではなく目安です。', stEmpty: '同じ種目を記録していくと、ここに推定1RMの推移が出ます。',
     errEx: '種目を入力してください', setAdded: '{ex} {w}kg × {r}回 を追加しました', cardioAdded: '有酸素を追加しました',
     prevLabel: '前回（{d}）', prevNone: 'この種目の前回の記録はありません', volume: 'ボリューム {v}kg',
     setFmt: '{w}kg × {r}回', noTraining: 'この日のトレーニング記録はありません',
@@ -1946,9 +1968,9 @@ const MSG = {
     formTitle: 'บันทึกน้ำหนัก', listCount: '{n} รายการ',
     tHeroSub: '{n} ท่า・{s} เซ็ต / คาร์ดิโอ {m} นาที', swStart: 'เริ่ม', swStop: 'หยุด', swResume: 'ต่อ',
     swNoTime: 'ยังไม่ได้จับเวลา', swFilled: 'ใส่ {m} นาทีในเวลาคาร์ดิโอแล้ว',
-    eeNow: 'ประมาณจากข้อมูลที่บันทึก', eeUnit: 'kcal/วัน', eeIntake: 'แคลอรีที่กินเฉลี่ย (บันทึก {n} วัน)', eeWeight: 'การเปลี่ยนแปลงน้ำหนัก (บันทึก {n} วัน)', eeWeightV: '{v} kg/สัปดาห์', eeFormula: 'ค่าจากสูตรคำนวณ', eeFormulaV: '{v} kcal (ต่าง {d})', eeSuggestCut: 'ถ้าตั้งไว้ −{a} kcal ต่อวัน', eeSuggestBulk: 'ถ้าตั้งไว้ +{a} kcal ต่อวัน', eeSuggestV: 'เป้าหมาย {v} kcal',
+    eeMetaDiff: 'ต่างจากสูตร {d}', eeMetaNone: 'ข้อมูลยังไม่พอ', eeNow: 'ประมาณจากข้อมูลที่บันทึก', eeUnit: 'kcal/วัน', eeIntake: 'แคลอรีที่กินเฉลี่ย (บันทึก {n} วัน)', eeWeight: 'การเปลี่ยนแปลงน้ำหนัก (บันทึก {n} วัน)', eeWeightV: '{v} kg/สัปดาห์', eeFormula: 'ค่าจากสูตรคำนวณ', eeFormulaV: '{v} kcal (ต่าง {d})', eeSuggestCut: 'ถ้าตั้งไว้ −{a} kcal ต่อวัน', eeSuggestBulk: 'ถ้าตั้งไว้ +{a} kcal ต่อวัน', eeSuggestV: 'เป้าหมาย {v} kcal',
     eeNote: 'เป็นค่าประมาณจากข้อมูล 28 วันจนถึงเมื่อวาน โดยคิดว่าน้ำหนัก 1 kg เท่ากับประมาณ 7,700 kcal ค่านี้อาจคลาดเคลื่อนได้หลายร้อย kcal จากน้ำในร่างกายหรือการบันทึกอาหารไม่ครบ', eeNeed: 'ยังประมาณไม่ได้ ต้องบันทึกน้ำหนักอย่างน้อย 8 วัน (ครอบคลุม 2 สัปดาห์ขึ้นไป) และบันทึกอาหารอย่างน้อย 14 วัน ภายใน 28 วันล่าสุด', eeHave: 'ตอนนี้: น้ำหนัก {w} วัน・อาหาร {f} วัน',
-    exE1rm: 'ประมาณ 1RM {v} kg', prToast: 'สถิติใหม่! ประมาณ 1RM {v} kg (+{d} kg)', stBest4: 'ดีที่สุดใน 4 สัปดาห์ล่าสุด', stAllTime: 'สถิติสูงสุด {v} kg ({d})', stNote: 'ค่า 1RM โดยประมาณ (สูตร Epley) จากเซ็ตที่ดีที่สุดของแต่ละวัน ใช้เฉพาะเซ็ตที่ไม่เกิน 12 ครั้ง เป็นค่าประมาณ ไม่ใช่ค่าที่วัดจริง', stEmpty: 'บันทึกท่าเดิมต่อเนื่องเพื่อดูแนวโน้ม 1RM โดยประมาณที่นี่',
+    rvLiftCount: '{n} ท่า', exE1rm: 'ประมาณ 1RM {v} kg', prToast: 'สถิติใหม่! ประมาณ 1RM {v} kg (+{d} kg)', stBest4: 'ดีที่สุดใน 4 สัปดาห์ล่าสุด', stAllTime: 'สถิติสูงสุด {v} kg ({d})', stNote: 'ค่า 1RM โดยประมาณ (สูตร Epley) จากเซ็ตที่ดีที่สุดของแต่ละวัน ใช้เฉพาะเซ็ตที่ไม่เกิน 12 ครั้ง เป็นค่าประมาณ ไม่ใช่ค่าที่วัดจริง', stEmpty: 'บันทึกท่าเดิมต่อเนื่องเพื่อดูแนวโน้ม 1RM โดยประมาณที่นี่',
     errEx: 'กรุณาใส่ท่า', setAdded: 'เพิ่ม {ex} {w} kg × {r} ครั้งแล้ว', cardioAdded: 'เพิ่มคาร์ดิโอแล้ว',
     prevLabel: 'ครั้งก่อน ({d})', prevNone: 'ยังไม่มีบันทึกครั้งก่อนของท่านี้', volume: 'วอลุ่ม {v} kg',
     setFmt: '{w} kg × {r}', noTraining: 'ยังไม่มีบันทึกการเทรนของวันนี้',
@@ -2143,9 +2165,9 @@ const MSG = {
     formTitle: 'Log weight', listCount: '{n}',
     tHeroSub: '{n} exercises · {s} sets / cardio {m} min', swStart: 'Start', swStop: 'Stop', swResume: 'Resume',
     swNoTime: 'The stopwatch hasn’t started yet', swFilled: 'Set cardio time to {m} min',
-    eeNow: 'Estimated from your logs', eeUnit: 'kcal/day', eeIntake: 'Average intake ({n} days logged)', eeWeight: 'Weight change ({n} days logged)', eeWeightV: '{v} kg/week', eeFormula: 'Formula value', eeFormulaV: '{v} kcal (diff {d})', eeSuggestCut: 'With your −{a} kcal/day setting', eeSuggestBulk: 'With your +{a} kcal/day setting', eeSuggestV: 'Target {v} kcal',
+    eeMetaDiff: '{d} vs formula', eeMetaNone: 'Not enough data', eeNow: 'Estimated from your logs', eeUnit: 'kcal/day', eeIntake: 'Average intake ({n} days logged)', eeWeight: 'Weight change ({n} days logged)', eeWeightV: '{v} kg/week', eeFormula: 'Formula value', eeFormulaV: '{v} kcal (diff {d})', eeSuggestCut: 'With your −{a} kcal/day setting', eeSuggestBulk: 'With your +{a} kcal/day setting', eeSuggestV: 'Target {v} kcal',
     eeNote: 'An estimate from the 28 days up to yesterday, counting 1 kg of weight change as about 7,700 kcal. Water shifts and missed food entries can move it by a few hundred kcal.', eeNeed: 'Not enough data yet. Log your weight on 8+ days (spread over 2+ weeks) and your food on 14+ days within the last 28 days.', eeHave: 'So far: weight {w} days · food {f} days',
-    exE1rm: 'Est. 1RM {v} kg', prToast: 'New personal best! Est. 1RM {v} kg (+{d} kg)', stBest4: 'Best, last 4 weeks', stAllTime: 'All-time best {v} kg ({d})', stNote: 'Estimated 1RM (Epley formula) from your best set each day. Uses sets of 12 reps or fewer. It is an estimate, not a tested max.', stEmpty: 'Log the same exercise over time to see your estimated 1RM trend here.',
+    rvLiftCount: '{n} lifts', exE1rm: 'Est. 1RM {v} kg', prToast: 'New personal best! Est. 1RM {v} kg (+{d} kg)', stBest4: 'Best, last 4 weeks', stAllTime: 'All-time best {v} kg ({d})', stNote: 'Estimated 1RM (Epley formula) from your best set each day. Uses sets of 12 reps or fewer. It is an estimate, not a tested max.', stEmpty: 'Log the same exercise over time to see your estimated 1RM trend here.',
     errEx: 'Enter an exercise', setAdded: 'Added {ex} {w} kg × {r}', cardioAdded: 'Cardio added',
     prevLabel: 'Last time ({d})', prevNone: 'No previous record for this exercise', volume: 'Volume {v} kg',
     setFmt: '{w} kg × {r}', noTraining: 'No training logged on this day',
@@ -2583,7 +2605,7 @@ function showTab(name, opt = {}) {
   if (name === 'weight') renderWeight();
   if (name === 'food') renderFood();
   if (name === 'train') renderTraining();
-  if (name === 'record') { renderRecord(); renderKcalChart(); renderPartVolume(); renderStrength(); }
+  if (name === 'record') { renderRecord(); renderTrends(); }
   if (name === 'eval') renderEval();
   if (name === 'settings') renderSettings();
   if (!opt.keepScroll) window.scrollTo(0, 0);
@@ -2970,6 +2992,7 @@ function estimateExpenditure() {
 }
 function renderExpenditure() {
   const e = estimateExpenditure(), b = state.bmr, row = (k, v) => `<div class="stat-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+  $('eeMeta').textContent = e.ok ? `${fmtInt(e.tdee)} ${t('eeUnit')}` + (b && b.tdee ? `${M.sep}${t('eeMetaDiff', { d: signed(e.tdee - b.tdee, 0) })}` : '') : t('eeMetaNone');
   if (!e.ok) { $('eeBody').innerHTML = `<p class="lead" style="margin-top:8px">${esc(t('eeNeed'))}</p><p class="lead" style="margin-top:6px"><b>${esc(t('eeHave', { w: e.wDays, f: e.fDays }))}</b></p>`; return; }
   let rows = row(t('eeIntake', { n: e.fDays }), `${fmtInt(e.intake)} kcal`) + row(t('eeWeight', { n: e.wDays }), t('eeWeightV', { v: signed(e.perWeek, 2) }));
   if (b && b.tdee) rows += row(t('eeFormula'), t('eeFormulaV', { v: fmtInt(b.tdee), d: signed(e.tdee - b.tdee, 0) }));
@@ -3168,7 +3191,7 @@ function setPeriod(p, animate = true) {
 })();
 /* 画面サイズ・画素密度が変わったとき、アプリに戻ったときにグラフを描き直す */
 let chartTimer = null;
-function redrawChartsSoon() { clearTimeout(chartTimer); chartTimer = setTimeout(() => { renderChart(); renderKcalChart(); if (currentTab === 'record') { renderPartVolume(); renderStrength(); } }, 150); }
+function redrawChartsSoon() { clearTimeout(chartTimer); chartTimer = setTimeout(() => { renderChart(); renderKcalChart(); if (currentTab === 'record') renderTrends(); }, 150); }
 window.addEventListener('resize', redrawChartsSoon);
 window.addEventListener('orientationchange', redrawChartsSoon);
 window.addEventListener('pageshow', redrawChartsSoon);
@@ -3335,7 +3358,7 @@ function renderFocus({ total, target, over, near, pTarget, protein }) {
   let text = '', go = null;
   if (h < 11 && state.weights[today] === undefined) { text = t('focusWeigh'); go = () => { showTab('weight'); resetWeightForm(); setWeightForm(true); }; }
   else if (over) text = t('focusOver');
-  else if (near) text = t('focusNear');
+  else if (near) text = ''; // 円が「目標達成」を出しているので、同じことをもう一度言わない
   else if (pTarget && pTarget - protein >= 20) { text = t('focusProtein', { n: fmtInt(pTarget - protein) }); go = openFoodSheet; }
   else if (target && target - total > 300) { text = t('focusKcal', { n: fmtInt(target - total) }); go = openFoodSheet; }
   else if (!target) { text = t('focusSetTarget'); go = openBmrSettings; }
@@ -4449,40 +4472,49 @@ function renderReview() {
   const row = (k, v) => `<div class="stat-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
   const chip = (kind, label) => `<span class="rv-chip ${kind}">${esc(label)}</span>`;
   const sec = (title, chipHTML, inner) => `<div class="rv-sec"><div class="rv-sec-h"><h3>${esc(title)}</h3>${chipHTML || ''}</div>${inner}</div>`;
+  // 1行の要約（見出しの数字＋状態）。押すと内訳が開く。目標から外れている項目は最初から開く。開閉は覚えておく
+  const fold = (key, title, head, chipHTML, inner, warn) => {
+    const open = rvOpen[key] === undefined ? !!warn : rvOpen[key];
+    return `<details class="rv-fold" data-k="${key}"${open ? ' open' : ''}><summary><h3>${esc(title)}</h3><span class="rv-head-v">${head === null ? `<i>${esc(na)}</i>` : head}</span>${chipHTML || ''}</summary>${inner}</details>`;
+  };
+  const hv = (v, unit) => v === null ? null : `${esc(v)}<small>${esc(unit)}</small>`;
   const big = (v, unit) => v === null ? `<div class="rv-big na">${esc(na)}</div>` : `<div class="rv-big">${esc(v)}<small>${esc(unit)}</small></div>`;
   const span = r.inProgress ? r.elapsed : 7, fSpan = r.inProgress ? Math.max(0, r.elapsed - 1) : 7;
 
   // 身体
   const paceChip = r.pace ? chip(r.pace === 'ok' ? 'ok' : 'warn', t(r.pace === 'drift' ? 'rvPaceDrift' : r.pace === 'ok' ? (state.goalType === 'maintain' ? 'rvPaceStable' : 'rvPaceOk') : r.pace === 'fast' ? 'rvPaceFast' : 'rvPaceSlow')) : '';
-  let h = sec(t('rvBody'), paceChip, big(r.body.avg === null ? null : r.body.avg.toFixed(1), 'kg') + `<div class="stat-list">`
+  let h = '<div class="rv-folds">' + fold('body', t('rvBody'), hv(r.body.avg === null ? null : r.body.avg.toFixed(1), 'kg'), paceChip, `<div class="stat-list">`
     + row(t('rvVsPrev'), r.pct === null ? na : t('rvVsPrevV', { d: signed(r.body.avg - r.prevBody.avg, 1), p: signed(r.pct, 2) }))
-    + row(t('rvWDays'), t('rvDaysV', { n: r.body.days, m: span })) + `</div>`);
+    + row(t('rvWDays'), t('rvDaysV', { n: r.body.days, m: span })) + `</div>`, r.pace && r.pace !== 'ok');
 
   // 栄養
   const fd = r.food;
-  h += sec(t('rvFood'), '', big(fd.kcal === null ? null : fmtInt(fd.kcal), 'kcal') + `<div class="stat-list">`
+  h += fold('food', t('rvFood'), hv(fd.kcal === null ? null : fmtInt(fd.kcal), 'kcal'), '', `<div class="stat-list">`
     + (fd.target ? row(t('rvVsTarget'), fd.kcal === null ? na : t('rvKcalV', { d: signed(fd.kcal - fd.target, 0), t: fmtInt(fd.target) })) : '')
     + (fd.target ? row(t('rvInRange'), t('rvDaysV', { n: fd.inRange, m: fSpan })) : '')
     + row(t('rvProtein'), fd.p === null ? na : r.perKg === null ? t('rvProteinOnly', { g: fmtInt(fd.p) }) : t('rvProteinV', { g: fmtInt(fd.p), k: r.perKg.toFixed(1) }))
     + row(t('rvFatCarb'), fd.f === null ? na : t('rvFatCarbV', { f: fmtInt(fd.f), c: fmtInt(fd.c) }))
     + (r.balance !== null ? row(t('rvBalance'), t('rvBalanceV', { d: signed(r.balance, 0) })) : '')
-    + row(t('rvFDays'), t('rvDaysV', { n: fd.days, m: fSpan })) + `</div>`);
+    + row(t('rvFDays'), t('rvDaysV', { n: fd.days, m: fSpan })) + `</div>`, false);
 
   // トレーニング
   const setTxt = PARTS.filter(p => r.sets[p.key]).map(p => `${p.label} ${r.sets[p.key]}`).join(M.descSep);
   const liftRows = r.lifts.map(l => `<div class="stat-row rv-lift"><div class="rv-lift-top"><b>${esc(l.ex)}</b>${chip(strengthKind(l.pct), strengthLabel(l.pct))}</div>`
     + `<small>${esc(l.pct === null ? t('rvLiftOnly', { v: fmtNum(round1(l.best)) }) : t('rvLiftV', { v: fmtNum(round1(l.best)), p: signed(l.pct, 1) }))}`
     + (l.same ? `<br>${esc(t('rvSameW', { w: fmtNum(l.same.w), a: l.same.a, b: l.same.b }))}` : '') + `</small></div>`).join('');
-  h += sec(t('rvTrain'), '', `<div class="stat-list">` + row(t('rvTrDays'), t('rvDaysOnly', { n: r.trDays }))
-    + (setTxt ? row(t('rvSets'), setTxt) : '') + (r.cardio ? row(t('sCardio'), t('vCardio', { m: fmtNum(r.cardio) })) : '') + `</div>`);
-  if (r.lifts.length) h += sec(t('rvStrength'), r.inProgress ? '' : chip(strengthKind(r.strPct), strengthLabel(r.strPct)), `<div class="stat-list">${liftRows}</div><p class="rv-note" style="margin-top:8px">${esc(t('rvE1rmHelp'))}</p>`);
+  h += fold('train', t('rvTrain'), esc(t('rvDaysOnly', { n: r.trDays })), '', `<div class="stat-list">` + row(t('rvTrDays'), t('rvDaysOnly', { n: r.trDays }))
+    + (setTxt ? row(t('rvSets'), setTxt) : '') + (r.cardio ? row(t('sCardio'), t('vCardio', { m: fmtNum(r.cardio) })) : '') + `</div>`, false);
+  if (r.lifts.length) h += fold('str', t('rvStrength'), esc(t('rvLiftCount', { n: r.lifts.length })), r.inProgress ? '' : chip(strengthKind(r.strPct), strengthLabel(r.strPct)), `<div class="stat-list">${liftRows}</div><p class="rv-note" style="margin-top:8px">${esc(t('rvE1rmHelp'))}</p>`, !r.inProgress && ['warn', 'bad'].includes(strengthKind(r.strPct)));
+  h += '</div>';
 
   // 成果・改善点
   h += sec(t('rvWins'), '', `<ul class="rv-list wins">${(r.wins.length ? r.wins : [t('rvWinNone')]).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`);
   h += sec(t('rvNextUp'), '', `<ul class="rv-list">${(r.tips.length ? r.tips : [t('rvTipKeep')]).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`);
   h += `<p class="rv-note">${esc(t('rvNote'))}</p>`;
   $('rvBody').innerHTML = h;
+  $('rvBody').querySelectorAll('details.rv-fold').forEach(d => { d.addEventListener('toggle', () => { rvOpen[d.dataset.k] = d.open; }); d.querySelector('summary').addEventListener('click', () => { rvOpen[d.dataset.k] = !d.open; }); });
 }
+let rvOpen = {};
 $('rvPrev').addEventListener('click', () => { rvWeek = addDays(rvWeek || weekStartOf(todayStr()), -7); renderReview(); haptic(); });
 $('rvNext').addEventListener('click', () => { rvWeek = addDays(rvWeek || weekStartOf(todayStr()), 7); renderReview(); haptic(); });
 /** 設定の日付欄：目的がコンテスト調整なら「コンテスト日程」、それ以外は「完了予定日」 */
@@ -4545,6 +4577,19 @@ $('pvPicker').addEventListener('click', (e) => {
   const dir = keys.indexOf(b.dataset.part) > keys.indexOf(pvPart) ? 1 : -1;
   pvPart = b.dataset.part; tick(); renderPartVolume();
   slideEls(['#pvSum'], dir);
+});
+/* レコードの推移グラフ：カロリー／ボリューム／筋力を切り替えて1つだけ出す */
+let trendSel = (() => { try { const v = localStorage.getItem('kb-trend'); return ['kcal', 'vol', 'str'].includes(v) ? v : 'kcal'; } catch (e) { return 'kcal'; } })();
+function renderTrends() {
+  document.querySelectorAll('#trendSeg button').forEach(b => { const on = b.dataset.trend === trendSel; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  document.querySelectorAll('.trend-panel').forEach(p => { p.hidden = p.dataset.trend !== trendSel; });
+  // 描くのは見えているグラフだけ（数字のまとめは3つとも更新しておく）
+  renderKcalChart(); renderPartVolume(); renderStrength();
+}
+$('trendSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-trend]'); if (!b || b.dataset.trend === trendSel) return;
+  trendSel = b.dataset.trend; try { localStorage.setItem('kb-trend', trendSel); } catch (e2) {}
+  tick(); renderTrends();
 });
 /* 筋力の推移：種目を選ぶと、その日のベスト推定1RMを12週分の線で見せる */
 let stEx = null, stChart = null;
