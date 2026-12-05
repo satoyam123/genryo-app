@@ -226,7 +226,9 @@ def launch_animation_shows_then_leaves(b, errs):
     assert pg.is_visible('#launch') and pg.locator('#launch .l-mark path').count() == 3
     assert pg.evaluate("getComputedStyle(document.getElementById('launch')).backgroundColor") == 'rgb(212, 242, 90)'
     assert pg.locator('#launch .l-wm').count() == 1    # アプリ名も出す
-    pg.wait_for_timeout(2100)
+    pg2 = b.new_page(viewport={'width': 412, 'height': 915}); pg2.goto(f'{URL}?lang=en'); pg2.wait_for_timeout(300)
+    pg2.mouse.click(200, 400); pg2.wait_for_timeout(100); assert pg2.locator('#launch').count() == 0   # 触れると飛ばせる
+    pg.wait_for_timeout(3000)
     assert pg.locator('#launch').count() == 0          # 終わったら要素ごと消える
 
 @test
