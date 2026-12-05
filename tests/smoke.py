@@ -225,7 +225,8 @@ def launch_animation_shows_then_leaves(b, errs):
     pg.goto(f'{URL}?lang=en'); pg.wait_for_timeout(250)
     assert pg.is_visible('#launch') and pg.locator('#launch path').count() == 3
     assert pg.evaluate("getComputedStyle(document.getElementById('launch')).backgroundColor") == 'rgb(212, 242, 90)'
-    pg.wait_for_timeout(1700)
+    assert pg.locator('#launch .l-wm').count() == 1    # アプリ名も出す
+    pg.wait_for_timeout(2100)
     assert pg.locator('#launch').count() == 0          # 終わったら要素ごと消える
 
 @test

@@ -971,25 +971,28 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   #foldEe > summary{flex-wrap:wrap;row-gap:2px} #foldEe > summary h2{order:1} #foldEe > summary::after{order:2}
   #foldEe .fold-meta{order:3;flex-basis:100%;font-size:14px;color:var(--text)}
   /* ---------- 起動アニメーション ---------- */
-  #launch{position:fixed;inset:0;z-index:9999;background:#D4F25A;display:flex;align-items:center;justify-content:center;animation:launchOut .42s cubic-bezier(.7,0,.3,1) .95s forwards}
-  #launch svg{width:104px;height:104px;fill:#0C0E0D;overflow:visible;animation:launchPop .42s cubic-bezier(.7,0,.3,1) .95s forwards}
-  #launch path{opacity:0;animation:launchIn .46s cubic-bezier(.2,.9,.25,1) forwards}
+  #launch{position:fixed;inset:0;z-index:9999;background:#D4F25A;color:#0C0E0D;display:flex;align-items:center;justify-content:center;animation:launchOut .42s cubic-bezier(.7,0,.3,1) 1.3s forwards}
+  #launch .l-box{position:relative;width:104px;height:104px;animation:launchPop .42s cubic-bezier(.7,0,.3,1) 1.3s forwards}
+  #launch .l-mark{width:104px;height:104px;fill:currentColor;overflow:visible;display:block}
+  #launch .l-mark path{opacity:0;animation:launchIn .46s cubic-bezier(.2,.9,.25,1) forwards}
   #launch .l-stem{--lx:0px;--ly:-26px;animation-delay:.08s}
   #launch .l-up{--lx:22px;--ly:-17px;animation-delay:.2s}
   #launch .l-lo{--lx:22px;--ly:17px;animation-delay:.3s}
+  /* アプリ名はマークの下に置く（マークは画面の中央のまま。ネイティブの起動画面と位置がずれない） */
+  #launch .l-wm{position:absolute;left:50%;top:100%;width:178px;height:auto;margin:24px 0 0 -89px;opacity:0;--lx:0px;--ly:10px;animation:launchIn .42s cubic-bezier(.2,.9,.25,1) .66s forwards}
   @keyframes launchIn{from{opacity:0;transform:translate(var(--lx),var(--ly))}to{opacity:1;transform:none}}
   @keyframes launchPop{to{transform:scale(.6);opacity:0}}
   @keyframes launchOut{from{clip-path:circle(150% at 50% 50%)}to{clip-path:circle(0 at 50% 50%);pointer-events:none}}
-  @media (prefers-reduced-motion: reduce){#launch{animation:launchFade .25s linear .5s forwards}#launch svg{animation:none}#launch path{animation:none;opacity:1}}
+  @media (prefers-reduced-motion: reduce){#launch{animation:launchFade .25s linear .7s forwards}#launch .l-box{animation:none}#launch .l-mark path,#launch .l-wm{animation:none;opacity:1}}
   @keyframes launchFade{to{opacity:0;pointer-events:none}}
   .fx{display:inline-block;width:.56em;text-align:center} .fx.c{width:.26em}
 </style>
 </head>
 <body>
-<!-- 起動アニメーション：黄緑一面の中央でロゴの3つのパーツが組み上がり、円が閉じてアプリの画面に切り替わる（約1.3秒） -->
-<div id="launch" aria-hidden="true"><svg viewBox="0 0 100 100"><path class="l-stem" d="M36 7.23A45 45 0 0 0 36 92.77Z"/><path class="l-up" d="M45 50V5.28A45 45 0 0 1 83.48 19.94Z"/><path class="l-lo" d="M45 50V94.72A45 45 0 0 0 83.48 80.06Z"/></svg></div>
+<!-- 起動アニメーション：黄緑一面の中央でロゴの3つのパーツが組み上がり、下にアプリ名が現れ、円が閉じてアプリの画面に切り替わる（約1.7秒） -->
+<div id="launch" aria-hidden="true"><div class="l-box"><svg class="l-mark" viewBox="0 0 100 100"><path class="l-stem" d="M36 7.23A45 45 0 0 0 36 92.77Z"/><path class="l-up" d="M45 50V5.28A45 45 0 0 1 83.48 19.94Z"/><path class="l-lo" d="M45 50V94.72A45 45 0 0 0 83.48 80.06Z"/></svg><svg class="l-wm" viewBox="0 0 696 100"><g fill="currentColor" ><g transform="translate(0 0)"><path d="M0 0h20v100h-20z"/><path d="M61 0h26L49 50l38 50H61L27 58V42z"/></g><g transform="translate(104 0)"><path d="M0 0h20v100h-20z"/></g><g transform="translate(141 0)"><path d="M0 0h20v80h38v20H0z"/></g><g transform="translate(216 0)"><circle cx="50" cy="50" r="44" fill="none" stroke-width="12" stroke="currentColor"/><circle cx="50" cy="50" r="22.5" fill="none" stroke-width="23" stroke="currentColor"/></g><g transform="translate(333 0)"><path d="M0 0h20v100h-20z"/><path d="M10 10H46a20 20 0 0 1 0 40H10M10 50H52a20 20 0 0 1 0 40H10" fill="none" stroke="currentColor" stroke-width="20"/></g><g transform="translate(432 0)"><circle cx="50" cy="50" r="40" fill="none" stroke-width="20" stroke="currentColor"/></g><g transform="translate(549 0)"><path d="M0 0h20v80h38v20H0z"/></g><g transform="translate(624 0)"><path d="M0 0h72v20H46v80H26V20H0z"/></g></g></svg></div></div>
 <script>(function () { var el = document.getElementById('launch'); if (/[?&]splash=0/.test(location.search)) { el.remove(); return; }
-  var done = function () { if (el.parentNode) el.remove(); }; el.addEventListener('animationend', function (e) { if (e.target === el) done(); }); setTimeout(done, 2600); })();</script>
+  var done = function () { if (el.parentNode) el.remove(); }; el.addEventListener('animationend', function (e) { if (e.target === el) done(); }); setTimeout(done, 3200); })();</script>
 
 <header class="top">
   <div class="brand">
