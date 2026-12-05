@@ -979,24 +979,24 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   #foldEe > summary{flex-wrap:wrap;row-gap:2px} #foldEe > summary h2{order:1} #foldEe > summary::after{order:2}
   #foldEe .fold-meta{order:3;flex-basis:100%;font-size:14px;color:var(--text)}
   /* ---------- 起動アニメーション ---------- */
-  #launch{position:fixed;inset:0;z-index:9999;background:#D4F25A;color:#0C0E0D;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:launchOut .24s linear 2.58s forwards}
+  #launch{position:fixed;inset:0;z-index:9999;background:#D4F25A;color:#0C0E0D;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:launchOut .22s linear 2.1s forwards}
   #launch .l-lock{width:min(84vw,340px);height:auto;overflow:visible;fill:currentColor}
   /* 1) プレートのOが落ちて、2回はずむ */
-  #launch .l-o{animation:lDrop 1.05s linear both}
-  @keyframes lDrop{0%{transform:translateY(-1600px);animation-timing-function:cubic-bezier(.5,0,.9,.4)}36%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}50%{transform:translateY(-90px);animation-timing-function:cubic-bezier(.6,0,.8,.3)}64%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}74%{transform:translateY(-24px);animation-timing-function:cubic-bezier(.6,0,.8,.3)}84%,100%{transform:translateY(0)}}
+  #launch .l-o{animation:lDrop 1.1s linear both}
+  @keyframes lDrop{0%{transform:translateY(-1600px);animation-timing-function:cubic-bezier(.5,0,.9,.4)}28%{transform:translateY(0);animation-timing-function:cubic-bezier(.15,.7,.4,1)}45%{transform:translateY(-250px);animation-timing-function:cubic-bezier(.6,0,.85,.3)}60%{transform:translateY(0);animation-timing-function:cubic-bezier(.15,.7,.4,1)}71%{transform:translateY(-95px);animation-timing-function:cubic-bezier(.6,0,.85,.3)}82%{transform:translateY(0);animation-timing-function:cubic-bezier(.15,.7,.4,1)}89%{transform:translateY(-28px);animation-timing-function:cubic-bezier(.6,0,.85,.3)}96%,100%{transform:translateY(0)}}
   /* 2) Oの左右から文字が順に出る */
   #launch .l-ch{opacity:0;animation:lCh .3s cubic-bezier(.2,.9,.25,1) both}
   #launch .l-l1,#launch .l-l2,#launch .l-l3{--lx:70px} #launch .l-r1,#launch .l-r2,#launch .l-r3,#launch .l-r4{--lx:-70px}
-  #launch .l-l1,#launch .l-r1{animation-delay:.92s} #launch .l-l2,#launch .l-r2{animation-delay:.99s} #launch .l-l3,#launch .l-r3{animation-delay:1.06s} #launch .l-r4{animation-delay:1.13s}
+  #launch .l-l1,#launch .l-r1{animation-delay:.8s} #launch .l-l2,#launch .l-r2{animation-delay:.86s} #launch .l-l3,#launch .l-r3{animation-delay:.92s} #launch .l-r4{animation-delay:.98s}
   @keyframes lCh{from{opacity:0;transform:translateX(var(--lx))}to{opacity:1;transform:none}}
   /* 3) マークが左から、口（Kの切れ込み）を動かしながら入る */
-  #launch .l-mark{animation:lPac .62s cubic-bezier(.3,.6,.3,1) 1.4s both}
+  #launch .l-mark{animation:lPac .56s cubic-bezier(.3,.6,.3,1) 1s both}
   @keyframes lPac{from{transform:translateX(-1500px)}to{transform:none}}
-  #launch .l-up,#launch .l-lo{transform-origin:45px 50px;animation:lChomp .2s ease-in-out 1.4s 3 both}
+  #launch .l-up,#launch .l-lo{transform-origin:45px 50px;animation:lChomp .185s ease-in-out 1s 3 both}
   #launch .l-up{--lr:26deg} #launch .l-lo{--lr:-26deg}
   @keyframes lChomp{0%,100%{transform:none}50%{transform:rotate(var(--lr))}}
   /* 4) Oの位置から黒い円が広がって画面を覆い、アプリへ */
-  #launch .l-zoom{transform-origin:458px 50px;transform:scale(0);animation:lZoom .42s cubic-bezier(.6,0,.9,.5) 2.2s forwards}
+  #launch .l-zoom{transform-origin:458px 50px;transform:scale(0);animation:lZoom .4s cubic-bezier(.6,0,.9,.5) 1.74s forwards}
   @keyframes lZoom{from{transform:scale(.9)}to{transform:scale(60)}}
   @keyframes launchOut{to{opacity:0;pointer-events:none}}
   @media (prefers-reduced-motion: reduce){#launch{animation:launchOut .25s linear .8s forwards}#launch .l-o,#launch .l-mark,#launch .l-up,#launch .l-lo,#launch .l-zoom{animation:none}#launch .l-ch{animation:none;opacity:1}}
@@ -1004,7 +1004,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 </style>
 </head>
 <body>
-<!-- 起動アニメーション（約2.8秒）：プレートのOが上から落ちてはずみ、そこから左右に文字が出て、最後にマークが左から口を動かしながら入ってロゴが完成。Oが広がってアプリの画面へ。画面に触れると飛ばせる -->
+<!-- 起動アニメーション（約2.3秒）：プレートのOが上から落ちてはずみ、そこから左右に文字が出て、最後にマークが左から口を動かしながら入ってロゴが完成。Oが広がってアプリの画面へ。画面に触れると飛ばせる -->
 <div id="launch" aria-hidden="true"><svg class="l-lock" viewBox="0 -25 888 150"><g class="l-wm"><g transform="translate(192 0)"><g class="l-ch l-l3"><path d="M0 0h20v100h-20z"/><path d="M61 0h26L49 50l38 50H61L27 58V42z"/></g></g><g transform="translate(296 0)"><g class="l-ch l-l2"><path d="M0 0h20v100h-20z"/></g></g><g transform="translate(333 0)"><g class="l-ch l-l1"><path d="M0 0h20v80h38v20H0z"/></g></g><g transform="translate(525 0)"><g class="l-ch l-r1"><path d="M0 0h20v100h-20z"/><path d="M10 10H46a20 20 0 0 1 0 40H10M10 50H52a20 20 0 0 1 0 40H10" fill="none" stroke="currentColor" stroke-width="20"/></g></g><g transform="translate(624 0)"><g class="l-ch l-r2"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="20"/></g></g><g transform="translate(741 0)"><g class="l-ch l-r3"><path d="M0 0h20v80h38v20H0z"/></g></g><g transform="translate(816 0)"><g class="l-ch l-r4"><path d="M0 0h72v20H46v80H26V20H0z"/></g></g></g><g transform="translate(408 0)"><g class="l-o"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="12"/><circle cx="50" cy="50" r="22.5" fill="none" stroke="currentColor" stroke-width="23"/></g></g><g class="l-mark"><g transform="translate(0 -25) scale(1.5)"><path class="l-stem" d="M36 7.23A45 45 0 0 0 36 92.77Z"/><path class="l-up" d="M45 50V5.28A45 45 0 0 1 83.48 19.94Z"/><path class="l-lo" d="M45 50V94.72A45 45 0 0 0 83.48 80.06Z"/></g></g><circle class="l-zoom" cx="458" cy="50" r="50"/></svg></div>
 <script>(function () { var el = document.getElementById('launch'); if (/[?&]splash=0/.test(location.search)) { el.remove(); return; }
   var done = function () { if (el.parentNode) el.remove(); }; el.addEventListener('animationend', function (e) { if (e.target === el) done(); });
