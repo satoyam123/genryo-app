@@ -36,6 +36,10 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // テスト用 APK も、鍵があれば同じ鍵で署名する（上書きインストールと Google ログインのため）
+            if (kbStore) { signingConfig signingConfigs.release }
+        }
         release {
             if (kbStore) { signingConfig signingConfigs.release }
             minifyEnabled true

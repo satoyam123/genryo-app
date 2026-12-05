@@ -1,7 +1,7 @@
 name: Android build
 
 # Android アプリ（Capacitor）を GitHub 上でビルドする。
-# - いつも: テスト用の APK（debug）を作り、成果物（Artifacts）として残す
+# - いつも: テスト用の APK（debug）を作り、成果物（Artifacts）として残す（署名鍵の Secrets があれば、その鍵で署名）
 # - 署名鍵の Secrets が設定されているとき: Google Play に出す AAB（release）も作る
 on:
   push:
@@ -36,13 +36,6 @@ jobs:
         run: npm ci
       - name: Build web app and sync into the Android project
         run: npm run sync
-      - name: Build debug APK
-        working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kilobolt-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
       - name: Check for signing key
         id: signing
         env:
@@ -54,6 +47,26 @@ jobs:
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
           fi
+      # 署名鍵があるときは、テスト用 APK も同じ鍵で署名する。
+      # 鍵が毎回変わると、前の版の上に入れ直せず（記録が消える）、Google ログインも動かないため。
+      - name: Show signing certificate fingerprint (public information)
+        if: steps.signing.outputs.enabled == 'true'
+        env:
+          KB_KEYSTORE_PASSWORD: ${{ secrets.KB_KEYSTORE_PASSWORD }}
+          KB_KEY_ALIAS: ${{ secrets.KB_KEY_ALIAS }}
+        run: keytool -list -v -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KB_KEYSTORE_PASSWORD" -alias "$KB_KEY_ALIAS" | grep -E "SHA1|SHA256"
+      - name: Build debug APK
+        working-directory: android
+        env:
+          KB_KEYSTORE_FILE: ${{ steps.signing.outputs.enabled == 'true' && format('{0}/upload.jks', runner.temp) || '' }}
+          KB_KEYSTORE_PASSWORD: ${{ secrets.KB_KEYSTORE_PASSWORD }}
+          KB_KEY_ALIAS: ${{ secrets.KB_KEY_ALIAS }}
+          KB_KEY_PASSWORD: ${{ secrets.KB_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kilobolt-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
       - name: Build signed release bundle (AAB)
         if: steps.signing.outputs.enabled == 'true'
         working-directory: android
