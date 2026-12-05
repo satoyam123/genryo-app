@@ -213,6 +213,43 @@ def focused_fields_are_lifted_clear_of_the_keyboard_before_it_appears(b, errs):
     ctx.close()
 
 @test
+def weekly_review_puts_body_food_and_training_in_one_week(b, errs):
+    pg0 = open_app(b, errs=errs)
+    mon = pg0.evaluate("weekStartOf(todayStr())"); D = lambda n: pg0.evaluate(f"addDays('{mon}', {n})")
+    last, prev = [D(n) for n in range(-7, 0)], [D(n) for n in range(-14, -7)]; pg0.close()
+    assert __import__('datetime').date.fromisoformat(mon).weekday() == 0, mon
+    # 前々週 平均80.0kg → 先週 平均79.4kg（−0.75%）。先週は毎日2,200kcal・P160g。ベンチは 100kg×8 → 100kg×7
+    weights = {**{d: 80.0 for d in prev}, **{d: 79.4 for d in last}}
+    foods = {d: [{"id": "f" + d, "name": "x", "kcal": 2200, "cat": "m1", "p": 160, "f": 60, "c": 250}] for d in last}
+    tr = lambda d, r: {d: [{"id": d + str(i), "part": "chest", "ex": "Bench", "w": 100, "r": r} for i in range(3)]}
+    bmr = {"sex": "male", "age": 35, "height": 172, "weight": 80, "formula": "mifflin", "activity": "1.55", "deficit": 500, "dir": "minus", "bmr": 1700, "tdee": 2700, "targetIntake": 2200}
+    pg = open_app(b, dict(BASE, weights=weights, foods=foods, training={**tr(prev[0], 8), **tr(last[0], 7)}, bmr=bmr, goalType='cut'), lang='en', errs=errs)
+    r = pg.evaluate(f"weekReview('{last[0]}')")
+    assert abs(r['body']['avg'] - 79.4) < 0.01 and abs(r['pct'] + 0.75) < 0.01 and r['pace'] == 'ok', r['body']
+    assert r['food']['kcal'] == 2200 and r['food']['inRange'] == 7 and abs(r['perKg'] - 160 / 79.4) < 0.01, r['food']
+    lift = r['lifts'][0]
+    assert r['trDays'] == 1 and r['sets'] == {'chest': 3} and lift['same'] == {'w': 100, 'a': 8, 'b': 7}, r['lifts']
+    assert abs(lift['pct'] - ((100 * (1 + 7 / 30)) / (100 * (1 + 8 / 30)) - 1) * 100) < 0.01, lift
+    pg.evaluate("showTab('eval')"); pg.wait_for_timeout(300)
+    assert 'in progress' in pg.inner_text('#rvRange') and pg.is_disabled('#rvNext')
+    assert 'once the week is complete' in pg.inner_text('#rvBody')   # 進行中の週は判定しない
+    pg.click('#rvPrev'); txt = pg.inner_text('#rvBody')
+    assert '79.4' in txt and 'On pace' in txt and '2,200' in txt and '100 kg: 8 → 7 reps' in txt and 'Slightly down' in txt, txt
+    pg.click('#rvPrev'); txt = pg.inner_text('#rvBody')                # 食事の記録がない週は平均を出さない
+    assert 'Not enough data' in txt and pg.is_disabled('#rvPrev'), txt
+
+@test
+def weight_chart_shows_seven_day_average(b, errs):
+    pg0 = open_app(b, errs=errs); ds = [days_ago(pg0, n) for n in range(9, -1, -1)]; pg0.close()
+    pg = open_app(b, dict(BASE, weights={d: 80 - 0.1 * i for i, d in enumerate(ds)}), lang='en', errs=errs)
+    pg.evaluate("showTab('weight')"); pg.wait_for_timeout(600)
+    sets = pg.evaluate("chart.data.datasets.map(d => ({ label: d.label, last: d.data[d.data.length - 1] }))")
+    assert sets[1]['label'] == '7-day average' and abs(sets[1]['last'] - 79.4) < 0.01 and abs(sets[0]['last'] - 79.1) < 0.01, sets
+    pg2 = open_app(b, dict(BASE, weights={ds[-1]: 80}), lang='en', errs=errs)   # 記録が少ないうちは平均線を出さない
+    pg2.evaluate("showTab('weight')"); pg2.wait_for_timeout(600)
+    assert pg2.evaluate("chart.data.datasets.length") == 1
+
+@test
 def every_tab_and_language_renders_without_errors(b, errs):
     for lang in ['ja', 'th', 'en']:
         pg = open_app(b, lang=lang, errs=errs)
