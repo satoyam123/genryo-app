@@ -223,7 +223,7 @@ def weekly_review_rows_open_and_stay_open(b, errs):
 def launch_animation_shows_then_leaves(b, errs):
     pg = b.new_page(viewport={'width': 412, 'height': 915}); pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(f'{URL}?lang=en'); pg.wait_for_timeout(250)
-    assert pg.is_visible('#launch') and pg.locator('#launch .l-mark path').count() == 3
+    assert pg.is_visible('#launch') and pg.locator('#launch .l-mark path, #launch .l-mark polygon').count() == 3
     assert pg.evaluate("getComputedStyle(document.getElementById('launch')).backgroundColor") == 'rgb(212, 242, 90)'
     assert pg.locator('#launch .l-wm').count() == 1    # アプリ名も出す
     pg2 = b.new_page(viewport={'width': 412, 'height': 915}); pg2.goto(f'{URL}?lang=en'); pg2.wait_for_timeout(300)
