@@ -667,6 +667,10 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .btn.add-open{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 12px;min-height:56px;font-size:16px;border-radius:16px}
   .btn.add-open span:first-child{font-size:20px;line-height:1}
   .sheet[hidden],.sheet-back[hidden]{display:none}
+  /* 入力中は、キーボードで隠れる見込みのぶん（--kbpad）だけシートを上に寄せる。ページの下には余白を足す */
+  .sheet{bottom:var(--kbpad,0px)!important;max-height:calc(90dvh - var(--kbpad,0px))!important}
+  #kbSpacer{height:0}
+  body.typing #kbSpacer{height:70vh}
   .sheet-back{position:fixed;inset:0;z-index:74;background:rgba(22,28,54,.45);opacity:0;transition:opacity .28s}
   .sheet-back.open{opacity:1}
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:75;max-width:640px;margin:0 auto;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(22,28,54,.25);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
@@ -1528,6 +1532,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 <div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastAct"></button></div>
 
 <!-- Chart.js（オフラインでも動くよう、ファイル内に埋め込み済み） -->
+<div id="kbSpacer" aria-hidden="true"></div>
 <script>/*! Chart.js v4.6.2 | MIT License | https://www.chartjs.org */
 /*!
  * Chart.js v4.6.2
@@ -3728,33 +3733,80 @@ function updatePrevBox() {
   }
 }
 
-/* キーボードの高さを --kb に入れる（ブラウザではキーボードが画面に重なるため） */
-(function trackKeyboard() {
-  const vv = window.visualViewport; if (!vv) return;
-  const upd = () => {
-    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-    document.body.classList.toggle('kb-open', kb > 120);
-    document.documentElement.style.setProperty('--kb', kb + 'px');
-    keepFieldVisible();
-  };
-  vv.addEventListener('resize', upd); vv.addEventListener('scroll', upd); upd();
-})();
-/** 入力中の欄がキーボードや下の丸ボタンに隠れていたら、見える位置までスクロールする */
-function keepFieldVisible() {
+/* ===== 入力欄をキーボードに隠さない =====
+   キーボードが出てから動かすと、出てくる途中で一瞬かぶる。
+   そこで欄に触れた時点で、キーボードが出ても見える高さまで先に上げておく。
+   キーボードの高さは一度出たときの実測を覚えて使い、初回だけ画面の48%と見積もる。
+   ブラウザではキーボードが画面に重なり、Androidアプリでは画面そのものが縮むので、両方を見る */
+const KB_STORE = 'genryo-kb-h';
+const COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); // 指で触る端末だけ先回りする
+let kbSeen = (() => { try { return +localStorage.getItem(KB_STORE) || 0; } catch (e) { return 0; } })();
+let fullH = window.innerHeight, kbWait = null, kbExpect = false;
+const isTextField = (el) => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|file|range|button|submit|color|date)$/.test(el.type)));
+/** いま実際に出ているキーボードの高さ */
+function kbNow() {
+  const vv = window.visualViewport;
+  const overlay = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0; // ブラウザ：画面に重なっているぶん
+  const shrink = Math.max(0, fullH - window.innerHeight);                              // アプリ：画面が縮んだぶん
+  return { overlay, shrink, open: overlay > 120 || shrink > 120 };
+}
+/** 画面の下から、キーボードで隠れている（これから隠れる見込みの）高さ */
+function kbCover() {
+  const k = kbNow();
+  if (k.open) return k.overlay;
+  return kbExpect ? (kbSeen || Math.round(fullH * 0.48)) : 0;
+}
+function syncKeyboard() {
+  const k = kbNow();
+  if (!k.open && window.innerHeight > fullH) fullH = window.innerHeight; // 画面の回転など
+  if (k.open) {
+    kbExpect = false; clearTimeout(kbWait);
+    const h = Math.round(k.overlay > 120 ? k.overlay : k.shrink);
+    if (Math.abs(h - kbSeen) > 8) { kbSeen = h; try { localStorage.setItem(KB_STORE, String(h)); } catch (e) {} }
+  }
+  document.body.classList.toggle('kb-open', k.open);
+  document.documentElement.style.setProperty('--kb', k.overlay + 'px');
+  document.documentElement.style.setProperty('--kbpad', kbCover() + 'px'); // シートはこのぶんだけ上に寄せる
+  liftField();
+}
+/** 欄を囲んでいる、自分でスクロールする箱（シートの中身など）。なければ null＝画面全体 */
+function scrollBox(el) {
+  for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+    const o = getComputedStyle(n).overflowY;
+    if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n;
+  }
+  return null;
+}
+/** 入力中の欄を、キーボードにもヘッダーにも隠れない位置へ動かす（動きは一瞬。途中でかぶらないことを優先） */
+function liftField() {
   const el = document.activeElement;
-  if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || /^(checkbox|radio|file|range|button)$/.test(el.type)) return;
-  const vv = window.visualViewport, top = vv ? vv.offsetTop : 0, h = vv ? vv.height : window.innerHeight;
+  if (!isTextField(el)) return;
   const r = el.getBoundingClientRect();
   if (!r.height) return;
-  // 上はヘッダー、下は丸ボタンのぶんを空ける
-  if (r.top < top + 64 || r.bottom > top + h - 104) {
-    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
-  }
+  const box = scrollBox(el);
+  const limit = window.innerHeight - kbCover() - 14;                  // 欄の下端はここより上に
+  const topLimit = (box ? Math.max(0, box.getBoundingClientRect().top) : 0) + 64; // 欄の上端はここより下に
+  let dy = 0;
+  if (r.bottom > limit) dy = Math.min(r.bottom - limit, Math.max(0, r.top - topLimit));
+  else if (r.top < topLimit) dy = r.top - topLimit;
+  if (Math.abs(dy) < 1) return;
+  if (box) box.scrollTop += dy; else window.scrollBy({ top: dy, behavior: 'instant' });
 }
-// キーボードが出きってから確かめる（出る速さは端末で違うので2回）
-document.addEventListener('focusin', () => { setTimeout(keepFieldVisible, 150); setTimeout(keepFieldVisible, 500); });
-window.addEventListener('resize', () => setTimeout(keepFieldVisible, 80));
+document.addEventListener('focusin', (e) => {
+  if (!isTextField(e.target)) return;
+  document.body.classList.add('typing'); // 下に余白を足して、短いページでも上げられるようにする
+  // 欄に触れているあいだは「キーボードが出る」前提で場所を空けておく（出たのを確認できたら実測に切り替わる）
+  if (COARSE && !kbNow().open) kbExpect = true;
+  syncKeyboard();
+  setTimeout(liftField, 120); setTimeout(liftField, 420); // 中身の描き直しで位置がずれた場合の保険
+});
+document.addEventListener('focusout', () => setTimeout(() => {
+  if (isTextField(document.activeElement)) return;
+  document.body.classList.remove('typing'); kbExpect = false; clearTimeout(kbWait); syncKeyboard();
+}, 80));
+if (window.visualViewport) { visualViewport.addEventListener('resize', syncKeyboard); visualViewport.addEventListener('scroll', syncKeyboard); }
+window.addEventListener('resize', syncKeyboard);
+syncKeyboard();
 
 function renderTraining() {
   const today = todayStr();

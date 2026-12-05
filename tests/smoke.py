@@ -189,6 +189,30 @@ def accent_color_can_be_changed_and_is_remembered(b, errs):
     assert pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--volt').trim()") == '#5AF2B6'
 
 @test
+def focused_fields_are_lifted_clear_of_the_keyboard_before_it_appears(b, errs):
+    # スマホ（指で触る端末）として開く。キーボードは出ないが、出る前に欄が上がっていることを確かめる
+    ctx = b.new_context(viewport={'width': 412, 'height': 915}, has_touch=True, is_mobile=True)
+    pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(f'{URL}?lang=ja')
+    pg.evaluate(f"localStorage.clear(); localStorage.setItem('genryo-app-v1', {json.dumps(json.dumps(BASE))}); localStorage.setItem('genryo-dial-learned2','1')")
+    pg.reload(); pg.wait_for_timeout(600)
+    limit = 915 - round(915 * 0.48) - 14
+    def bottom(sel): return pg.evaluate(f"document.querySelector('{sel}').getBoundingClientRect().bottom")
+    # トレーニングの種目・重量・回数（画面の下のほうにある欄）
+    pg.evaluate("showTab('train')"); pg.click('#trOpen'); pg.wait_for_timeout(600)
+    for sel in ('#trEx', '#trW', '#trR'):
+        pg.evaluate(f"window.scrollTo(0, 0); document.activeElement.blur(); document.querySelector('{sel}').focus()")
+        assert bottom(sel) <= limit + 1, (sel, bottom(sel), limit)   # 触れた直後（待たずに）すでに上がっている
+        assert pg.evaluate(f"document.querySelector('{sel}').getBoundingClientRect().top") >= 60, sel
+    # 食品を追加するシートの中の欄
+    pg.evaluate("document.activeElement.blur(); showTab('food')"); pg.wait_for_timeout(300)
+    pg.click('#fOpen'); pg.wait_for_timeout(500)
+    for sel in ('#fName', '#fKcal', '#fP'):
+        pg.evaluate(f"document.activeElement.blur(); document.querySelector('{sel}').focus()")
+        assert bottom(sel) <= limit + 1, (sel, bottom(sel), limit)
+    ctx.close()
+
+@test
 def every_tab_and_language_renders_without_errors(b, errs):
     for lang in ['ja', 'th', 'en']:
         pg = open_app(b, lang=lang, errs=errs)
