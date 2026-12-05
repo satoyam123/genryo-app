@@ -353,7 +353,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .sw-full.closing .sw-top,.sw-full.closing .sw-actions,.sw-full.closing .sw-cardio{transition:opacity .16s ease,transform .22s ease}
   .sw-full.closing .sw-face{transition:opacity .22s ease .2s,transform .44s cubic-bezier(.55,0,.8,.2)}
   .sw-brand.brand-name{font-size:18px;color:rgba(255,255,255,.24)}
-  .sw-brand.brand-name .brand-z{width:24px;height:25px;color:inherit}
+  .sw-brand.brand-name .brand-z{width:1.5em;height:1.5em;color:inherit}
   .sw-brand.brand-name b{color:inherit}
   .sw-top{display:flex;align-items:center;justify-content:space-between}
   .sw-title{font-size:15px;color:rgba(255,255,255,.65);font-weight:500}
@@ -829,12 +829,20 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .brand-name{display:flex;align-items:center;gap:3px;font-size:21px;font-weight:800;letter-spacing:.03em;color:var(--text)}
   .brand-name .brand-z{width:30px;height:31px;color:var(--volt);flex:0 0 auto}
   .brand-name b{color:var(--volt);font-weight:800}
+  /* ロゴ：円を切ってKにしたマーク＋描いたワードマーク（KILOのOはプレート。小さいときは溝なし） */
+  .brand-name{gap:.42em}
+  .brand-name .brand-z{width:1.5em;height:1.5em}
+  .brand-name .brand-wm,.brand .brand-name .brand-wm{height:.74em;width:auto;display:block;flex:0 0 auto;color:var(--text)}
+  .brand .brand-name .brand-z{width:1.5em;height:1.5em}
+  .sw-brand.brand-name .brand-wm{color:inherit}
+  .brand-wm .o-lg{display:none}
+  .ob-hero .brand-wm .o-lg{display:inline} .ob-hero .brand-wm .o-sm{display:none}
   /* テーマカラーの見本（設定） */
   .accent-swatches{display:flex;gap:12px;flex-wrap:wrap;padding:4px 0 8px}
   .accent-sw{width:48px;height:48px;border-radius:50%;border:0;background:var(--c);position:relative;padding:0}
   .accent-sw.on{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--c)}
   .accent-sw.on::after{content:"";position:absolute;left:17px;top:13px;width:10px;height:18px;border-right:3px solid var(--on-volt);border-bottom:3px solid var(--on-volt);transform:rotate(45deg)}
-  .ob-hero.brand-name{font-size:56px;gap:8px;color:var(--text);letter-spacing:.02em;margin-bottom:10px} .ob-hero.brand-name .brand-z{width:80px;height:83px}
+  .ob-hero.brand-name{font-size:44px;gap:.42em;color:var(--text);margin-bottom:14px} .ob-hero.brand-name .brand-z{width:1.5em;height:1.5em}
 
   /* ===== チュートリアルの画面デモ（7秒でくり返すアニメーション） ===== */
   .demo{--d:7s;position:relative;width:min(100%,300px);height:300px;margin:4vh 0 20px;border-radius:30px;background:var(--paper);border:1.5px solid var(--line);overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35);font-size:12px;color:var(--text)}
@@ -949,7 +957,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 
 <header class="top">
   <div class="brand">
-    <span class="brand-name" id="hdrBrand" aria-label="Kilobolt"><svg class="brand-z" viewBox="0 0 62 64" aria-hidden="true"><path d="M36 6 14 36h18l-6 22 22-30H30z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span aria-hidden="true">KILO<b>BOLT</b></span></span>
+    <span class="brand-name" id="hdrBrand" aria-label="Kilobolt"><svg class="brand-z" viewBox="0 0 100 100" aria-hidden="true"><path d="M36 7.23A45 45 0 0 0 36 92.77ZM45 50V5.28A45 45 0 0 1 83.48 19.94ZM45 50V94.72A45 45 0 0 0 83.48 80.06Z" fill="currentColor"/></svg><svg class="brand-wm" viewBox="0 0 696 100" aria-hidden="true"><g fill="currentColor" ><g transform="translate(0 0)"><path d="M0 0h20v100h-20z"/><path d="M61 0h26L49 50l38 50H61L27 58V42z"/></g><g transform="translate(104 0)"><path d="M0 0h20v100h-20z"/></g><g transform="translate(141 0)"><path d="M0 0h20v80h38v20H0z"/></g><g transform="translate(216 0)"><g class="o-lg"><circle cx="50" cy="50" r="44" fill="none" stroke-width="12" stroke="currentColor"/><circle cx="50" cy="50" r="22.5" fill="none" stroke-width="23" stroke="currentColor"/></g><g class="o-sm"><circle cx="50" cy="50" r="30.5" fill="none" stroke-width="39" stroke="currentColor"/></g></g><g transform="translate(333 0)"><path d="M0 0h20v100h-20z"/><path d="M10 10H46a20 20 0 0 1 0 40H10M10 50H52a20 20 0 0 1 0 40H10" fill="none" stroke="currentColor" stroke-width="20"/></g><g transform="translate(432 0)"><circle cx="50" cy="50" r="40" fill="none" stroke-width="20" stroke="currentColor"/></g><g transform="translate(549 0)"><path d="M0 0h20v80h38v20H0z"/></g><g transform="translate(624 0)"><path d="M0 0h72v20H46v80H26V20H0z"/></g></g></svg></span>
   </div>
   <button type="button" class="hdr-btn" id="hdrSettings" aria-label="設定" data-i18n-aria="navSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -1452,7 +1460,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   <div class="sw-bubble" aria-hidden="true"></div>
   <div class="sw-inner">
     <div class="sw-top">
-      <span class="sw-brand brand-name" aria-hidden="true"><svg class="brand-z" viewBox="0 0 62 64"><path d="M36 6 14 36h18l-6 22 22-30H30z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>KILO<b>BOLT</b></span></span>
+      <span class="sw-brand brand-name" aria-hidden="true"><svg class="brand-z" viewBox="0 0 100 100" aria-hidden="true"><path d="M36 7.23A45 45 0 0 0 36 92.77ZM45 50V5.28A45 45 0 0 1 83.48 19.94ZM45 50V94.72A45 45 0 0 0 83.48 80.06Z" fill="currentColor"/></svg><svg class="brand-wm" viewBox="0 0 696 100" aria-hidden="true"><g fill="currentColor" ><g transform="translate(0 0)"><path d="M0 0h20v100h-20z"/><path d="M61 0h26L49 50l38 50H61L27 58V42z"/></g><g transform="translate(104 0)"><path d="M0 0h20v100h-20z"/></g><g transform="translate(141 0)"><path d="M0 0h20v80h38v20H0z"/></g><g transform="translate(216 0)"><g class="o-lg"><circle cx="50" cy="50" r="44" fill="none" stroke-width="12" stroke="currentColor"/><circle cx="50" cy="50" r="22.5" fill="none" stroke-width="23" stroke="currentColor"/></g><g class="o-sm"><circle cx="50" cy="50" r="30.5" fill="none" stroke-width="39" stroke="currentColor"/></g></g><g transform="translate(333 0)"><path d="M0 0h20v100h-20z"/><path d="M10 10H46a20 20 0 0 1 0 40H10M10 50H52a20 20 0 0 1 0 40H10" fill="none" stroke="currentColor" stroke-width="20"/></g><g transform="translate(432 0)"><circle cx="50" cy="50" r="40" fill="none" stroke-width="20" stroke="currentColor"/></g><g transform="translate(549 0)"><path d="M0 0h20v80h38v20H0z"/></g><g transform="translate(624 0)"><path d="M0 0h72v20H46v80H26V20H0z"/></g></g></svg></span>
       <button type="button" class="sw-close" id="swClose" aria-label="閉じる" data-i18n-aria="close">×</button>
     </div>
     <div class="sw-face"><div class="sw seg7" id="swDisplay" role="timer"></div></div>
