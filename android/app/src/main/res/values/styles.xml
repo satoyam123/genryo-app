@@ -17,8 +17,9 @@
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
-        <!-- Android 12 以降の起動画面も黄緑に（Webの起動アニメーションにそのままつながる） -->
-        <item name="windowSplashScreenBackground">#D4F25A</item>
+        <!-- 起動直後は黄緑一色だけにして、ロゴは出さない（すぐに Web 側の起動アニメーションが始まる） -->
+        <item name="android:background">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
     </style>
 </resources>

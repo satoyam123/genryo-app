@@ -227,7 +227,7 @@ def launch_animation_shows_then_leaves(b, errs):
     assert pg.evaluate("getComputedStyle(document.getElementById('launch')).backgroundColor") == 'rgb(212, 242, 90)'
     assert pg.locator('#launch .l-wm').count() == 1    # アプリ名も出す
     pg.evaluate("document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1780; })")   # 完成した瞬間
-    assert pg.evaluate("getComputedStyle(document.querySelector('#launch .l-zoom')).animationDelay") == '2.84s'   # 完成したロゴを約1秒見せてから切り替える
+    assert pg.evaluate("getComputedStyle(document.querySelector('#launch .l-zoom')).animationDelay") == '2.54s'   # 完成したロゴを少し見せてから切り替える
     w, h = pg.evaluate("(() => { const r = document.querySelector('#launch .l-right').getBoundingClientRect(); return [r.width, r.height]; })()")
     assert abs(w / h - 50 / 89.44) < 0.02, (w, h)      # 右半分が正円の弧になっている（細く縦長にならない）
     pg.evaluate("document.getAnimations().forEach(a => a.play())")
@@ -474,6 +474,41 @@ def tutorial_ends_with_a_ready_screen_then_moves_into_the_app(b, errs):
     pg.click('#obNext'); assert pg.locator('.ob-wipe').count() == 1
     pg.wait_for_function("document.getElementById('onboard').hidden && !document.querySelector('.ob-wipe')")
     assert stored(pg)['onboarded'] is True and pg.is_visible('#tab-food')
+    pg.close()
+
+@test
+def timer_shows_hundredths_follows_to_other_tabs_and_reset_returns(b, errs):
+    pg = open_app(b, errs=errs)
+    pg.evaluate("showTab('train',{noAnim:true}); swAutoStart()")
+    assert pg.is_hidden('#hdrTimer')                       # トレーニング画面では上部に出さない
+    pg.evaluate("showTab('food',{noAnim:true})"); pg.wait_for_timeout(1200)
+    assert pg.is_visible('#hdrTimer') and pg.inner_text('#hdrTimerTx').replace('\n', '') == '0:01'
+    pg.click('#hdrTimer'); pg.wait_for_timeout(700)        # 小型タイマーから全画面へ
+    assert pg.is_visible('#swFull') and pg.locator('#swDisplay .sg-small svg').count() == 3   # 「.」＋2桁＝100分の1秒
+    a = pg.inner_html('#swDisplay .sg-small'); pg.wait_for_timeout(120); assert pg.inner_html('#swDisplay .sg-small') != a
+    pg.click('#swReset'); pg.wait_for_timeout(900)         # リセットしたら前の画面へ戻る
+    assert pg.is_hidden('#swFull') and pg.is_hidden('#hdrTimer') and pg.evaluate("swElapsed()") == 0 and pg.evaluate("currentTab") == 'food'
+    pg.close()
+
+@test
+def landscape_puts_the_dial_on_the_right_and_swipes_vertically(b, errs):
+    pg = open_app(b, errs=errs); pg.set_viewport_size({'width': 844, 'height': 390}); pg.wait_for_timeout(300)
+    r = pg.evaluate("(()=>{const r=document.getElementById('dialKnob').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+    assert r[0] > 844 - 80 and abs(r[1] - 195) < 4          # 右端の中央
+    assert pg.evaluate("document.documentElement.scrollWidth") <= 844
+    assert pg.evaluate("document.querySelector('main').getBoundingClientRect().left") == 0     # 左右の余白なし
+    pg.mouse.move(r[0], r[1]); pg.mouse.down(); pg.wait_for_timeout(350)
+    for k in range(1, 11): pg.mouse.move(r[0], r[1] + 92 * k / 10); pg.wait_for_timeout(20)   # 下へ動かす＝縦画面で左へ動かすのと同じ
+    pg.mouse.up(); pg.wait_for_timeout(900)
+    assert pg.evaluate("currentTab") == 'train'
+    pg.close()
+
+@test
+def coach_refresh_button_sits_above_the_comment(b, errs):
+    pg = open_app(b, errs=errs)
+    pg.evaluate("state.coach={text:'よく続いています。',at:new Date().toISOString()}; saveState(); showTab('eval',{noAnim:true})")
+    pg.click('#coachRun'); pg.wait_for_selector('#coachRefresh')
+    assert pg.evaluate("document.getElementById('coachOut').firstElementChild.contains(document.getElementById('coachRefresh'))")
     pg.close()
 
 @test
