@@ -536,6 +536,15 @@ def favorites_can_be_edited_added_and_deleted_from_settings(b, errs):
     pg.close()
 
 @test
+def finishing_training_resets_the_timer(b, errs):
+    pg = open_app(b, errs=errs)
+    pg.evaluate("showTab('train',{noAnim:true})"); pg.click('#trOpen'); pg.evaluate("swAutoStart()"); pg.wait_for_timeout(300)
+    assert pg.evaluate("swElapsed()") > 0
+    pg.click('#trEnd'); pg.wait_for_timeout(200)
+    assert pg.evaluate("swElapsed()") == 0 and pg.evaluate("sw.start") is None and pg.is_hidden('#hdrTimer')
+    pg.close()
+
+@test
 def backup_roundtrip_keeps_data(b, errs):
     pg = open_app(b, errs=errs)
     pg.evaluate("addFoodItem({name:'x', kcal:100, cat:'m1', p:10})")

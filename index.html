@@ -4265,6 +4265,7 @@ function setTrForm(open, scroll) {
 $('trOpen').addEventListener('click', () => { tick(); setTrForm(true, true); });
 $('trEnd').addEventListener('click', () => {
   setTrForm(false); haptic();
+  sw = { acc: 0, start: null }; swSave(); swTick(); // 休憩タイマーも止めて0に戻す
   const n = trItems().length;
   if (n) toast(t('trEnded', { v: fmtInt(dayVolume(trItems())) }));
   window.scrollTo({ top: 0, behavior: 'smooth' });
