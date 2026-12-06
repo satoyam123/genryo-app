@@ -54,6 +54,7 @@
   header.top{
     background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:space-between;
     padding:calc(env(safe-area-inset-top) + 12px) 18px 6px; max-width:640px; margin:0 auto;
+    position:sticky; top:0; z-index:25; /* 下へスクロールしてもロゴと歯車は上に残す。上の余白でスマホの時計・電池の表示を避ける */
   }
   .hdr-btn{width:44px;height:44px;margin-right:-10px;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center}
   .hdr-btn svg{width:22px;height:22px}
@@ -1035,7 +1036,9 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
     :root{--dial-cy:calc(46px + env(safe-area-inset-right));--land-r:calc(92px + env(safe-area-inset-right))}
     body{padding-bottom:16px}
     header.top,main{max-width:none}
-    header.top{padding:calc(env(safe-area-inset-top) + 8px) calc(var(--land-r) + 6px) 4px calc(env(safe-area-inset-left) + 18px)}
+    header.top{padding:calc(env(safe-area-inset-top) + 2px) calc(var(--land-r) + 6px) 2px calc(env(safe-area-inset-left) + 16px)}
+    header.top .brand-name{font-size:13px} header.top .hdr-btn{width:36px;height:34px} header.top .hdr-btn svg{width:19px;height:19px}
+    header.top .hdr-timer{height:24px;font-size:12.5px}
     main{padding-left:env(safe-area-inset-left);padding-right:var(--land-r);min-height:0}
     .tab.active{column-count:2;column-gap:0}
     .tab.active>*{break-inside:avoid}

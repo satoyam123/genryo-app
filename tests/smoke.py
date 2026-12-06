@@ -545,6 +545,17 @@ def finishing_training_resets_the_timer(b, errs):
     pg.close()
 
 @test
+def header_stays_on_top_while_scrolling_and_is_thin_in_landscape(b, errs):
+    pg = open_app(b, errs=errs); pg.set_viewport_size({'width': 412, 'height': 600})
+    pg.evaluate("showTab('record',{noAnim:true})"); pg.wait_for_timeout(400)
+    pg.evaluate("window.scrollTo(0, 500)"); pg.wait_for_timeout(200)
+    assert pg.evaluate("scrollY") > 200 and pg.evaluate("document.querySelector('header.top').getBoundingClientRect().top") == 0
+    assert pg.evaluate("document.elementFromPoint(390, 30).closest('#hdrSettings') !== null")     # 歯車は押せるまま
+    pg.set_viewport_size({'width': 844, 'height': 390}); pg.wait_for_timeout(200)
+    assert pg.evaluate("document.querySelector('header.top').getBoundingClientRect().height") <= 40
+    pg.close()
+
+@test
 def backup_roundtrip_keeps_data(b, errs):
     pg = open_app(b, errs=errs)
     pg.evaluate("addFoodItem({name:'x', kcal:100, cat:'m1', p:10})")
