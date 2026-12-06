@@ -750,6 +750,13 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .fav-list{list-style:none;margin:8px 0 0;padding:0}
   .fav-list li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
   .fav-list li:first-child{border-top:0}
+  .fav-mng{list-style:none;margin:6px 0 12px;padding:0}
+  .fav-mng li{border-top:1px solid var(--line)} .fav-mng li:first-child{border-top:0}
+  .fav-mng button{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:11px 2px;min-height:52px}
+  .fav-mng .name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .fav-mng .meta{grid-column:1;font-size:12.5px;color:var(--muted)}
+  .fav-mng .go{grid-row:1 / span 2;grid-column:2;color:var(--muted);font-size:13px}
+  .fav-mng .empty{padding:14px 2px;color:var(--muted);font-size:14px}
+  #feDelete{margin-top:10px} #feDelete[hidden]{display:none}
   .fav-list li:has(.fav-add.on){background:color-mix(in srgb,var(--volt) 13%,transparent);border-radius:12px;border-top-color:transparent} .fav-list li:has(.fav-add.on)+li{border-top-color:transparent}
   .fav-add{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;gap:0 10px;text-align:left;border:0;background:none;padding:8px 4px;border-radius:12px;font:inherit;color:var(--text)}
   .fav-add:active{background:var(--field)}
@@ -1470,6 +1477,13 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
       </p>
       </details>
 
+      <details class="panel fold" id="foldFav">
+        <summary><h2 data-i18n="favManage">お気に入りの食事</h2><span class="fold-meta" id="favMngCount"></span></summary>
+        <p class="lead" data-i18n="favMngLead">タップすると、名前・カロリー・PFCを変更したり、削除したりできます。</p>
+        <ul class="fav-mng" id="favMngList"></ul>
+        <button class="btn sub" type="button" id="favMngAdd" data-i18n="favMngAdd">＋ お気に入りを追加</button>
+      </details>
+
       <details class="panel fold" id="foldOther">
         <summary><h2 data-i18n="otherTitle">その他の設定</h2></summary>
       <details class="fold sub-fold">
@@ -1660,6 +1674,30 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
     <div class="fav-foot" id="favFoot"><button class="btn" type="button" id="favAddSel" disabled></button></div>
   </div>
 </div>
+<!-- お気に入りの食事の編集（設定画面から） -->
+<div class="sheet" id="favEditSheet" role="dialog" aria-modal="true" aria-labelledby="favEditTitle" hidden>
+  <div class="sheet-head">
+    <span class="sheet-grab" aria-hidden="true"></span>
+    <h2 id="favEditTitle"></h2>
+    <button type="button" class="sheet-x" aria-label="閉じる" data-i18n-aria="close">×</button>
+  </div>
+  <div class="sheet-body">
+    <input type="text" id="feName" maxlength="50" placeholder="食品名（例：ソイプロテイン）" data-i18n-ph="foodNamePh2" aria-label="食品名" data-i18n-aria="foodName">
+    <div class="err" id="feNameErr"></div>
+    <div class="nut-row">
+      <div><label for="feKcal">kcal</label><input type="number" id="feKcal" inputmode="numeric" min="0" max="5000" aria-label="カロリー（kcal）" data-i18n-aria="kcalLabel"></div>
+      <div><label for="feP"><span class="pfc-dot p"></span>P</label><input type="number" id="feP" inputmode="decimal" step="0.1" min="0" placeholder="g" aria-label="P たんぱく質" data-i18n-aria="pLabel"></div>
+      <div><label for="feF"><span class="pfc-dot f"></span>F</label><input type="number" id="feF" inputmode="decimal" step="0.1" min="0" placeholder="g" aria-label="F 脂質" data-i18n-aria="fLabel"></div>
+      <div><label for="feC"><span class="pfc-dot c"></span>C</label><input type="number" id="feC" inputmode="decimal" step="0.1" min="0" placeholder="g" aria-label="C 炭水化物" data-i18n-aria="cLabel"></div>
+    </div>
+    <div class="err" id="feKcalErr"></div>
+    <div class="err" id="fePfcErr"></div>
+    <p class="muted" style="font-size:12.5px;margin:10px 0 0" data-i18n="favEditNote">変更しても、すでに記録した食事は変わりません。</p>
+    <button class="btn" type="button" id="feSave" data-i18n="favSave">保存する</button>
+    <button class="btn danger" type="button" id="feDelete" data-i18n="favDelete">このお気に入りを削除</button>
+  </div>
+</div>
+
 <div class="sheet" id="gymSheet" role="dialog" aria-modal="true" aria-labelledby="gymSheetTitle" hidden>
   <div class="sheet-head">
     <span class="sheet-grab" aria-hidden="true"></span>
@@ -1758,7 +1796,7 @@ const STATIC_EN = {
   aiSave: 'Save', aiDelete: 'Delete key',
   dataTitle: 'Delete data', dataLead: 'Deletes every record stored on this phone. This can’t be undone, so back up first.', resetAll: 'Delete all data',
   tutorialTitle: 'Setup and tutorial', tutorialLead: 'Show the first-launch setup (goal and body details) and the how-to again.', tutorialReplay: 'Show again',
-  gdTitle: 'Back up with your Google account', gdBackup: 'Back up to Google', gdRestore: 'Restore from Google', gdUnlink: 'Unlink', goalPrev: 'Previous goal', goalNext: 'Next goal', trendPick: 'Trend', trendKcal: 'Calories', trendVol: 'Volume', trendStr: 'Strength', eeTitle: 'Estimated daily burn', strTitle: 'Strength trend (est. 1RM)', strPick: 'Exercise', dialAria: 'Switch screens', navFood: 'Food', navWeight: 'Weight', navTrain: 'Training', navRecord: 'Record', navEval: 'Review',
+  favManage: 'Favorite foods', favMngLead: 'Tap one to change its name, calories or macros, or to delete it.', favMngAdd: '+ Add a favorite', favEditNote: 'Changes don’t affect food you’ve already logged.', favSave: 'Save', favDelete: 'Delete this favorite', gdTitle: 'Back up with your Google account', gdBackup: 'Back up to Google', gdRestore: 'Restore from Google', gdUnlink: 'Unlink', goalPrev: 'Previous goal', goalNext: 'Next goal', trendPick: 'Trend', trendKcal: 'Calories', trendVol: 'Volume', trendStr: 'Strength', eeTitle: 'Estimated daily burn', strTitle: 'Strength trend (est. 1RM)', strPick: 'Exercise', dialAria: 'Switch screens', navFood: 'Food', navWeight: 'Weight', navTrain: 'Training', navRecord: 'Record', navEval: 'Review',
   stopwatch: 'Stopwatch', swReset: 'Reset', swToCardio: 'Use this time as cardio minutes',
   category: 'Meal', foodNamePh2: 'Food name (e.g. Soy protein)', foodName: 'Food name', kcalLabel: 'Calories (kcal)',
   pLabel: 'P Protein', fLabel: 'F Fat', cLabel: 'C Carbs', alsoFav: 'Also save as a favorite', addBtn: 'Add',
@@ -1776,7 +1814,7 @@ const STATIC_TH = {
   navRecord: 'เรคคอร์ด', bmrTitle: 'BMR และแคลอรีเป้าหมาย', otherTitle: 'การตั้งค่าอื่นๆ',
   tutorialTitle: 'การตั้งค่าเริ่มต้นและวิธีใช้', tutorialLead: 'แสดงการตั้งค่าตอนเปิดแอปครั้งแรก (เป้าหมาย・ข้อมูลร่างกาย) และคำอธิบายวิธีใช้อีกครั้ง',
   tutorialReplay: 'ดูอีกครั้ง', obSkip: 'ข้าม', obBack: 'ย้อนกลับ',
-  gdTitle: 'สำรองข้อมูลด้วยบัญชี Google', gdBackup: 'สำรองไปที่ Google', gdRestore: 'กู้คืนจาก Google', gdUnlink: 'ยกเลิกการเชื่อมต่อ', goalPrev: 'เป้าหมายก่อนหน้า', goalNext: 'เป้าหมายถัดไป', trendPick: 'แนวโน้ม', trendKcal: 'แคลอรี', trendVol: 'วอลุ่ม', trendStr: 'ความแข็งแรง', eeTitle: 'ประมาณการเผาผลาญต่อวัน', strTitle: 'แนวโน้มความแข็งแรง (ประมาณ 1RM)', strPick: 'ท่า', appTitle: 'Kilobolt', backup: 'สำรองข้อมูล',
+  favManage: 'อาหารรายการโปรด', favMngLead: 'แตะเพื่อแก้ชื่อ แคลอรี PFC หรือลบ', favMngAdd: '＋ เพิ่มรายการโปรด', favEditNote: 'การแก้ไขไม่มีผลกับอาหารที่บันทึกไปแล้ว', favSave: 'บันทึก', favDelete: 'ลบรายการโปรดนี้', gdTitle: 'สำรองข้อมูลด้วยบัญชี Google', gdBackup: 'สำรองไปที่ Google', gdRestore: 'กู้คืนจาก Google', gdUnlink: 'ยกเลิกการเชื่อมต่อ', goalPrev: 'เป้าหมายก่อนหน้า', goalNext: 'เป้าหมายถัดไป', trendPick: 'แนวโน้ม', trendKcal: 'แคลอรี', trendVol: 'วอลุ่ม', trendStr: 'ความแข็งแรง', eeTitle: 'ประมาณการเผาผลาญต่อวัน', strTitle: 'แนวโน้มความแข็งแรง (ประมาณ 1RM)', strPick: 'ท่า', appTitle: 'Kilobolt', backup: 'สำรองข้อมูล',
   installMsg: 'กรุณาเพิ่มแอปนี้ไปยังหน้าจอโฮมก่อนใช้งาน หากเปิดใน Safari และไม่ได้ใช้ 7 วัน ข้อมูลอาจถูกลบ แตะปุ่มแชร์ด้านล่าง → "เพิ่มไปยังหน้าจอโฮม"',
   close: 'ปิด', latestWeight: 'น้ำหนักล่าสุด', sinceStart: 'เทียบกับวันแรก', toGoal: 'เหลือถึงเป้าหมาย',
   pWeek: '1 สัปดาห์', pMonth: '1 เดือน', p3Month: '3 เดือน', pAll: 'ทั้งหมด', chartAria: 'กราฟน้ำหนัก',
@@ -1929,6 +1967,7 @@ const MSG = {
     obSkipConfirm: '初期設定をとばしますか？あとから設定画面で入れられます。',
     gdObRestore: 'Google アカウントで復元', gdNone: 'まだ連携していません。バックアップか復元を押すと、Google アカウントを選ぶ画面が出ます。', gdLinked: '連携中：{e}', gdLast: '最後のバックアップ：{d}', gdNoLast: 'まだバックアップしていません', gdWorking: 'Google に接続しています…', gdDone: 'Google にバックアップしました', gdNoBackup: 'このアカウントにバックアップはありません', gdFail: 'Google に接続できませんでした。通信状態とアカウントを確認してください', gdCancel: 'キャンセルしました', gdUnlinked: '連携を解除しました', gdFound: 'バックアップ（{d}）',
     readyT: 'さあ、はじめよう！', readyP: '準備ができました。まずは今日の食事か体重を記録してみましょう。', favAddN: '選んだ {n} 件を追加（{k} kcal）', favAddNone: '追加するものを選んでください', foodAddedN: '{c}に {n} 件を追加しました',
+    favManage: 'お気に入りの食事', favMngLead: 'タップすると、名前・カロリー・PFCを変更したり、削除したりできます。', favMngAdd: '＋ お気に入りを追加', favMngN: '{n}件', favEditGo: '編集', favEditTitle: 'お気に入りを編集', favNewTitle: 'お気に入りを追加', favEditNote: '変更しても、すでに記録した食事は変わりません。', favSave: '保存する', favDelete: 'このお気に入りを削除', favSaved: 'お気に入りを保存しました', favDeleted: 'お気に入りを削除しました',
     obRestoreT: 'バックアップがある場合は、ここから記録を引き継げます。', obWelcomeT: 'ようこそ', obWelcomeP: 'はじめに、目的と体の情報を入れてください。あなたに合った1日の目標カロリーを計算します。1分ほどで終わります。',
     obPurposeT: '目的を選ぶ', obPurposeP: '目的によって、目標カロリーの計算とAIコーチのアドバイスが変わります。あとから設定画面で変えられます。',
     obDesc_cut: '体脂肪を落として体重を減らす。消費カロリーより少なく食べます。',
@@ -2130,6 +2169,7 @@ const MSG = {
     obSkipConfirm: 'ข้ามการตั้งค่าเริ่มต้นใช่ไหม? ตั้งค่าภายหลังได้ในหน้าตั้งค่า',
     gdObRestore: 'กู้คืนด้วยบัญชี Google', gdNone: 'ยังไม่ได้เชื่อมต่อ กดสำรองหรือกู้คืนแล้วจะมีหน้าจอให้เลือกบัญชี Google', gdLinked: 'เชื่อมต่อกับ: {e}', gdLast: 'สำรองล่าสุด: {d}', gdNoLast: 'ยังไม่เคยสำรอง', gdWorking: 'กำลังเชื่อมต่อกับ Google…', gdDone: 'สำรองไปที่ Google แล้ว', gdNoBackup: 'บัญชีนี้ยังไม่มีข้อมูลสำรอง', gdFail: 'เชื่อมต่อ Google ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตและบัญชี', gdCancel: 'ยกเลิกแล้ว', gdUnlinked: 'ยกเลิกการเชื่อมต่อแล้ว', gdFound: 'ข้อมูลสำรอง ({d})',
     readyT: 'มาเริ่มกันเลย!', readyP: 'พร้อมแล้ว ลองบันทึกอาหารหรือน้ำหนักของวันนี้ดูก่อน', favAddN: 'เพิ่ม {n} รายการที่เลือก ({k} kcal)', favAddNone: 'เลือกรายการที่จะเพิ่ม', foodAddedN: 'เพิ่ม {n} รายการใน {c} แล้ว',
+    favManage: 'อาหารรายการโปรด', favMngLead: 'แตะเพื่อแก้ชื่อ แคลอรี PFC หรือลบ', favMngAdd: '＋ เพิ่มรายการโปรด', favMngN: '{n} รายการ', favEditGo: 'แก้ไข', favEditTitle: 'แก้ไขรายการโปรด', favNewTitle: 'เพิ่มรายการโปรด', favEditNote: 'การแก้ไขไม่มีผลกับอาหารที่บันทึกไปแล้ว', favSave: 'บันทึก', favDelete: 'ลบรายการโปรดนี้', favSaved: 'บันทึกรายการโปรดแล้ว', favDeleted: 'ลบรายการโปรดแล้ว',
     obRestoreT: 'ถ้ามีไฟล์สำรองอยู่แล้ว กู้คืนข้อมูลเดิมได้จากที่นี่', obWelcomeT: 'ยินดีต้อนรับ', obWelcomeP: 'เริ่มจากใส่เป้าหมายและข้อมูลร่างกาย แอปจะคำนวณแคลอรีเป้าหมายต่อวันที่เหมาะกับคุณ ใช้เวลาประมาณ 1 นาที',
     obPurposeT: 'เลือกเป้าหมาย', obPurposeP: 'การคำนวณแคลอรีเป้าหมายและคำแนะนำของโค้ช AI จะเปลี่ยนตามเป้าหมาย เปลี่ยนภายหลังได้ในหน้าตั้งค่า',
     obDesc_cut: 'ลดไขมันและน้ำหนัก กินน้อยกว่าแคลอรีที่ใช้',
@@ -2329,6 +2369,7 @@ const MSG = {
     obSkipConfirm: 'Skip the setup? You can enter it later in Settings.',
     gdObRestore: 'Restore with your Google account', gdNone: 'Not linked yet. Tap back up or restore and you’ll be asked to choose a Google account.', gdLinked: 'Linked: {e}', gdLast: 'Last backup: {d}', gdNoLast: 'No backup yet', gdWorking: 'Connecting to Google…', gdDone: 'Backed up to Google', gdNoBackup: 'No backup found in this account', gdFail: 'Couldn’t reach Google. Check your connection and account', gdCancel: 'Cancelled', gdUnlinked: 'Unlinked', gdFound: 'Backup ({d})',
     readyT: 'Let’s get started!', readyP: 'You’re all set. Start by logging today’s food or weight.', favAddN: 'Add {n} selected ({k} kcal)', favAddNone: 'Choose items to add', foodAddedN: 'Added {n} items to {c}',
+    favManage: 'Favorite foods', favMngLead: 'Tap one to change its name, calories or macros, or to delete it.', favMngAdd: '+ Add a favorite', favMngN: '{n}', favEditGo: 'Edit', favEditTitle: 'Edit favorite', favNewTitle: 'Add a favorite', favEditNote: 'Changes don’t affect food you’ve already logged.', favSave: 'Save', favDelete: 'Delete this favorite', favSaved: 'Favorite saved', favDeleted: 'Favorite deleted',
     obRestoreT: 'Have a backup? Bring your records over here.', obWelcomeT: 'Welcome', obWelcomeP: 'First, enter your goal and body details. We’ll work out a daily calorie target for you. It takes about a minute.',
     obPurposeT: 'Choose your goal', obPurposeP: 'Your goal changes how the calorie target is calculated and what the AI coach advises. You can change it later in Settings.',
     obDesc_cut: 'Lose body fat and weight. You eat less than you burn.',
@@ -3578,6 +3619,63 @@ function renderFavorites() {
   syncFavSel();
 }
 $('favOpen').addEventListener('click', () => { favSel.clear(); renderFavorites(); openSheet('favSheet'); });
+
+/* 設定画面：お気に入りの食事を一覧して、編集・削除・追加する */
+let favEditId = null; // 編集中のお気に入り（新しく作るときは null）
+function renderFavManage() {
+  const ul = $('favMngList'); ul.innerHTML = '';
+  $('favMngCount').textContent = state.favorites.length ? t('favMngN', { n: state.favorites.length }) : '';
+  if (!state.favorites.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('favNone'); ul.appendChild(li); return; }
+  for (const f of state.favorites) {
+    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+    const nm = document.createElement('span'); nm.className = 'name'; nm.textContent = f.name;
+    const meta = document.createElement('span'); meta.className = 'meta';
+    meta.textContent = `${fmtInt(f.kcal)} kcal` + (f.p != null || f.f != null || f.c != null ? `${M.sep}P${f.p ?? '-'} F${f.f ?? '-'} C${f.c ?? '-'}` : '');
+    const go = document.createElement('span'); go.className = 'go'; go.textContent = t('favEditGo');
+    b.append(nm, go, meta); b.onclick = () => openFavEdit(f.id);
+    li.appendChild(b); ul.appendChild(li);
+  }
+}
+function openFavEdit(id) {
+  const f = state.favorites.find(v => v.id === id) || null;
+  favEditId = f ? f.id : null;
+  $('favEditTitle').textContent = t(f ? 'favEditTitle' : 'favNewTitle');
+  $('feName').value = f ? f.name : ''; $('feKcal').value = f ? f.kcal : '';
+  for (const k of ['p', 'f', 'c']) { const el = $('fe' + k.toUpperCase()); el.value = f && f[k] != null ? f[k] : ''; el.classList.remove('invalid'); }
+  ['feName', 'feKcal'].forEach(i => setErr(i, '')); $('fePfcErr').textContent = '';
+  $('feDelete').hidden = !f;
+  openSheet('favEditSheet');
+}
+function saveFavEdit() {
+  const name = $('feName').value.trim();
+  let ok = true;
+  if (!name) ok = setErr('feName', t('errFoodName')) && ok; else setErr('feName', '');
+  const kcal = checkNum('feKcal', { min: 0, max: LIMIT.kcalMax, unit: 'kcal', label: t('kcalWord') });
+  if (isNaN(kcal)) ok = false;
+  const g = {}; let pfcOk = true;
+  for (const k of ['p', 'f', 'c']) {
+    const el = $('fe' + k.toUpperCase()), raw = el.value.trim();
+    if (raw === '') { g[k] = null; el.classList.remove('invalid'); continue; }
+    const v = parseFloat(raw);
+    if (isNaN(v) || v < 0 || v > LIMIT.pfcMax) { pfcOk = false; el.classList.add('invalid'); } else { g[k] = round1(v); el.classList.remove('invalid'); }
+  }
+  $('fePfcErr').textContent = pfcOk ? '' : t('errRange', { min: 0, max: LIMIT.pfcMax, unit: 'g' });
+  if (!ok || !pfcOk) { btnFail($('feSave')); return; }
+  const cur = state.favorites.find(v => v.id === favEditId);
+  if (cur) Object.assign(cur, { name, kcal: Math.round(kcal), ...g });
+  else state.favorites.push({ id: uid(), name, kcal: Math.round(kcal), cat: Object.keys(CAT_LABEL)[0], ...g });
+  saveState(); haptic();
+  closeSheet('favEditSheet', () => { renderFavManage(); renderFavorites(); toast(t('favSaved')); });
+}
+function deleteFavEdit() {
+  const cur = state.favorites.find(v => v.id === favEditId);
+  if (!cur || !confirm(t('confirmFavRemove', { n: cur.name }))) return;
+  state.favorites = state.favorites.filter(v => v.id !== cur.id); saveState();
+  closeSheet('favEditSheet', () => { renderFavManage(); renderFavorites(); toast(t('favDeleted')); });
+}
+$('favMngAdd').addEventListener('click', () => openFavEdit(null));
+$('feSave').addEventListener('click', saveFavEdit);
+$('feDelete').addEventListener('click', deleteFavEdit);
 $('favAddSel').addEventListener('click', () => {
   const cat = $('fCat').value, picked = state.favorites.filter(f => favSel.has(f.id));
   if (!picked.length) return;
@@ -5026,7 +5124,7 @@ function openBmrSettings() {
   setTimeout(() => $('foldBmr').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
 }
 function renderSettings() {
-  renderBackupInfo(); renderGd(); requestPersist(); fillAiForm();
+  renderBackupInfo(); renderGd(); renderFavManage(); requestPersist(); fillAiForm();
   fillBmrWeight(); renderBmrResult(); renderSettingsSummary(); updateDeficitLabel(); syncContestField();
   goalTypeDraft = state.goalType;
   syncGoalPick();

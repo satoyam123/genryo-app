@@ -512,6 +512,30 @@ def coach_refresh_button_sits_above_the_comment(b, errs):
     pg.close()
 
 @test
+def favorites_can_be_edited_added_and_deleted_from_settings(b, errs):
+    pg = open_app(b, lang='en', errs=errs); d = today(pg)
+    pg.evaluate("state.favorites=[{id:'a',name:'Rice',kcal:300,p:5,f:1,c:60,cat:'m1'},{id:'b',name:'Egg',kcal:80,p:6,f:5,c:1,cat:'m1'}]; state.foods[todayStr()]=[{id:'x',name:'Rice',kcal:300,cat:'m1',p:5,f:1,c:60}]; saveState(); showTab('settings',{noAnim:true})")
+    pg.click('#foldFav summary'); assert pg.inner_text('#favManage h2, #foldFav h2') == 'Favorite foods'
+    assert pg.locator('#favMngList button').count() == 2
+    pg.click('#favMngList li:nth-child(1) button'); pg.wait_for_selector('#favEditSheet.open')
+    assert pg.input_value('#feName') == 'Rice' and pg.input_value('#feKcal') == '300'
+    pg.fill('#feKcal', ''); pg.click('#feSave'); assert pg.inner_text('#feKcalErr') != ''          # 空のままでは保存しない
+    pg.fill('#feName', 'Rice 250g'); pg.fill('#feKcal', '390'); pg.fill('#feC', '93'); pg.click('#feSave')
+    pg.wait_for_function("document.getElementById('favEditSheet').hidden")
+    st = stored(pg); f = st['favorites'][0]
+    assert (f['id'], f['name'], f['kcal'], f['c'], f['p']) == ('a', 'Rice 250g', 390, 93, 5)
+    assert st['foods'][d][0]['kcal'] == 300                                                          # 記録済みの食事は変えない
+    pg.click('#favMngAdd'); pg.wait_for_selector('#favEditSheet.open'); assert pg.is_hidden('#feDelete')
+    pg.fill('#feName', 'Whey'); pg.fill('#feKcal', '120'); pg.click('#feSave'); pg.wait_for_function("document.getElementById('favEditSheet').hidden")
+    assert [x['name'] for x in stored(pg)['favorites']] == ['Rice 250g', 'Egg', 'Whey']
+    pg.once('dialog', lambda dlg: dlg.accept())
+    pg.click('#favMngList li:nth-child(2) button'); pg.wait_for_selector('#favEditSheet.open'); pg.click('#feDelete')
+    pg.wait_for_function("document.getElementById('favEditSheet').hidden")
+    assert [x['name'] for x in stored(pg)['favorites']] == ['Rice 250g', 'Whey'] and pg.locator('#favMngList button').count() == 2
+    pg.reload(); pg.wait_for_timeout(500); assert [x['name'] for x in stored(pg)['favorites']] == ['Rice 250g', 'Whey']   # 追加したものも読み込み直して残る
+    pg.close()
+
+@test
 def backup_roundtrip_keeps_data(b, errs):
     pg = open_app(b, errs=errs)
     pg.evaluate("addFoodItem({name:'x', kcal:100, cat:'m1', p:10})")
