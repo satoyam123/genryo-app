@@ -532,6 +532,14 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .ob-dots i{width:18px;height:4px;border-radius:4px;background:rgba(255,255,255,.2);transition:background .2s}
   .ob-dots i.on{background:var(--volt)}
   .ob-skip{color:rgba(255,255,255,.7)}
+  .ob-go{min-height:56vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .ob-go .ob-hero{margin-top:0} .ob-go h1{font-size:32px;margin:26px 0 10px} .ob-go p{max-width:22em}
+  .ob-ready .ob-go>*{animation:obGo .5s cubic-bezier(.2,.8,.3,1) both} .ob-ready .ob-go h1{animation-delay:.12s} .ob-ready .ob-go p{animation-delay:.22s}
+  @keyframes obGo{from{opacity:0;transform:translateY(18px)}}
+  .ob-wipe{position:fixed;inset:0;z-index:9000;background:#D4F25A;clip-path:circle(0 at var(--wx) var(--wy));animation:obWipe .46s cubic-bezier(.6,0,.3,1) forwards;transition:opacity .42s ease}
+  .ob-wipe.out{opacity:0;pointer-events:none}
+  @keyframes obWipe{to{clip-path:circle(150vmax at var(--wx) var(--wy))}}
+  @media (prefers-reduced-motion: reduce){.ob-ready .ob-go>*{animation:none}}
   .ob-body{flex:1;padding:22px 0 18px}
   .ob-body h1{font-size:28px;line-height:1.25;margin:6px 0 10px;text-wrap:balance}
   .ob-body p{color:rgba(255,255,255,.75);line-height:1.75;margin:0 0 6px}
@@ -745,6 +753,9 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .fav-add .meta{grid-row:2;font-size:12.5px;color:var(--muted)}
   .fav-add .plus{grid-row:1/3;grid-column:2;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--volt);display:flex;align-items:center;justify-content:center;font-size:18px}
   .fav-add.ok .plus{background:var(--volt);color:var(--ink)}
+  .fav-add .plus{box-sizing:border-box} .fav-add:not(.on) .plus{background:none!important;border:1.6px solid var(--muted);color:transparent}
+  .fav-foot{position:sticky;bottom:calc(-1 * (env(safe-area-inset-bottom) + 20px));margin:8px -16px calc(-1 * (env(safe-area-inset-bottom) + 20px));padding:10px 16px calc(env(safe-area-inset-bottom) + 14px);background:var(--surface)}
+  .fav-foot[hidden]{display:none}
   #gymSheet .gym-item input{background:var(--field)}
   #gymSheet #gymDone{margin-top:10px}
   #periodSeg{margin:12px 0 4px}
@@ -981,7 +992,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   #foldEe > summary{flex-wrap:wrap;row-gap:2px} #foldEe > summary h2{order:1} #foldEe > summary::after{order:2}
   #foldEe .fold-meta{order:3;flex-basis:100%;font-size:14px;color:var(--text)}
   /* ---------- 起動アニメーション ---------- */
-  #launch{position:fixed;inset:0;z-index:9999;background:#D4F25A;color:#0C0E0D;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:launchOut .22s linear 2.2s forwards}
+  #launch{position:fixed;inset:0;z-index:9999;background:#D4F25A;color:#0C0E0D;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:launchOut .22s linear 3.2s forwards}
   #launch .l-lock{width:min(84vw,340px);height:auto;overflow:visible;fill:currentColor}
   /* 1) プレートのOが落ちて、2回はずむ */
   #launch .l-o{animation:lDrop 1.3s linear both}
@@ -1001,7 +1012,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   #launch .l-wedge{fill:#D4F25A;transform-origin:45px 50px;animation:lOpen .56s cubic-bezier(.45,.15,.2,1) 1.02s both}
   @keyframes lOpen{0%,22%{transform:scaleY(0)}100%{transform:none}}
   /* 4) Oの位置から黒い円が広がって画面を覆い、アプリへ */
-  #launch .l-zoom{transform-origin:458px 50px;transform:scale(0);animation:lZoom .4s cubic-bezier(.6,0,.9,.5) 1.84s forwards}
+  #launch .l-zoom{transform-origin:458px 50px;transform:scale(0);animation:lZoom .4s cubic-bezier(.6,0,.9,.5) 2.84s forwards}
   @keyframes lZoom{from{transform:scale(.9)}to{transform:scale(60)}}
   @keyframes launchOut{to{opacity:0;pointer-events:none}}
   @media (prefers-reduced-motion: reduce){#launch{animation:launchOut .25s linear .8s forwards}#launch .l-o,#launch .l-os,#launch .l-mark,#launch .l-wedge,#launch .l-zoom{animation:none}#launch .l-ch{animation:none;opacity:1}}
@@ -1014,7 +1025,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 <div id="launch" aria-hidden="true"><svg class="l-lock" viewBox="0 -25 888 150"><g class="l-wm"><g transform="translate(192 0)"><g class="l-ch l-l3"><path d="M0 0h20v100h-20z"/><path d="M61 0h26L49 50l38 50H61L27 58V42z"/></g></g><g transform="translate(296 0)"><g class="l-ch l-l2"><path d="M0 0h20v100h-20z"/></g></g><g transform="translate(333 0)"><g class="l-ch l-l1"><path d="M0 0h20v80h38v20H0z"/></g></g><g transform="translate(525 0)"><g class="l-ch l-r1"><path d="M0 0h20v100h-20z"/><path d="M10 10H46a20 20 0 0 1 0 40H10M10 50H52a20 20 0 0 1 0 40H10" fill="none" stroke="currentColor" stroke-width="20"/></g></g><g transform="translate(624 0)"><g class="l-ch l-r2"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="20"/></g></g><g transform="translate(741 0)"><g class="l-ch l-r3"><path d="M0 0h20v80h38v20H0z"/></g></g><g transform="translate(816 0)"><g class="l-ch l-r4"><path d="M0 0h72v20H46v80H26V20H0z"/></g></g></g><g class="l-mark"><g transform="translate(0 -25) scale(1.5)"><path class="l-stem" d="M36 7.23A45 45 0 0 0 36 92.77Z"/><path class="l-right" d="M45 5.28A45 45 0 1 1 45 94.72Z"/><polygon class="l-wedge" points="45,50 97,9.4 97,90.6"/></g></g><g transform="translate(408 0)"><g class="l-o"><g class="l-os"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="12"/><circle cx="50" cy="50" r="22.5" fill="none" stroke="currentColor" stroke-width="23"/></g></g></g><circle class="l-zoom" cx="458" cy="50" r="50"/></svg></div>
 <script>(function () { var el = document.getElementById('launch'); if (/[?&]splash=0/.test(location.search)) { el.remove(); return; }
   var done = function () { if (el.parentNode) el.remove(); }; el.addEventListener('animationend', function (e) { if (e.target === el) done(); });
-  el.addEventListener('pointerdown', done); setTimeout(done, 4200); })();</script>
+  el.addEventListener('pointerdown', done); setTimeout(done, 5200); })();</script>
 
 <header class="top">
   <div class="brand">
@@ -1622,6 +1633,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   <div class="sheet-body">
     <p class="lead" id="favHint"></p>
     <ul class="fav-list" id="favList"></ul>
+    <div class="fav-foot" id="favFoot"><button class="btn" type="button" id="favAddSel" disabled></button></div>
   </div>
 </div>
 <div class="sheet" id="gymSheet" role="dialog" aria-modal="true" aria-labelledby="gymSheetTitle" hidden>
@@ -1876,7 +1888,7 @@ const MSG = {
     },
     // v4：レコード・ジム・目標の円・ストップウォッチ・はじめての起動
     gymDefault: 'マイジム（ホーム）', gymNew: 'ジム {n}', gymNameAria: 'ジム {n} の名前', confirmGymDel: '「{n}」を削除しますか？（記録は残ります）',
-    favHintTap: 'タップすると、選択中の区分（{c}）に追加します', favAddAria: '{n} を {c} に追加', trEnded: 'お疲れさまでした！今日のボリュームは {v} kg', ringNearTop: '目標達成', nearMsg: '目標 {n} kcal 達成',
+    favHintTap: '追加したいものを選んでください（複数選べます）。{c}に追加します', favAddAria: '{n} を {c} に追加', trEnded: 'お疲れさまでした！今日のボリュームは {v} kg', ringNearTop: '目標達成', nearMsg: '目標 {n} kcal 達成',
     focusWeigh: 'まずは体重を記録', focusOver: '今日は目標を超えました。明日で調整しましょう', focusNear: '目標どおりです。この調子で', focusProtein: 'たんぱく質をあと {n}g', focusKcal: 'あと {n} kcal。次の食事を記録', focusSetTarget: '目標カロリーを決めましょう', restDone: '休憩終わり！次のセットへ',
     swReset: 'タイマーをリセットしました', partVolTitle: '部位別のボリューム推移', pvAll: 'すべて', pvAvg: '直近4週の平均', pvWeek: '週', pvVsPrev: '前の4週比', pvNote: '1週間ごとのボリューム（重量×回数）の合計です。部位を選ぶと、その部位だけの推移になります。', pvEmpty: '筋トレを記録すると、ここに1週間ごとのボリュームが出ます。',
     trainerName: 'AIトレーナー', addedShort: '追加しました', itemsCount: '{n}品', moreMeals: 'Mealを増やす', legParts: '部位', gymEditOpt: 'ジムを追加・編集…', ringRemainTop: 'あと', ringNoTarget: '目標未設定', pfcOtherNote: 'グレーはPFC未入力の食品', dWeight: '体重', dKcal: '摂取カロリー', dTrain: 'トレーニング', dCardio: '有酸素', minShort: '分', legWeight: '体重（前回比）', legKcal: '摂取kcal', legVol: 'ボリューム', legCardio: '有酸素（分）',
@@ -1892,6 +1904,7 @@ const MSG = {
     obSkip: 'スキップ', obSkipTour: '説明をとばす', obStart: 'はじめる', obNext: 'つぎへ', obCalc: '計算する', obUse: 'この目標で始める', obDone: '使いはじめる',
     obSkipConfirm: '初期設定をとばしますか？あとから設定画面で入れられます。',
     gdObRestore: 'Google アカウントで復元', gdNone: 'まだ連携していません。バックアップか復元を押すと、Google アカウントを選ぶ画面が出ます。', gdLinked: '連携中：{e}', gdLast: '最後のバックアップ：{d}', gdNoLast: 'まだバックアップしていません', gdWorking: 'Google に接続しています…', gdDone: 'Google にバックアップしました', gdNoBackup: 'このアカウントにバックアップはありません', gdFail: 'Google に接続できませんでした。通信状態とアカウントを確認してください', gdCancel: 'キャンセルしました', gdUnlinked: '連携を解除しました', gdFound: 'バックアップ（{d}）',
+    readyT: 'さあ、はじめよう！', readyP: '準備ができました。まずは今日の食事か体重を記録してみましょう。', favAddN: '選んだ {n} 件を追加（{k} kcal）', favAddNone: '追加するものを選んでください', foodAddedN: '{c}に {n} 件を追加しました',
     obRestoreT: 'バックアップがある場合は、ここから記録を引き継げます。', obWelcomeT: 'ようこそ', obWelcomeP: 'はじめに、目的と体の情報を入れてください。あなたに合った1日の目標カロリーを計算します。1分ほどで終わります。',
     obPurposeT: '目的を選ぶ', obPurposeP: '目的によって、目標カロリーの計算とAIコーチのアドバイスが変わります。あとから設定画面で変えられます。',
     obDesc_cut: '体脂肪を落として体重を減らす。消費カロリーより少なく食べます。',
@@ -2076,7 +2089,7 @@ const MSG = {
       bulk: 'เน้นเพิ่มกล้ามเนื้อโดยไม่ให้ไขมันเพิ่มมากเกินไป ตรวจว่าน้ำหนักเพิ่มประมาณ 0.25–0.5% ของน้ำหนักตัวต่อสัปดาห์หรือไม่ และวอลุ่มการเทรนเพิ่มขึ้นหรือไม่',
     },
     gymDefault: 'ยิมของฉัน (โฮม)', gymNew: 'ยิม {n}', gymNameAria: 'ชื่อยิม {n}', confirmGymDel: 'ลบ "{n}" ใช่ไหม? (บันทึกยังอยู่)',
-    favHintTap: 'แตะเพื่อเพิ่มในมื้อที่เลือก ({c})', favAddAria: 'เพิ่ม {n} ใน {c}', trEnded: 'เยี่ยมมาก! วอลุ่มวันนี้ {v} kg', ringNearTop: 'ถึงเป้าแล้ว', nearMsg: 'ถึงเป้า {n} kcal แล้ว',
+    favHintTap: 'เลือกรายการที่ต้องการ (เลือกได้หลายรายการ) จะเพิ่มใน {c}', favAddAria: 'เพิ่ม {n} ใน {c}', trEnded: 'เยี่ยมมาก! วอลุ่มวันนี้ {v} kg', ringNearTop: 'ถึงเป้าแล้ว', nearMsg: 'ถึงเป้า {n} kcal แล้ว',
     focusWeigh: 'บันทึกน้ำหนักก่อน', focusOver: 'วันนี้เกินเป้าแล้ว ปรับพรุ่งนี้กัน', focusNear: 'ตรงเป้าแล้ว ทำแบบนี้ต่อไป', focusProtein: 'โปรตีนอีก {n}g', focusKcal: 'อีก {n} kcal บันทึกมื้อถัดไป', focusSetTarget: 'ตั้งแคลอรีเป้าหมายกัน', restDone: 'หมดเวลาพัก! ไปเซ็ตต่อไป',
     swReset: 'รีเซ็ตตัวจับเวลาแล้ว', partVolTitle: 'วอลุ่มตามส่วนที่เทรน', pvAll: 'ทั้งหมด', pvAvg: 'เฉลี่ย 4 สัปดาห์ล่าสุด', pvWeek: 'สัปดาห์', pvVsPrev: 'เทียบ 4 สัปดาห์ก่อน', pvNote: 'ผลรวมวอลุ่ม (น้ำหนัก×ครั้ง) ต่อสัปดาห์ เลือกส่วนที่เทรนเพื่อดูเฉพาะส่วนนั้น', pvEmpty: 'เมื่อบันทึกการเวทเทรนนิ่ง วอลุ่มต่อสัปดาห์จะแสดงที่นี่',
     trainerName: 'เทรนเนอร์ AI', addedShort: 'เพิ่มแล้ว', itemsCount: '{n} รายการ', moreMeals: 'เพิ่ม Meal', legParts: 'ส่วนที่เทรน', gymEditOpt: 'เพิ่ม/แก้ไขยิม…', ringRemainTop: 'เหลือ', ringNoTarget: 'ยังไม่ตั้งเป้า', pfcOtherNote: 'สีเทาคืออาหารที่ไม่ได้ใส่ PFC', dWeight: 'น้ำหนัก', dKcal: 'แคลอรีที่กิน', dTrain: 'การเทรน', dCardio: 'คาร์ดิโอ', minShort: 'น.', legWeight: 'น้ำหนัก (เทียบครั้งก่อน)', legKcal: 'แคลอรีที่กิน', legVol: 'วอลุ่ม', legCardio: 'คาร์ดิโอ (นาที)',
@@ -2092,6 +2105,7 @@ const MSG = {
     obSkip: 'ข้าม', obSkipTour: 'ข้ามคำอธิบาย', obStart: 'เริ่มต้น', obNext: 'ถัดไป', obCalc: 'คำนวณ', obUse: 'เริ่มด้วยเป้าหมายนี้', obDone: 'เริ่มใช้งาน',
     obSkipConfirm: 'ข้ามการตั้งค่าเริ่มต้นใช่ไหม? ตั้งค่าภายหลังได้ในหน้าตั้งค่า',
     gdObRestore: 'กู้คืนด้วยบัญชี Google', gdNone: 'ยังไม่ได้เชื่อมต่อ กดสำรองหรือกู้คืนแล้วจะมีหน้าจอให้เลือกบัญชี Google', gdLinked: 'เชื่อมต่อกับ: {e}', gdLast: 'สำรองล่าสุด: {d}', gdNoLast: 'ยังไม่เคยสำรอง', gdWorking: 'กำลังเชื่อมต่อกับ Google…', gdDone: 'สำรองไปที่ Google แล้ว', gdNoBackup: 'บัญชีนี้ยังไม่มีข้อมูลสำรอง', gdFail: 'เชื่อมต่อ Google ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตและบัญชี', gdCancel: 'ยกเลิกแล้ว', gdUnlinked: 'ยกเลิกการเชื่อมต่อแล้ว', gdFound: 'ข้อมูลสำรอง ({d})',
+    readyT: 'มาเริ่มกันเลย!', readyP: 'พร้อมแล้ว ลองบันทึกอาหารหรือน้ำหนักของวันนี้ดูก่อน', favAddN: 'เพิ่ม {n} รายการที่เลือก ({k} kcal)', favAddNone: 'เลือกรายการที่จะเพิ่ม', foodAddedN: 'เพิ่ม {n} รายการใน {c} แล้ว',
     obRestoreT: 'ถ้ามีไฟล์สำรองอยู่แล้ว กู้คืนข้อมูลเดิมได้จากที่นี่', obWelcomeT: 'ยินดีต้อนรับ', obWelcomeP: 'เริ่มจากใส่เป้าหมายและข้อมูลร่างกาย แอปจะคำนวณแคลอรีเป้าหมายต่อวันที่เหมาะกับคุณ ใช้เวลาประมาณ 1 นาที',
     obPurposeT: 'เลือกเป้าหมาย', obPurposeP: 'การคำนวณแคลอรีเป้าหมายและคำแนะนำของโค้ช AI จะเปลี่ยนตามเป้าหมาย เปลี่ยนภายหลังได้ในหน้าตั้งค่า',
     obDesc_cut: 'ลดไขมันและน้ำหนัก กินน้อยกว่าแคลอรีที่ใช้',
@@ -2274,7 +2288,7 @@ const MSG = {
       bulk: 'Focus on gaining muscle without adding too much fat. Check that weekly gain stays around 0.25–0.5% of body weight and that training volume is going up.',
     },
     gymDefault: 'My gym (home)', gymNew: 'Gym {n}', gymNameAria: 'Name of gym {n}', confirmGymDel: 'Delete “{n}”? (Your records stay)',
-    favHintTap: 'Tap to add to the selected meal ({c})', favAddAria: 'Add {n} to {c}', trEnded: 'Nice work! Today’s volume is {v} kg', ringNearTop: 'Target hit', nearMsg: 'Hit your {n} kcal target',
+    favHintTap: 'Choose one or more to add to {c}', favAddAria: 'Add {n} to {c}', trEnded: 'Nice work! Today’s volume is {v} kg', ringNearTop: 'Target hit', nearMsg: 'Hit your {n} kcal target',
     focusWeigh: 'Log your weight first', focusOver: 'Over target today. Adjust tomorrow', focusNear: 'Right on target. Keep it up', focusProtein: '{n} g more protein', focusKcal: '{n} kcal left. Log your next meal', focusSetTarget: 'Set your calorie target', restDone: 'Rest over! Next set',
     swReset: 'Timer reset', partVolTitle: 'Volume by body part', pvAll: 'All', pvAvg: 'Last 4 weeks avg.', pvWeek: 'week', pvVsPrev: 'vs previous 4 weeks', pvNote: 'Weekly total volume (weight × reps). Choose a body part to see only that part.', pvEmpty: 'Log strength training to see your weekly volume here.',
     trainerName: 'AI trainer', addedShort: 'Added', itemsCount: '{n} item(s)', moreMeals: 'Add a meal', legParts: 'Parts', gymEditOpt: 'Add or edit gyms…', ringRemainTop: 'Left', ringNoTarget: 'No target', pfcOtherNote: 'Gray = foods without PFC', dWeight: 'Weight', dKcal: 'Calories', dTrain: 'Training', dCardio: 'Cardio', minShort: 'm', legWeight: 'Weight (vs last)', legKcal: 'kcal eaten', legVol: 'Volume', legCardio: 'Cardio (min)',
@@ -2290,6 +2304,7 @@ const MSG = {
     obSkip: 'Skip', obSkipTour: 'Skip the tour', obStart: 'Get started', obNext: 'Next', obCalc: 'Calculate', obUse: 'Start with this target', obDone: 'Start using the app',
     obSkipConfirm: 'Skip the setup? You can enter it later in Settings.',
     gdObRestore: 'Restore with your Google account', gdNone: 'Not linked yet. Tap back up or restore and you’ll be asked to choose a Google account.', gdLinked: 'Linked: {e}', gdLast: 'Last backup: {d}', gdNoLast: 'No backup yet', gdWorking: 'Connecting to Google…', gdDone: 'Backed up to Google', gdNoBackup: 'No backup found in this account', gdFail: 'Couldn’t reach Google. Check your connection and account', gdCancel: 'Cancelled', gdUnlinked: 'Unlinked', gdFound: 'Backup ({d})',
+    readyT: 'Let’s get started!', readyP: 'You’re all set. Start by logging today’s food or weight.', favAddN: 'Add {n} selected ({k} kcal)', favAddNone: 'Choose items to add', foodAddedN: 'Added {n} items to {c}',
     obRestoreT: 'Have a backup? Bring your records over here.', obWelcomeT: 'Welcome', obWelcomeP: 'First, enter your goal and body details. We’ll work out a daily calorie target for you. It takes about a minute.',
     obPurposeT: 'Choose your goal', obPurposeP: 'Your goal changes how the calorie target is calculated and what the AI coach advises. You can change it later in Settings.',
     obDesc_cut: 'Lose body fat and weight. You eat less than you burn.',
@@ -3504,31 +3519,48 @@ function renderKcalChart() {
 }
 
 /* お気に入り：プルダウンから追加。「編集」で削除用の一覧を表示 */
+const favSel = new Set(); // シートで選択中のお気に入り（id）
+function syncFavSel() {
+  const picked = state.favorites.filter(f => favSel.has(f.id)), b = $('favAddSel');
+  $('favFoot').hidden = !state.favorites.length; b.disabled = !picked.length; delete b.dataset.label; b.style.width = '';
+  b.textContent = picked.length ? t('favAddN', { n: picked.length, k: fmtInt(picked.reduce((a, f) => a + f.kcal, 0)) }) : t('favAddNone');
+}
 function renderFavorites() {
+  for (const id of [...favSel]) if (!state.favorites.some(f => f.id === id)) favSel.delete(id);
   $('favCount').textContent = state.favorites.length ? String(state.favorites.length) : '';
   $('favHint').textContent = state.favorites.length ? t('favHintTap', { c: CAT_LABEL[$('fCat').value] }) : t('favHintNone');
   const ul = $('favList'); ul.innerHTML = '';
   for (const f of state.favorites) {
     const li = document.createElement('li');
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'fav-add';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fav-add' + (favSel.has(f.id) ? ' on' : ''); b.setAttribute('aria-pressed', String(favSel.has(f.id)));
     const nm = document.createElement('span'); nm.className = 'name'; nm.textContent = f.name;
     const meta = document.createElement('span'); meta.className = 'meta';
     meta.textContent = `${fmtInt(f.kcal)} kcal` + (f.p != null || f.f != null || f.c != null ? `${M.sep}P${f.p ?? '-'} F${f.f ?? '-'} C${f.c ?? '-'}` : '');
-    const plus = document.createElement('span'); plus.className = 'plus'; plus.setAttribute('aria-hidden', 'true'); plus.textContent = '＋';
+    const plus = document.createElement('span'); plus.className = 'plus'; plus.setAttribute('aria-hidden', 'true'); plus.textContent = '✓';
     b.append(nm, meta, plus);
     b.setAttribute('aria-label', t('favAddAria', { n: f.name, c: CAT_LABEL[$('fCat').value] }));
-    b.onclick = () => addFoodItem({ ...f, cat: $('fCat').value }, b);
+    b.onclick = () => { const on = !favSel.has(f.id); on ? favSel.add(f.id) : favSel.delete(f.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); haptic(); syncFavSel(); };
     const x = document.createElement('button'); x.type = 'button'; x.className = 'icon-btn del'; x.textContent = t('del');
     x.setAttribute('aria-label', t('favRemoveAria', { n: f.name }));
     x.onclick = () => { if (!confirm(t('confirmFavRemove', { n: f.name }))) return; state.favorites = state.favorites.filter(v => v.id !== f.id); saveState(); renderFavorites(); };
     li.append(b, x); ul.appendChild(li);
   }
+  syncFavSel();
 }
-$('favOpen').addEventListener('click', () => { renderFavorites(); openSheet('favSheet'); });
-function addFoodItem({ name, kcal, cat, p = null, f = null, c = null }, btn) {
+$('favOpen').addEventListener('click', () => { favSel.clear(); renderFavorites(); openSheet('favSheet'); });
+$('favAddSel').addEventListener('click', () => {
+  const cat = $('fCat').value, picked = state.favorites.filter(f => favSel.has(f.id));
+  if (!picked.length) return;
+  favSel.clear(); addFoodItems(picked.map(f => ({ ...f, cat })), $('favAddSel'));
+});
+function addFoodItem(item, btn) { addFoodItems([item], btn); }
+/** 食事をまとめて記録する（お気に入りの複数選択など） */
+function addFoodItems(items, btn) {
+  if (!items.length) return;
   if (!state.foods[foodDate]) state.foods[foodDate] = [];
-  const id = uid();
-  state.foods[foodDate].push({ id, name, kcal, cat, p, f, c });
+  const ids = [];
+  for (const { name, kcal, cat, p = null, f = null, c = null } of items) { const id = uid(); ids.push(id); state.foods[foodDate].push({ id, name, kcal, cat, p, f, c }); }
+  const { name, cat } = items[0], id = ids[0];
   saveState();
   $('fCat').dataset.touched = '';
   haptic();
@@ -3537,7 +3569,8 @@ function addFoodItem({ name, kcal, cat, p = null, f = null, c = null }, btn) {
     renderFood(); btnSuccess($('fOpen'));
     const row = $('foodList').querySelector(`li[data-id="${id}"]`);
     if (row) { const r = row.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 120) window.scrollTo({ top: window.scrollY + r.top - innerHeight / 2, behavior: 'smooth' }); }
-    setTimeout(() => flashRow(row, t('foodAdded', { c: CAT_LABEL[cat], n: name })), 60);
+    const msg = ids.length > 1 ? t('foodAddedN', { c: CAT_LABEL[cat], n: ids.length }) : t('foodAdded', { c: CAT_LABEL[cat], n: name });
+    setTimeout(() => { ids.slice(1).forEach(i => flashRow($('foodList').querySelector(`li[data-id="${i}"]`))); flashRow(row, msg); }, 60);
   };
   if (sheetStack.length) { btnSuccess(btn); setTimeout(() => closeAllSheets(done), 380); } else done();
 }
@@ -5063,7 +5096,7 @@ $('aiDelete').addEventListener('click', () => {
    はじめての起動：目的 → 体の情報 → 目標カロリー → 使い方の説明
    設定画面の「はじめの設定とチュートリアル」から、もう一度見られる
    ========================================================= */
-const OB_STEPS = ['welcome', 'purpose', 'body', 'result', 'tDial', 'tFood', 'tTrain', 'tRecord'];
+const OB_STEPS = ['welcome', 'purpose', 'body', 'result', 'tDial', 'tFood', 'tTrain', 'tRecord', 'ready'];
 let ob = null;
 function needOnboarding() { return !state.onboarded && !hasAnyData() && !state.bmr; }
 function openOnboarding() {
@@ -5075,8 +5108,16 @@ function openOnboarding() {
   $('onboard').hidden = false; document.body.style.overflow = 'hidden';
   renderOnboarding();
 }
+/** 最後の「使いはじめる」：ボタンから Volt 色が広がって画面を覆い、その下で本番の画面に入れ替えてから消える */
+function finishOnboarding() {
+  if (reduceMotion()) { closeOnboarding(); return; }
+  const r = $('obNext').getBoundingClientRect(), w = document.createElement('div');
+  w.className = 'ob-wipe'; w.style.setProperty('--wx', `${r.left + r.width / 2}px`); w.style.setProperty('--wy', `${r.top + r.height / 2}px`);
+  document.body.appendChild(w); $('obNext').disabled = true;
+  setTimeout(() => { $('obNext').disabled = false; closeOnboarding(); w.classList.add('out'); setTimeout(() => w.remove(), 480); }, 460);
+}
 function closeOnboarding() {
-  $('onboard').hidden = true; document.body.style.overflow = '';
+  $('onboard').hidden = true; document.body.style.overflow = ''; $('onboard').classList.remove('ob-ready');
   state.onboarded = true; saveState();
   ob = null;
   renderAll(); showTab('food', { noAnim: true });
@@ -5129,8 +5170,9 @@ function renderOnboarding() {
   const step = OB_STEPS[ob.step], body = $('obBody');
   $('obDots').innerHTML = OB_STEPS.map((_, i) => `<i class="${i <= ob.step ? 'on' : ''}"></i>`).join('');
   $('obBack').hidden = ob.step === 0;
+  $('obSkip').hidden = step === 'ready'; $('onboard').classList.toggle('ob-ready', step === 'ready');
   $('obSkip').textContent = ob.step >= 4 ? t('obSkipTour') : t('obSkip');
-  const next = { welcome: 'obStart', purpose: 'obNext', body: 'obCalc', result: 'obUse', tRecord: 'obDone' }[step] || 'obNext';
+  const next = { welcome: 'obStart', purpose: 'obNext', body: 'obCalc', result: 'obUse', ready: 'obDone' }[step] || 'obNext';
   $('obNext').textContent = t(next);
   let h = '';
   if (step === 'welcome') {
@@ -5160,6 +5202,8 @@ function renderOnboarding() {
       `<div class="main"><span>${esc(t('obTarget'))}</span><b id="obRTarget">${fmtInt(r.targetIntake)}</b></div></div>` +
       `<div${keep ? ' hidden' : ''}><label for="obAmount">${esc(t(plus ? 'surplusLabel' : 'deficitLabelDyn'))}</label><input type="number" id="obAmount" inputmode="numeric" value="${esc(ob.amount === '' ? obDefaultAmount(ob.goal) : ob.amount)}"><div class="err" id="obAmountErr"></div></div>` +
       `<p class="ob-note">${esc(t('obNote'))}</p>`;
+  } else if (step === 'ready') {
+    h = `<div class="ob-go"><div class="ob-hero brand-name" aria-hidden="true">${$('hdrBrand').innerHTML}</div><h1 id="obTitle">${esc(t('readyT'))}</h1><p>${esc(t('readyP'))}</p></div>`;
   } else {
     const tab = { tDial: null, tFood: 'food', tTrain: 'train', tRecord: 'record' }[step];
     const pic = tab ? obIcon(tab) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="17" r="4.5"/><path d="M4.5 11a9 9 0 0 1 15 0M8 7.5l-1.5-2M16 7.5l1.5-2M12 6V3.5"/></svg>';
@@ -5226,7 +5270,7 @@ function obSave() {
 $('obNext').addEventListener('click', () => {
   if (!obCollect(true)) return;
   if (OB_STEPS[ob.step] === 'result') { obSave(); toast(t('obSaved')); }
-  if (ob.step >= OB_STEPS.length - 1) { closeOnboarding(); return; }
+  if (ob.step >= OB_STEPS.length - 1) { finishOnboarding(); return; }
   ob.step++; renderOnboarding();
 });
 $('obBack').addEventListener('click', () => { obCollect(false); if (ob.step > 0) { ob.step--; renderOnboarding(); } });

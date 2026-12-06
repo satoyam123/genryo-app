@@ -227,12 +227,13 @@ def launch_animation_shows_then_leaves(b, errs):
     assert pg.evaluate("getComputedStyle(document.getElementById('launch')).backgroundColor") == 'rgb(212, 242, 90)'
     assert pg.locator('#launch .l-wm').count() == 1    # アプリ名も出す
     pg.evaluate("document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1780; })")   # 完成した瞬間
+    assert pg.evaluate("getComputedStyle(document.querySelector('#launch .l-zoom')).animationDelay") == '2.84s'   # 完成したロゴを約1秒見せてから切り替える
     w, h = pg.evaluate("(() => { const r = document.querySelector('#launch .l-right').getBoundingClientRect(); return [r.width, r.height]; })()")
     assert abs(w / h - 50 / 89.44) < 0.02, (w, h)      # 右半分が正円の弧になっている（細く縦長にならない）
     pg.evaluate("document.getAnimations().forEach(a => a.play())")
     pg2 = b.new_page(viewport={'width': 412, 'height': 915}); pg2.goto(f'{URL}?lang=en'); pg2.wait_for_timeout(300)
     pg2.mouse.click(200, 400); pg2.wait_for_timeout(100); assert pg2.locator('#launch').count() == 0   # 触れると飛ばせる
-    pg.wait_for_timeout(3000)
+    pg.wait_for_timeout(4000)
     assert pg.locator('#launch').count() == 0          # 終わったら要素ごと消える
 
 @test
@@ -448,6 +449,31 @@ def google_backup_is_only_offered_inside_the_android_app(b, errs):
     pg.on('dialog', lambda dlg: dlg.accept())
     pg.evaluate("state.weights[todayStr()]=99; saveState(); gdRestore()")
     pg.wait_for_function("state.weights[todayStr()] === 81.2")
+    pg.close()
+
+@test
+def favorites_can_be_added_several_at_once(b, errs):
+    pg = open_app(b, errs=errs); d = today(pg)
+    pg.evaluate("state.favorites=[{id:'a',name:'Rice',kcal:300,p:5,f:1,c:60},{id:'b',name:'Egg',kcal:80,p:6,f:5,c:1},{id:'c',name:'Whey',kcal:120,p:24,f:1,c:3}]; saveState(); renderFavorites()")
+    pg.click('#fOpen'); pg.click('#favOpen'); pg.wait_for_selector('#favList .fav-add')
+    assert pg.is_disabled('#favAddSel')
+    pg.click('#favList li:nth-child(1) .fav-add'); pg.click('#favList li:nth-child(3) .fav-add')
+    assert stored(pg)['foods'].get(d, []) == []          # 選んだだけでは記録しない
+    assert '2' in pg.inner_text('#favAddSel') and '420' in pg.inner_text('#favAddSel')
+    pg.click('#favList li:nth-child(3) .fav-add'); assert '300' in pg.inner_text('#favAddSel')   # もう一度押すと外れる
+    pg.click('#favList li:nth-child(2) .fav-add'); pg.click('#favAddSel')
+    pg.wait_for_function("document.getElementById('favSheet').hidden")
+    assert sorted(f['name'] for f in stored(pg)['foods'][d]) == ['Egg', 'Rice']
+    pg.close()
+
+@test
+def tutorial_ends_with_a_ready_screen_then_moves_into_the_app(b, errs):
+    pg = open_app(b, state=None, lang='en', errs=errs)
+    pg.evaluate("ob.step = OB_STEPS.length - 1; renderOnboarding()")
+    assert pg.inner_text('#obTitle') == 'Let’s get started!' and pg.is_hidden('#obSkip')
+    pg.click('#obNext'); assert pg.locator('.ob-wipe').count() == 1
+    pg.wait_for_function("document.getElementById('onboard').hidden && !document.querySelector('.ob-wipe')")
+    assert stored(pg)['onboarded'] is True and pg.is_visible('#tab-food')
     pg.close()
 
 @test
