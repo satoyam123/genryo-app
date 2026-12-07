@@ -227,8 +227,8 @@ def launch_animation_shows_then_leaves(b, errs):
     assert pg.is_visible('#launch') and pg.locator('#launch .l-mark path, #launch .l-mark polygon').count() == 3
     assert pg.evaluate("getComputedStyle(document.getElementById('launch')).backgroundColor") == 'rgb(212, 242, 90)'
     assert pg.locator('#launch .l-wm').count() == 1    # アプリ名も出す
-    pg.evaluate("document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1780; })")   # 完成した瞬間
-    assert pg.evaluate("getComputedStyle(document.querySelector('#launch .l-zoom')).animationDelay") == '2.54s'   # 完成したロゴを少し見せてから切り替える
+    pg.evaluate("document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1900; })")   # 完成した瞬間
+    assert pg.evaluate("getComputedStyle(document.querySelector('#launch .l-zoom')).animationDelay") == '2.66s'   # 完成したロゴを少し見せてから切り替える
     w, h = pg.evaluate("(() => { const r = document.querySelector('#launch .l-right').getBoundingClientRect(); return [r.width, r.height]; })()")
     assert abs(w / h - 50 / 89.44) < 0.02, (w, h)      # 右半分が正円の弧になっている（細く縦長にならない）
     pg.evaluate("document.getAnimations().forEach(a => a.play())")

@@ -58,7 +58,7 @@
   }
   .hdr-btn{width:44px;height:44px;margin-right:-10px;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center}
   .hdr-btn svg{width:22px;height:22px}
-  .hdr-btn.on{color:var(--volt)}
+  .hdr-btn.on{color:rgba(255,255,255,.34)}
   .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;letter-spacing:.02em}
   .brand svg{width:22px;height:22px}
   .hdr-timer{display:inline-flex;align-items:center;gap:5px;height:30px;margin-left:4px;padding:0 11px 0 8px;border:0;border-radius:999px;background:var(--volt);color:#0C0E0D;font-family:var(--f-num);font-size:14px;font-weight:700;line-height:1;animation:hdrTimerIn .22s ease-out}
@@ -1008,27 +1008,28 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   #foldEe > summary{flex-wrap:wrap;row-gap:2px} #foldEe > summary h2{order:1} #foldEe > summary::after{order:2}
   #foldEe .fold-meta{order:3;flex-basis:100%;font-size:14px;color:var(--text)}
   /* ---------- 起動アニメーション ---------- */
-  #launch{position:fixed;inset:0;z-index:9999;background:#D4F25A;color:#0C0E0D;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:launchOut .22s linear 2.9s forwards}
+  #launch{position:fixed;inset:0;z-index:9999;background:#D4F25A;color:#0C0E0D;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:launchOut .22s linear 3.02s forwards}
   #launch .l-lock{width:min(84vw,340px);height:auto;overflow:visible;fill:currentColor}
   /* 1) プレートのOが落ちて、2回はずむ */
-  #launch .l-o{animation:lDrop 1.3s linear both}
-  @keyframes lDrop{0%{transform:translateY(-1600px);animation-timing-function:cubic-bezier(.5,0,.9,.4)}24%{transform:translateY(0);animation-timing-function:cubic-bezier(.15,.7,.4,1)}41%{transform:translateY(-430px);animation-timing-function:cubic-bezier(.6,0,.85,.3)}57%{transform:translateY(0);animation-timing-function:cubic-bezier(.15,.7,.4,1)}67.5%{transform:translateY(-190px);animation-timing-function:cubic-bezier(.6,0,.85,.3)}78%{transform:translateY(0);animation-timing-function:cubic-bezier(.15,.7,.4,1)}85%{transform:translateY(-65px);animation-timing-function:cubic-bezier(.6,0,.85,.3)}92%,100%{transform:translateY(0)}}
+  #launch .l-o{animation:lDrop 1.418s linear both}
+  /* 最初の落下は等加速度（自然落下）：静かに動き出して、だんだん速くなる。重力は跳ね返りの高さと同じ */
+  @keyframes lDrop{0%{transform:translateY(-1600px);animation-timing-function:cubic-bezier(.333,0,.667,.333)}30.3%{transform:translateY(0);animation-timing-function:cubic-bezier(.15,.7,.4,1)}45.9%{transform:translateY(-430px);animation-timing-function:cubic-bezier(.6,0,.85,.3)}60.6%{transform:translateY(0);animation-timing-function:cubic-bezier(.15,.7,.4,1)}70.2%{transform:translateY(-190px);animation-timing-function:cubic-bezier(.6,0,.85,.3)}79.8%{transform:translateY(0);animation-timing-function:cubic-bezier(.15,.7,.4,1)}86.2%{transform:translateY(-65px);animation-timing-function:cubic-bezier(.6,0,.85,.3)}92.7%,100%{transform:translateY(0)}}
   /* 落ちてくる間は1.2倍。文字が出るのと同時に元の大きさへ */
-  #launch .l-os{transform-origin:50px 50px;animation:lOs .34s cubic-bezier(.3,.6,.3,1) 1.02s both}
+  #launch .l-os{transform-origin:50px 50px;animation:lOs .34s cubic-bezier(.3,.6,.3,1) 1.14s both}
   @keyframes lOs{from{transform:scale(1.2)}to{transform:none}}
   /* 2) Oの左右から文字が順に出る */
   #launch .l-ch{opacity:0;animation:lCh .3s cubic-bezier(.2,.9,.25,1) both}
   #launch .l-l1,#launch .l-l2,#launch .l-l3{--lx:70px} #launch .l-r1,#launch .l-r2,#launch .l-r3,#launch .l-r4{--lx:-70px}
-  #launch .l-l1,#launch .l-r1{animation-delay:1.02s} #launch .l-l2,#launch .l-r2{animation-delay:1.08s} #launch .l-l3,#launch .l-r3{animation-delay:1.14s} #launch .l-r4{animation-delay:1.2s}
+  #launch .l-l1,#launch .l-r1{animation-delay:1.14s} #launch .l-l2,#launch .l-r2{animation-delay:1.2s} #launch .l-l3,#launch .l-r3{animation-delay:1.26s} #launch .l-r4{animation-delay:1.32s}
   @keyframes lCh{from{opacity:0;transform:translateX(var(--lx))}to{opacity:1;transform:none}}
   /* 3) マークもKILと一緒にOの後ろから出て、口（Kの切れ込み）を開きながら左の定位置へ */
-  #launch .l-mark{transform-origin:75px 50px;animation:lMark .56s cubic-bezier(.45,.15,.2,1) 1.02s both}
+  #launch .l-mark{transform-origin:75px 50px;animation:lMark .56s cubic-bezier(.45,.15,.2,1) 1.14s both}
   @keyframes lMark{0%{transform:translateX(383px) scale(.55);opacity:0}18%{opacity:1}100%{transform:none;opacity:1}}
   /* 口：右半分の円の上に、背景色の三角（切れ込み）を重ねて、閉じた状態から開く */
-  #launch .l-wedge{fill:#D4F25A;transform-origin:45px 50px;animation:lOpen .56s cubic-bezier(.45,.15,.2,1) 1.02s both}
+  #launch .l-wedge{fill:#D4F25A;transform-origin:45px 50px;animation:lOpen .56s cubic-bezier(.45,.15,.2,1) 1.14s both}
   @keyframes lOpen{0%,22%{transform:scaleY(0)}100%{transform:none}}
   /* 4) Oの位置から黒い円が広がって画面を覆い、アプリへ */
-  #launch .l-zoom{transform-origin:458px 50px;transform:scale(0);animation:lZoom .4s cubic-bezier(.6,0,.9,.5) 2.54s forwards}
+  #launch .l-zoom{transform-origin:458px 50px;transform:scale(0);animation:lZoom .4s cubic-bezier(.6,0,.9,.5) 2.66s forwards}
   @keyframes lZoom{from{transform:scale(.9)}to{transform:scale(60)}}
   @keyframes launchOut{to{opacity:0;pointer-events:none}}
   @media (prefers-reduced-motion: reduce){#launch{animation:launchOut .25s linear .8s forwards}#launch .l-o,#launch .l-os,#launch .l-mark,#launch .l-wedge,#launch .l-zoom{animation:none}#launch .l-ch{animation:none;opacity:1}}
@@ -1062,7 +1063,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 <div id="launch" aria-hidden="true"><svg class="l-lock" viewBox="0 -25 888 150"><g class="l-wm"><g transform="translate(192 0)"><g class="l-ch l-l3"><path d="M0 0h20v100h-20z"/><path d="M61 0h26L49 50l38 50H61L27 58V42z"/></g></g><g transform="translate(296 0)"><g class="l-ch l-l2"><path d="M0 0h20v100h-20z"/></g></g><g transform="translate(333 0)"><g class="l-ch l-l1"><path d="M0 0h20v80h38v20H0z"/></g></g><g transform="translate(525 0)"><g class="l-ch l-r1"><path d="M0 0h20v100h-20z"/><path d="M10 10H46a20 20 0 0 1 0 40H10M10 50H52a20 20 0 0 1 0 40H10" fill="none" stroke="currentColor" stroke-width="20"/></g></g><g transform="translate(624 0)"><g class="l-ch l-r2"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="20"/></g></g><g transform="translate(741 0)"><g class="l-ch l-r3"><path d="M0 0h20v80h38v20H0z"/></g></g><g transform="translate(816 0)"><g class="l-ch l-r4"><path d="M0 0h72v20H46v80H26V20H0z"/></g></g></g><g class="l-mark"><g transform="translate(0 -25) scale(1.5)"><path class="l-stem" d="M36 7.23A45 45 0 0 0 36 92.77Z"/><path class="l-right" d="M45 5.28A45 45 0 1 1 45 94.72Z"/><polygon class="l-wedge" points="45,50 97,9.4 97,90.6"/></g></g><g transform="translate(408 0)"><g class="l-o"><g class="l-os"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="12"/><circle cx="50" cy="50" r="22.5" fill="none" stroke="currentColor" stroke-width="23"/></g></g></g><circle class="l-zoom" cx="458" cy="50" r="50"/></svg></div>
 <script>(function () { var el = document.getElementById('launch'); if (/[?&]splash=0/.test(location.search)) { el.remove(); return; }
   var done = function () { if (el.parentNode) el.remove(); }; el.addEventListener('animationend', function (e) { if (e.target === el) done(); });
-  el.addEventListener('pointerdown', done); setTimeout(done, 4900); })();</script>
+  el.addEventListener('pointerdown', done); setTimeout(done, 5020); })();</script>
 
 <header class="top">
   <div class="brand">
@@ -1587,7 +1588,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         </details>
       </details>
     </div>
-    <p class="muted" id="appVer" style="text-align:center;font-size:12px;margin:18px 0 0">Kilobolt · build 2026-12-07 10:22 JST</p>
+    <p class="muted" id="appVer" style="text-align:center;font-size:12px;margin:18px 0 0">Kilobolt · build 2026-12-07 11:02 JST</p>
   </section>
 </main>
 
