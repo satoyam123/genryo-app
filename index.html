@@ -365,7 +365,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .sw-full.closing .sw-bubble{transition:transform .42s cubic-bezier(.55,0,.8,.2) .08s}
   .sw-full.closing .sw-top,.sw-full.closing .sw-actions,.sw-full.closing .sw-cardio{transition:opacity .16s ease,transform .22s ease}
   .sw-full.closing .sw-face{transition:opacity .22s ease .2s,transform .44s cubic-bezier(.55,0,.8,.2)}
-  .sw-brand.brand-name{font-size:18px;color:rgba(255,255,255,.24)}
+  .sw-brand.brand-name{font-size:18px;color:#fff;opacity:.24}
   .sw-brand.brand-name .brand-z{width:1.5em;height:1.5em;color:inherit}
   .sw-brand.brand-name b{color:inherit}
   .sw-top{display:flex;align-items:center;justify-content:space-between}
@@ -751,7 +751,11 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
   .fav-list{list-style:none;margin:8px 0 0;padding:0}
   .fav-list li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
   .fav-list li:first-child{border-top:0}
-  .fav-mng{list-style:none;margin:6px 0 12px;padding:0}
+  .badge.start{background:var(--field);color:var(--muted);margin-left:2px} #weightList li.start-row{border-top:1px dashed var(--muted)}
+  .fav-mng{list-style:none;margin:6px 0 12px;padding:0 2px;max-height:340px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;-webkit-overflow-scrolling:touch}
+  .fav-mng li{scroll-snap-align:start}
+  .fav-mng.more{border:1px solid var(--line);border-radius:14px;padding:0 12px;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+  .fav-mng.more.end{-webkit-mask-image:none;mask-image:none}
   .fav-mng li{border-top:1px solid var(--line)} .fav-mng li:first-child{border-top:0}
   .fav-mng button{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:11px 2px;min-height:52px}
   .fav-mng .name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .fav-mng .meta{grid-column:1;font-size:12.5px;color:var(--muted)}
@@ -1042,9 +1046,9 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
     main{padding-left:env(safe-area-inset-left);padding-right:var(--land-r);min-height:0}
     .tab.active{column-count:2;column-gap:0}
     .tab.active>*{break-inside:avoid}
-    nav.dial{left:calc(100vw - 150px - 50vh);right:auto;top:calc(50vh - 150px);bottom:auto;width:100vh;height:300px;transform:rotate(-90deg)}
-    .dial-item .di-ic svg,#dialKnobIcon svg{transform:rotate(90deg)}
-    .dial-label{bottom:calc(var(--dial-cy) + 200px);transform:translateX(-50%) rotate(90deg)}
+    nav.dial{left:calc(100vw - 150px - 50vh);right:auto;top:calc(50vh - 150px);bottom:auto;width:100vh;height:300px;transform:rotate(-90deg) scaleX(-1)}
+    .dial-item .di-ic svg,#dialKnobIcon svg{transform:scaleX(-1) rotate(90deg)}
+    .dial-label{bottom:calc(var(--dial-cy) + 200px);transform:translateX(-50%) scaleX(-1) rotate(90deg)}
     #toast{bottom:16px}
     .sw-inner{max-width:none;display:grid;grid-template:"top top" auto "face act" 1fr "face cardio" auto / 1fr auto;column-gap:32px;align-items:center;
       padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 32px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 32px)}
@@ -1383,7 +1387,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         <div class="gpick">
           <button type="button" class="gp-arrow" id="goalPrev" aria-label="前の目的" data-i18n-aria="goalPrev">‹</button>
           <div class="gp-track" id="goalType" role="listbox" aria-label="目的" data-i18n-aria="purpose" tabindex="0">
-            <button type="button" role="option" data-g="cut" class="on" data-i18n="gCut">減量</button>
+            <button type="button" role="option" data-g="cut" class="on" data-i18n="gCut">ダイエット</button>
             <button type="button" role="option" data-g="contest" data-i18n="gContest">コンテスト調整</button>
             <button type="button" role="option" data-g="maintain" data-i18n="gMaintain">維持</button>
             <button type="button" role="option" data-g="bulk" data-i18n="gBulk">増量</button>
@@ -1400,6 +1404,19 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
           </div>
         </div>
         <div class="err" id="goalErr"></div>
+        <!-- 開始日（ダイエット・コンテスト調整・増量）。体重の「開始から」と記録一覧の基準になる -->
+        <div id="goalStartBox">
+          <label for="goalStart" data-i18n="goalStartLabel">開始日</label>
+          <div class="row" style="align-items:center">
+            <div><input type="date" id="goalStart"></div>
+            <div style="flex:0 0 auto;display:flex;gap:6px">
+              <button class="btn small" type="button" id="goalStartSave" data-i18n="set">設定</button>
+              <button class="btn small sub" type="button" id="goalStartClear" data-i18n="clear">解除</button>
+            </div>
+          </div>
+          <div class="err" id="goalStartErr"></div>
+          <p class="lead" style="margin-top:6px" data-i18n="goalStartLead">体重の「開始から」と進み具合は、この日以降の最初の記録を基準にします。未設定のときは、いちばん古い記録が基準です。</p>
+        </div>
         <!-- 完了予定日（目的がコンテスト調整のときは「コンテスト日程」） -->
         <label for="contestDate" id="contestLabel">完了予定日</label>
         <div class="row" style="align-items:center">
@@ -1570,7 +1587,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
         </details>
       </details>
     </div>
-    <p class="muted" id="appVer" style="text-align:center;font-size:12px;margin:18px 0 0">Kilobolt · build 2026-12-06 17:14 JST</p>
+    <p class="muted" id="appVer" style="text-align:center;font-size:12px;margin:18px 0 0">Kilobolt · build 2026-12-07 10:22 JST</p>
   </section>
 </main>
 
@@ -1644,7 +1661,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
 
         <!-- 3. 写真から（AI）：見出しをタップで開く -->
         <details class="ai-box fold" id="aiFold">
-          <summary><b class="ai-sum" data-i18n="aiTitle">写真からカロリーを推定</b><span class="fold-meta">AI</span></summary>
+          <summary><b class="ai-sum" data-i18n="aiTitle">AI推定</b></summary>
           <div class="ai-photo-row">
             <div class="photo-prev" id="photoPrevBox" hidden>
               <img id="photoPreview" alt="">
@@ -1815,11 +1832,11 @@ const STATIC_EN = {
   aiSave: 'Save', aiDelete: 'Delete key',
   dataTitle: 'Delete data', dataLead: 'Deletes every record stored on this phone. This can’t be undone, so back up first.', resetAll: 'Delete all data',
   tutorialTitle: 'Setup and tutorial', tutorialLead: 'Show the first-launch setup (goal and body details) and the how-to again.', tutorialReplay: 'Show again',
-  favManage: 'Favorite foods', favMngLead: 'Tap one to change its name, calories or macros, or to delete it.', favMngAdd: '+ Add a favorite', favEditNote: 'Changes don’t affect food you’ve already logged.', favSave: 'Save', favDelete: 'Delete this favorite', gdTitle: 'Back up with your Google account', gdBackup: 'Back up to Google', gdRestore: 'Restore from Google', gdUnlink: 'Unlink', goalPrev: 'Previous goal', goalNext: 'Next goal', trendPick: 'Trend', trendKcal: 'Calories', trendVol: 'Volume', trendStr: 'Strength', eeTitle: 'Estimated daily burn', strTitle: 'Strength trend (est. 1RM)', strPick: 'Exercise', dialAria: 'Switch screens', navFood: 'Food', navWeight: 'Weight', navTrain: 'Training', navRecord: 'Record', navEval: 'Review',
+  favManage: 'Favorite foods', favMngLead: 'Tap one to change its name, calories or macros, or to delete it.', favMngAdd: '+ Add a favorite', favEditNote: 'Changes don’t affect food you’ve already logged.', favSave: 'Save', favDelete: 'Delete this favorite', goalStartLabel: 'Start date', goalStartLead: 'Progress and “since start” on the Weight screen are measured from the first record on or after this date. If it isn’t set, your oldest record is used.', gdTitle: 'Back up with your Google account', gdBackup: 'Back up to Google', gdRestore: 'Restore from Google', gdUnlink: 'Unlink', goalPrev: 'Previous goal', goalNext: 'Next goal', trendPick: 'Trend', trendKcal: 'Calories', trendVol: 'Volume', trendStr: 'Strength', eeTitle: 'Estimated daily burn', strTitle: 'Strength trend (est. 1RM)', strPick: 'Exercise', dialAria: 'Switch screens', navFood: 'Food', navWeight: 'Weight', navTrain: 'Training', navRecord: 'Record', navEval: 'Review',
   stopwatch: 'Stopwatch', swReset: 'Reset', swToCardio: 'Use this time as cardio minutes',
   category: 'Meal', foodNamePh2: 'Food name (e.g. Soy protein)', foodName: 'Food name', kcalLabel: 'Calories (kcal)',
   pLabel: 'P Protein', fLabel: 'F Fat', cLabel: 'C Carbs', alsoFav: 'Also save as a favorite', addBtn: 'Add',
-  favorites: 'Add from favorites', aiTitle: 'Estimate calories from a photo', photoClearAria: 'Remove the photo',
+  favorites: 'Add from favorites', aiTitle: 'AI estimate', photoClearAria: 'Remove the photo',
   aiCamera: 'Take photo', aiLibrary: 'Library', aiNameLabel: 'Dish name (optional, improves accuracy)', aiNamePh: 'Pad kra pao, large',
   aiSettings: 'AI settings', gymManage: 'Edit gyms', gymLead: 'Tap a name to change it. The first gym is your home gym.', gymAdd: '+ Add gym',
   favDone: 'Done', obSkip: 'Skip', obBack: 'Back',
@@ -1833,7 +1850,7 @@ const STATIC_TH = {
   navRecord: 'เรคคอร์ด', bmrTitle: 'BMR และแคลอรีเป้าหมาย', otherTitle: 'การตั้งค่าอื่นๆ',
   tutorialTitle: 'การตั้งค่าเริ่มต้นและวิธีใช้', tutorialLead: 'แสดงการตั้งค่าตอนเปิดแอปครั้งแรก (เป้าหมาย・ข้อมูลร่างกาย) และคำอธิบายวิธีใช้อีกครั้ง',
   tutorialReplay: 'ดูอีกครั้ง', obSkip: 'ข้าม', obBack: 'ย้อนกลับ',
-  favManage: 'อาหารรายการโปรด', favMngLead: 'แตะเพื่อแก้ชื่อ แคลอรี PFC หรือลบ', favMngAdd: '＋ เพิ่มรายการโปรด', favEditNote: 'การแก้ไขไม่มีผลกับอาหารที่บันทึกไปแล้ว', favSave: 'บันทึก', favDelete: 'ลบรายการโปรดนี้', gdTitle: 'สำรองข้อมูลด้วยบัญชี Google', gdBackup: 'สำรองไปที่ Google', gdRestore: 'กู้คืนจาก Google', gdUnlink: 'ยกเลิกการเชื่อมต่อ', goalPrev: 'เป้าหมายก่อนหน้า', goalNext: 'เป้าหมายถัดไป', trendPick: 'แนวโน้ม', trendKcal: 'แคลอรี', trendVol: 'วอลุ่ม', trendStr: 'ความแข็งแรง', eeTitle: 'ประมาณการเผาผลาญต่อวัน', strTitle: 'แนวโน้มความแข็งแรง (ประมาณ 1RM)', strPick: 'ท่า', appTitle: 'Kilobolt', backup: 'สำรองข้อมูล',
+  favManage: 'อาหารรายการโปรด', favMngLead: 'แตะเพื่อแก้ชื่อ แคลอรี PFC หรือลบ', favMngAdd: '＋ เพิ่มรายการโปรด', favEditNote: 'การแก้ไขไม่มีผลกับอาหารที่บันทึกไปแล้ว', favSave: 'บันทึก', favDelete: 'ลบรายการโปรดนี้', goalStartLabel: 'วันเริ่ม', goalStartLead: 'ความคืบหน้าและ “เทียบกับวันแรก” ในหน้าน้ำหนักจะนับจากบันทึกแรกตั้งแต่วันนี้เป็นต้นไป ถ้ายังไม่ตั้ง จะใช้บันทึกที่เก่าที่สุด', gdTitle: 'สำรองข้อมูลด้วยบัญชี Google', gdBackup: 'สำรองไปที่ Google', gdRestore: 'กู้คืนจาก Google', gdUnlink: 'ยกเลิกการเชื่อมต่อ', goalPrev: 'เป้าหมายก่อนหน้า', goalNext: 'เป้าหมายถัดไป', trendPick: 'แนวโน้ม', trendKcal: 'แคลอรี', trendVol: 'วอลุ่ม', trendStr: 'ความแข็งแรง', eeTitle: 'ประมาณการเผาผลาญต่อวัน', strTitle: 'แนวโน้มความแข็งแรง (ประมาณ 1RM)', strPick: 'ท่า', appTitle: 'Kilobolt', backup: 'สำรองข้อมูล',
   installMsg: 'กรุณาเพิ่มแอปนี้ไปยังหน้าจอโฮมก่อนใช้งาน หากเปิดใน Safari และไม่ได้ใช้ 7 วัน ข้อมูลอาจถูกลบ แตะปุ่มแชร์ด้านล่าง → "เพิ่มไปยังหน้าจอโฮม"',
   close: 'ปิด', latestWeight: 'น้ำหนักล่าสุด', sinceStart: 'เทียบกับวันแรก', toGoal: 'เหลือถึงเป้าหมาย',
   pWeek: '1 สัปดาห์', pMonth: '1 เดือน', p3Month: '3 เดือน', pAll: 'ทั้งหมด', chartAria: 'กราฟน้ำหนัก',
@@ -1844,7 +1861,7 @@ const STATIC_TH = {
   prevMonth: 'เดือนก่อน', nextMonth: 'เดือนถัดไป', goalWeight: 'น้ำหนักเป้าหมาย', goalAria: 'น้ำหนักเป้าหมาย (kg)',
   set: 'ตั้งค่า', clear: 'ยกเลิก', recordList: 'รายการบันทึก',
   prevDay: '◀ วันก่อน', nextDay: 'วันถัดไป ▶', pickDate: 'เลือกวันที่', dayTotal: 'รวมทั้งวัน',
-  addFood: 'เพิ่มอาหาร', aiTitle: 'ประเมินแคลอรีจากรูป', aiSettings: 'ตั้งค่า AI', pickPhoto: 'เลือกรูป',
+  addFood: 'เพิ่มอาหาร', aiTitle: 'AI ประเมิน', aiSettings: 'ตั้งค่า AI', pickPhoto: 'เลือกรูป',
   foodName: 'ชื่ออาหาร', foodNamePh: 'ข้าวกะเพราไก่', kcalLabel: 'แคลอรี (kcal)', category: 'มื้อ',
   alsoFav: 'บันทึกเป็นรายการโปรดด้วย', addBtn: 'เพิ่ม', favorites: 'รายการโปรด', dayRecords: 'รายการของวันนี้',
   bmrHeroK: 'แคลอรีเป้าหมาย (ต่อวัน)', yourInfo: 'ข้อมูลของคุณ', sex: 'เพศ', male: 'ชาย', female: 'หญิง',
@@ -1894,7 +1911,7 @@ const MSG = {
     dialKnobAria: '画面を切り替える（タップで一覧、左右にはじくと隣の画面、押したまま左右にスワイプして選ぶ）',
     dialHint: '下の丸いボタンを左右にはじくと隣の画面へ。押したまま左右にスワイプすると一覧から選べます',
     tabNames: { food: '食事', weight: '体重', train: 'トレーニング', record: 'レコード', eval: '評価', settings: '設定' },
-    gTypes: { cut: '減量', contest: 'コンテスト調整', maintain: '維持', bulk: '増量' },
+    gTypes: { cut: 'ダイエット', contest: 'コンテスト調整', maintain: '維持', bulk: '増量' },
     machines: { treadmill: 'トレッドミル', stairs: '階段' },
     exPresets: {
       chest: ['ベンチプレス', 'インクラインベンチプレス', 'ダンベルプレス', 'ダンベルフライ', 'ケーブルクロスオーバー', 'チェストプレス', 'ディップス'],
@@ -1987,6 +2004,7 @@ const MSG = {
     gdObRestore: 'Google アカウントで復元', gdNone: 'まだ連携していません。バックアップか復元を押すと、Google アカウントを選ぶ画面が出ます。', gdLinked: '連携中：{e}', gdLast: '最後のバックアップ：{d}', gdNoLast: 'まだバックアップしていません', gdWorking: 'Google に接続しています…', gdDone: 'Google にバックアップしました', gdNoBackup: 'このアカウントにバックアップはありません', gdFail: 'Google に接続できませんでした。通信状態とアカウントを確認してください', gdCancel: 'キャンセルしました', gdUnlinked: '連携を解除しました', gdFound: 'バックアップ（{d}）',
     readyT: 'さあ、はじめよう！', readyP: '準備ができました。まずは今日の食事か体重を記録してみましょう。', favAddN: '選んだ {n} 件を追加（{k} kcal）', favAddNone: '追加するものを選んでください', foodAddedN: '{c}に {n} 件を追加しました',
     favManage: 'お気に入りの食事', favMngLead: 'タップすると、名前・カロリー・PFCを変更したり、削除したりできます。', favMngAdd: '＋ お気に入りを追加', favMngN: '{n}件', favEditGo: '編集', favEditTitle: 'お気に入りを編集', favNewTitle: 'お気に入りを追加', favEditNote: '変更しても、すでに記録した食事は変わりません。', favSave: '保存する', favDelete: 'このお気に入りを削除', favSaved: 'お気に入りを保存しました', favDeleted: 'お気に入りを削除しました',
+    startBadge: '開始', errStartFuture: '開始日は今日までの日付にしてください', goalStartSet: '開始日を設定しました', goalStartCleared: '開始日を解除しました',
     obRestoreT: 'バックアップがある場合は、ここから記録を引き継げます。', obWelcomeT: 'ようこそ', obWelcomeP: 'はじめに、目的と体の情報を入れてください。あなたに合った1日の目標カロリーを計算します。1分ほどで終わります。',
     obPurposeT: '目的を選ぶ', obPurposeP: '目的によって、目標カロリーの計算とAIコーチのアドバイスが変わります。あとから設定画面で変えられます。',
     obDesc_cut: '体脂肪を落として体重を減らす。消費カロリーより少なく食べます。',
@@ -2189,6 +2207,7 @@ const MSG = {
     gdObRestore: 'กู้คืนด้วยบัญชี Google', gdNone: 'ยังไม่ได้เชื่อมต่อ กดสำรองหรือกู้คืนแล้วจะมีหน้าจอให้เลือกบัญชี Google', gdLinked: 'เชื่อมต่อกับ: {e}', gdLast: 'สำรองล่าสุด: {d}', gdNoLast: 'ยังไม่เคยสำรอง', gdWorking: 'กำลังเชื่อมต่อกับ Google…', gdDone: 'สำรองไปที่ Google แล้ว', gdNoBackup: 'บัญชีนี้ยังไม่มีข้อมูลสำรอง', gdFail: 'เชื่อมต่อ Google ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตและบัญชี', gdCancel: 'ยกเลิกแล้ว', gdUnlinked: 'ยกเลิกการเชื่อมต่อแล้ว', gdFound: 'ข้อมูลสำรอง ({d})',
     readyT: 'มาเริ่มกันเลย!', readyP: 'พร้อมแล้ว ลองบันทึกอาหารหรือน้ำหนักของวันนี้ดูก่อน', favAddN: 'เพิ่ม {n} รายการที่เลือก ({k} kcal)', favAddNone: 'เลือกรายการที่จะเพิ่ม', foodAddedN: 'เพิ่ม {n} รายการใน {c} แล้ว',
     favManage: 'อาหารรายการโปรด', favMngLead: 'แตะเพื่อแก้ชื่อ แคลอรี PFC หรือลบ', favMngAdd: '＋ เพิ่มรายการโปรด', favMngN: '{n} รายการ', favEditGo: 'แก้ไข', favEditTitle: 'แก้ไขรายการโปรด', favNewTitle: 'เพิ่มรายการโปรด', favEditNote: 'การแก้ไขไม่มีผลกับอาหารที่บันทึกไปแล้ว', favSave: 'บันทึก', favDelete: 'ลบรายการโปรดนี้', favSaved: 'บันทึกรายการโปรดแล้ว', favDeleted: 'ลบรายการโปรดแล้ว',
+    startBadge: 'เริ่ม', errStartFuture: 'วันเริ่มต้องไม่เกินวันนี้', goalStartSet: 'ตั้งวันเริ่มแล้ว', goalStartCleared: 'ยกเลิกวันเริ่มแล้ว',
     obRestoreT: 'ถ้ามีไฟล์สำรองอยู่แล้ว กู้คืนข้อมูลเดิมได้จากที่นี่', obWelcomeT: 'ยินดีต้อนรับ', obWelcomeP: 'เริ่มจากใส่เป้าหมายและข้อมูลร่างกาย แอปจะคำนวณแคลอรีเป้าหมายต่อวันที่เหมาะกับคุณ ใช้เวลาประมาณ 1 นาที',
     obPurposeT: 'เลือกเป้าหมาย', obPurposeP: 'การคำนวณแคลอรีเป้าหมายและคำแนะนำของโค้ช AI จะเปลี่ยนตามเป้าหมาย เปลี่ยนภายหลังได้ในหน้าตั้งค่า',
     obDesc_cut: 'ลดไขมันและน้ำหนัก กินน้อยกว่าแคลอรีที่ใช้',
@@ -2389,6 +2408,7 @@ const MSG = {
     gdObRestore: 'Restore with your Google account', gdNone: 'Not linked yet. Tap back up or restore and you’ll be asked to choose a Google account.', gdLinked: 'Linked: {e}', gdLast: 'Last backup: {d}', gdNoLast: 'No backup yet', gdWorking: 'Connecting to Google…', gdDone: 'Backed up to Google', gdNoBackup: 'No backup found in this account', gdFail: 'Couldn’t reach Google. Check your connection and account', gdCancel: 'Cancelled', gdUnlinked: 'Unlinked', gdFound: 'Backup ({d})',
     readyT: 'Let’s get started!', readyP: 'You’re all set. Start by logging today’s food or weight.', favAddN: 'Add {n} selected ({k} kcal)', favAddNone: 'Choose items to add', foodAddedN: 'Added {n} items to {c}',
     favManage: 'Favorite foods', favMngLead: 'Tap one to change its name, calories or macros, or to delete it.', favMngAdd: '+ Add a favorite', favMngN: '{n}', favEditGo: 'Edit', favEditTitle: 'Edit favorite', favNewTitle: 'Add a favorite', favEditNote: 'Changes don’t affect food you’ve already logged.', favSave: 'Save', favDelete: 'Delete this favorite', favSaved: 'Favorite saved', favDeleted: 'Favorite deleted',
+    startBadge: 'Start', errStartFuture: 'The start date can’t be in the future', goalStartSet: 'Start date set', goalStartCleared: 'Start date cleared',
     obRestoreT: 'Have a backup? Bring your records over here.', obWelcomeT: 'Welcome', obWelcomeP: 'First, enter your goal and body details. We’ll work out a daily calorie target for you. It takes about a minute.',
     obPurposeT: 'Choose your goal', obPurposeP: 'Your goal changes how the calorie target is calculated and what the AI coach advises. You can change it later in Settings.',
     obDesc_cut: 'Lose body fat and weight. You eat less than you burn.',
@@ -2583,7 +2603,7 @@ const mod = (n, m) => ((n % m) + m) % m;
    データの読み書き（localStorage）
    ========================================================= */
 function defaultState() {
-  return { version: 3, weights: {}, workouts: {}, training: {}, goalWeight: null, goalType: 'cut', contestDate: null,
+  return { version: 3, weights: {}, workouts: {}, training: {}, goalWeight: null, goalType: 'cut', contestDate: null, goalStart: null, targetLog: {},
            foods: {}, favorites: [], bmr: null, coach: null, lastBackupAt: null,
            gyms: [{ id: 'home', name: M.gymDefault }], gymSel: 'home', onboarded: false, kcalTol: 50 };
 }
@@ -2636,6 +2656,11 @@ function normalize(obj) {
   if (g >= LIMIT.wMin && g <= LIMIT.wMax) s.goalWeight = round1(g);
   if (['cut', 'contest', 'maintain', 'bulk'].includes(obj.goalType)) s.goalType = obj.goalType;
   if (isValidDate(obj.contestDate)) s.contestDate = obj.contestDate;
+  if (isValidDate(obj.goalStart)) s.goalStart = obj.goalStart;
+  if (obj.targetLog && typeof obj.targetLog === 'object') {
+    s.targetLog = {};
+    for (const [k, v] of Object.entries(obj.targetLog)) if (k === '0000-00-00' || isValidDate(k)) s.targetLog[k] = num(v) > 0 ? Math.round(num(v)) : null;
+  }
 
   const cleanItem = (it) => {
     if (!it || typeof it !== 'object') return null;
@@ -2690,7 +2715,21 @@ function loadState() {
     return raw ? normalize(JSON.parse(raw)) : defaultState();
   } catch (e) { storageOK = false; console.warn(e); return defaultState(); }
 }
+/** 目標カロリーを変えたら「その日から」の値として覚える。過去の日の達成判定が、あとから変わらないようにするため */
+function trackTarget() {
+  const cur = (state.bmr && state.bmr.targetIntake) || null, log = state.targetLog || (state.targetLog = {});
+  const keys = Object.keys(log).sort();
+  if (!keys.length) { if (cur) log['0000-00-00'] = cur; return; } // 最初の1件：それまでの日はすべてこの値で見る
+  if (log[keys[keys.length - 1]] !== cur) log[todayStr()] = cur;
+}
+/** その日の目標カロリー（履歴がなければ今の値） */
+function targetOn(d) {
+  const log = state.targetLog || {}; let v, found = false;
+  for (const k of Object.keys(log).sort()) { if (k > d) break; v = log[k]; found = true; }
+  return (found ? v : (state.bmr && state.bmr.targetIntake)) || null;
+}
 function saveState() {
+  try { trackTarget(); } catch (e) {}
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); storageOK = true; }
   catch (e) { storageOK = false; toast(t('saveFail'), { error: true }); }
 }
@@ -2796,9 +2835,9 @@ const ARC_R = 122;      // アイコンを並べる弧の半径（つまみの�
 const ARC_STEP = 36;    // となりのアイコンとの角度の間隔（度）
 const DOCK_MAX = 1.3, DOCK_MIN = 0.86; // 拡大の最大（真上）と、離れたアイコンの大きさ
 // 横画面（スマホを横にしたとき）は、切り替えボタンを右端の中央に置き、全体を90度回して使う。
-// そのとき「左右のスワイプ」は「上下のスワイプ」になる（上へ動かす＝縦画面で右へ動かす）
+// 並びは上が「食事」で下へ順に進むように、左右を裏返してから回す。「左右のスワイプ」は「上下のスワイプ」になる（下へ動かす＝縦画面で右へ動かす）
 const LAND = window.matchMedia ? matchMedia('(orientation:landscape) and (max-height:540px)') : { matches: false };
-const dialX = (e) => LAND.matches ? -e.clientY : e.clientX;
+const dialX = (e) => LAND.matches ? e.clientY : e.clientX;
 const DIAL_PX = 46;     // アイコン1つぶん回すのに必要なスワイプ量（px）。6つ全部で約230px
 let dialPos = 0;        // 回転位置（小数）。整数のとき、その番号のアイコンが真上に来る
 let dialSel = 0;        // いま真上（選択中）のアイコンの番号
@@ -2987,6 +3026,12 @@ let editingDate = null;
 let period = 'month';
 let chart = null;
 function sortedWeightDates() { return Object.keys(state.weights).sort(); }
+/** 開始の基準にする体重の日付：設定した開始日以降で最初の記録。開始日が未設定・維持・該当なしなら、いちばん古い記録 */
+function startWeightDate() {
+  const ds = sortedWeightDates(); if (!ds.length) return null;
+  const s = state.goalType !== 'maintain' && state.goalStart;
+  return (s && ds.find(d => d >= s)) || ds[0];
+}
 function latestWeight() {
   const ds = sortedWeightDates();
   return ds.length ? { date: ds[ds.length - 1], value: state.weights[ds[ds.length - 1]] } : null;
@@ -3073,7 +3118,7 @@ function renderStats() {
     $('stRemain').innerHTML = state.goalWeight !== null ? `<small>${t('goalShort', { v: state.goalWeight.toFixed(1) })}</small>` : `<small>${t('notSet')}</small>`;
     return;
   }
-  const start = state.weights[ds[0]], latest = state.weights[ds[ds.length - 1]];
+  const start = state.weights[startWeightDate()], latest = state.weights[ds[ds.length - 1]];
   $('stLatest').innerHTML = `${latest.toFixed(1)}<small>kg</small>`;
   const diff = round1(latest - start);
   $('stChange').innerHTML = `${signed(diff)}<small>kg</small>`;
@@ -3097,6 +3142,7 @@ function weightDiffs() {
   return map;
 }
 /* 記録一覧（折りたたみ。新しい順） */
+const WEIGHT_LIST_MAX = 10;
 function renderWeightList() {
   const ul = $('weightList');
   const ds = sortedWeightDates().reverse();
@@ -3104,11 +3150,16 @@ function renderWeightList() {
   $('weightListCount').textContent = t('listCount', { n: ds.length });
   ul.innerHTML = '';
   if (!ds.length) { ul.innerHTML = `<li class="empty" style="display:block">${t('noRecords')}</li>`; return; }
-  for (const d of ds) {
+  // 一覧は10件まで：新しい順に並べ、いちばん下は開始日の記録（それより古い記録はカレンダーから開ける）
+  const sd = startWeightDate(), top = ds.filter(d => d >= sd).slice(0, WEIGHT_LIST_MAX);
+  const show = top.includes(sd) ? top : [...top.slice(0, WEIGHT_LIST_MAX - 1), sd];
+  for (const d of show) {
     const w = state.weights[d], parts = partsOn(d);
     const li = document.createElement('li');
     const diffTxt = diffs[d] === null ? '' : t('vsPrev', { v: signed(diffs[d]) });
-    li.innerHTML = `<div class="grow"><div><span class="wv">${w.toFixed(1)}<small>kg</small></span> <span class="tags">${partTags(parts)}</span></div><div class="muted">${fmtJP(d, true)} ${diffTxt}</div></div>`;
+    const isStart = d === sd && ds.length > 1;
+    li.innerHTML = `<div class="grow"><div><span class="wv">${w.toFixed(1)}<small>kg</small></span> ${isStart ? `<span class="badge start">${esc(t('startBadge'))}</span> ` : ''}<span class="tags">${partTags(parts)}</span></div><div class="muted">${fmtJP(d, true)} ${isStart ? '' : diffTxt}</div></div>`;
+    if (isStart) li.classList.add('start-row');
     const eb = document.createElement('button'); eb.className = 'icon-btn'; eb.type = 'button'; eb.textContent = t('edit'); eb.onclick = () => editWeight(d);
     const db = document.createElement('button'); db.className = 'icon-btn del'; db.type = 'button'; db.textContent = t('del'); db.onclick = () => deleteWeight(d);
     li.append(eb, db); ul.appendChild(li);
@@ -3205,7 +3256,7 @@ function renderRecord() {
 /** 選んだ日の詳細と、各画面へのジャンプ */
 function renderRecDay() {
   const d = recSel, w = state.weights[d], df = weightDiffs()[d], k = dayKcal(d), items = trItems(d);
-  const strength = items.filter(it => it.part !== 'cardio'), c = dayCardio(d), target = state.bmr && state.bmr.targetIntake;
+  const strength = items.filter(it => it.part !== 'cardio'), c = dayCardio(d), target = targetOn(d);
   const exs = [...new Set(strength.map(it => it.ex))];
   const row = (label, val) => `<div class="stat-row"><span>${esc(label)}</span><b>${val}</b></div>`;
   const pfc = sumPfc(foodItems(d));
@@ -3215,7 +3266,7 @@ function renderRecDay() {
     (pfc.has ? `<br><span class="muted">P ${fmtNum(round1(pfc.p))} / F ${fmtNum(round1(pfc.f))} / C ${fmtNum(round1(pfc.c))} g</span>` : ''));
   html += row(t('dTrain'), strength.length ? `${fmtInt(dayVolume(items))} kg <span class="tags">${partTags(partsOn(d), true)}</span><br><span class="muted">${esc(exs.join(M.descSep))}</span>` : (partsOn(d).length ? `<span class="tags">${partTags(partsOn(d), true)}</span>` : esc(t('noData'))));
   html += row(t('dCardio'), c ? esc(t('vCardio', { m: fmtNum(round1(c)) })) : esc(t('noData')));
-  html += `<div class="jump-row"><button class="btn sub" type="button" data-jump="weight">${esc(t('jumpWeight'))}</button>` +
+  if (d !== todayStr()) html += `<div class="jump-row"><button class="btn sub" type="button" data-jump="weight">${esc(t('jumpWeight'))}</button>` +
     `<button class="btn sub" type="button" data-jump="food">${esc(t('jumpFood'))}</button>` +
     `<button class="btn sub" type="button" data-jump="train">${esc(t('jumpTrain'))}</button></div>`;
   $('recDay').innerHTML = html;
@@ -3428,7 +3479,7 @@ function renderFood() {
   const kOther = items.filter(it => it.p == null && it.f == null && it.c == null).reduce((a, it) => a + it.kcal, 0);
   const pct = (k) => kAll ? Math.round(k / kAll * 100) : 0;
   const pTarget = proteinTarget();
-  const target = state.bmr && state.bmr.targetIntake;
+  const target = targetOn(foodDate);
   const card = $('totalCard'), ring = $('kcalRing');
   const C = 2 * Math.PI * 44, tol = kcalTol(), over = !!target && total > target + tol, near = !!target && !over && total >= target - tol; // 目標の±設定幅以内は達成
   const filled = target ? Math.min(1, total / target) : (total > 0 ? 1 : 0); // 目標がなければ割合だけを一周で
@@ -3588,10 +3639,10 @@ function renderKcalChart() {
   if (typeof Chart === 'undefined' || !$('tab-record').classList.contains('active')) return;
   const end = todayStr(), labels = [], data = [];
   for (let i = 29; i >= 0; i--) { const d = addDays(end, -i); labels.push(d); const items = foodItems(d); data.push(items.length ? items.reduce((s, it) => s + it.kcal, 0) : null); }
-  const target = state.bmr && state.bmr.targetIntake;
+  const target = state.bmr && state.bmr.targetIntake, tg = labels.map(targetOn); // 目標は日ごと（変えた日から先だけ変わる）
   $('kcalTrendLead').textContent = target ? t('kcalTrendLead') : t('kcalTrendLeadNoTarget');
-  const datasets = [{ type: 'bar', label: t('kcalSeries'), data, backgroundColor: data.map(v => target && v > target + kcalTol() ? '#F5A524' : '#8C9AC4'), borderRadius: 4, maxBarThickness: 14 }];
-  if (target) datasets.push({ type: 'line', label: t('targetSeries'), data: labels.map(() => target), borderColor: '#C9711C', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0 });
+  const datasets = [{ type: 'bar', label: t('kcalSeries'), data, backgroundColor: data.map((v, i) => tg[i] && v > tg[i] + kcalTol() ? '#F5A524' : '#8C9AC4'), borderRadius: 4, maxBarThickness: 14 }];
+  if (tg.some(Boolean)) datasets.push({ type: 'line', label: t('targetSeries'), data: tg, stepped: 'before', spanGaps: true, borderColor: '#C9711C', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0 });
   const options = {
     responsive: true, maintainAspectRatio: false, animation: { duration: 200 }, devicePixelRatio: window.devicePixelRatio || 1,
     plugins: { legend: { display: false },
@@ -3643,6 +3694,7 @@ $('favOpen').addEventListener('click', () => { favSel.clear(); renderFavorites()
 let favEditId = null; // 編集中のお気に入り（新しく作るときは null）
 function renderFavManage() {
   const ul = $('favMngList'); ul.innerHTML = '';
+  ul.classList.toggle('more', state.favorites.length > 5); ul.classList.remove('end'); // 6件以上は枠の中でスクロール（下が続くことを薄れで示す）
   $('favMngCount').textContent = state.favorites.length ? t('favMngN', { n: state.favorites.length }) : '';
   if (!state.favorites.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('favNone'); ul.appendChild(li); return; }
   for (const f of state.favorites) {
@@ -3693,6 +3745,7 @@ function deleteFavEdit() {
   closeSheet('favEditSheet', () => { renderFavManage(); renderFavorites(); toast(t('favDeleted')); });
 }
 $('favMngAdd').addEventListener('click', () => openFavEdit(null));
+$('favMngList').addEventListener('scroll', (e) => { const u = e.currentTarget; u.classList.toggle('end', u.scrollTop + u.clientHeight >= u.scrollHeight - 4); }, { passive: true });
 $('feSave').addEventListener('click', saveFavEdit);
 $('feDelete').addEventListener('click', deleteFavEdit);
 $('favAddSel').addEventListener('click', () => {
@@ -4637,11 +4690,12 @@ function weekBody(start) {
 /** その週の食事：記録途中の今日は平均に入れない */
 function weekFood(start) {
   const today = todayStr(), ds = weekDates(start).filter(d => d < today);
-  const ks = ds.map(dayKcal).filter(k => k !== null && k > 0);
+  const kd = ds.filter(d => dayKcal(d) > 0), ks = kd.map(dayKcal);
+  const tgs = kd.map(targetOn).filter(Boolean); // その日ごとの目標（途中で変えていても、当時の値で判定する）
   const pf = ds.filter(d => foodItems(d).some(it => it.p != null || it.f != null || it.c != null)).map(d => sumPfc(foodItems(d)));
-  const target = state.bmr && state.bmr.targetIntake, tol = kcalTol(), ok = ks.length >= RV.minFood;
+  const target = tgs.length ? Math.round(avg(tgs)) : null, tol = kcalTol(), ok = ks.length >= RV.minFood;
   return { days: ks.length, kcal: ok ? avg(ks) : null, target: target || null,
-    inRange: target ? ks.filter(k => Math.abs(k - target) <= tol).length : null,
+    inRange: target ? kd.filter(d => targetOn(d) && Math.abs(dayKcal(d) - targetOn(d)) <= tol).length : null,
     p: pf.length >= RV.minFood ? avg(pf.map(x => x.p)) : null, f: pf.length >= RV.minFood ? avg(pf.map(x => x.f)) : null, c: pf.length >= RV.minFood ? avg(pf.map(x => x.c)) : null };
 }
 /** よく行う種目（直近12週を優先）の上位 n 件 */
@@ -4792,6 +4846,8 @@ function syncContestField() {
   $('contestLead2').textContent = t('finishLead');
   $('contestDate').value = state.contestDate || '';
   $('contestDate').min = todayStr();
+  $('goalStartBox').hidden = state.goalType === 'maintain'; // 維持には開始日がない
+  $('goalStart').value = state.goalStart || ''; $('goalStart').max = todayStr();
 }
 /* 部位別のボリューム推移（1週間ごと、直近12週）。「すべて」は部位ごとに色分けして積み上げる */
 let pvPart = 'all', pvChart = null;
@@ -4998,7 +5054,7 @@ function coachPayload() {
       contestDate: state.contestDate, daysToContest: state.contestDate ? daysBetween(end, state.contestDate) : null },
     profile: b ? { sex: b.sex, age: b.age, heightCm: b.height, weightAtCalcKg: b.weight, formula: b.formula, activityFactor: Number(b.activity),
       bmrKcal: b.bmr, tdeeKcal: b.tdee, dailyCalorieAdjustKcal: b.dir === 'keep' ? 0 : (b.dir === 'plus' ? 1 : -1) * (b.deficit || 0), targetIntakeKcal: b.targetIntake } : null,
-    latestWeightKg: lw ? lw.value : null, startWeightKg: ds.length ? state.weights[ds[0]] : null, startDate: ds[0] || null,
+    latestWeightKg: lw ? lw.value : null, startWeightKg: ds.length ? state.weights[startWeightDate()] : null, startDate: startWeightDate(),
     proteinTargetG: proteinTarget(), proteinRuleGPerKg: PROTEIN_PER_KG,
     last7days: weeklySummary(end), dailyLast28days: daily, // 確定した日だけ（今日は含めない）
     todaySoFar: todayRow ? { ...todayRow, localTime: new Date().toTimeString().slice(0, 5), note: 'Day still in progress. Values are partial totals so far, not the final result for the day.' } : null,
@@ -5038,6 +5094,17 @@ $('contestSave').addEventListener('click', () => {
   if (d < todayStr()) { setErr('contestDate', t('errContestPast')); return; }
   setErr('contestDate', '');
   state.contestDate = d; saveState(); renderEval(); renderSettings(); toast(t('contestSet'));
+});
+$('goalStartSave').addEventListener('click', () => {
+  const d = $('goalStart').value;
+  if (!isValidDate(d)) { setErr('goalStart', t('errDateBad')); return; }
+  if (d > todayStr()) { setErr('goalStart', t('errStartFuture')); return; }
+  setErr('goalStart', '');
+  state.goalStart = d; saveState(); renderWeight(); renderEval(); renderSettings(); toast(t('goalStartSet'));
+});
+$('goalStartClear').addEventListener('click', () => {
+  if (!state.goalStart) return;
+  state.goalStart = null; saveState(); renderWeight(); renderEval(); renderSettings(); toast(t('goalStartCleared'));
 });
 $('contestClear').addEventListener('click', () => {
   if (!state.contestDate) return;

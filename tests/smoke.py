@@ -211,6 +211,7 @@ def weekly_review_rows_open_and_stay_open(b, errs):
     st = dict(BASE, weights={d: 80 for d in ds}, foods={d: [{"id": d, "name": "x", "kcal": 2400, "cat": "m1", "p": 150}] for d in ds})
     pg = open_app(b, st, lang='en', errs=errs)
     pg.evaluate("showTab('eval')"); pg.wait_for_timeout(400)
+    pg.evaluate("rvWeek = addDays(weekStartOf(todayStr()), -7); renderReview()")   # 先週で確かめる（週の初日は、今週に確定した日がまだ無い）
     assert pg.locator('#rvBody details.rv-fold').count() >= 3
     food = '#rvBody details.rv-fold[data-k="food"]'
     assert 'kcal' in pg.inner_text(food + ' summary') and not pg.is_visible(food + ' .stat-list')
@@ -498,9 +499,12 @@ def landscape_puts_the_dial_on_the_right_and_swipes_vertically(b, errs):
     assert pg.evaluate("document.documentElement.scrollWidth") <= 844
     assert pg.evaluate("document.querySelector('main').getBoundingClientRect().left") == 0     # 左右の余白なし
     pg.mouse.move(r[0], r[1]); pg.mouse.down(); pg.wait_for_timeout(350)
-    for k in range(1, 11): pg.mouse.move(r[0], r[1] + 92 * k / 10); pg.wait_for_timeout(20)   # 下へ動かす＝縦画面で左へ動かすのと同じ
+    for k in range(1, 11): pg.mouse.move(r[0], r[1] - 92 * k / 10); pg.wait_for_timeout(20)   # 上へ送る＝下にある次の機能が来る（縦画面で左へ動かすのと同じ）
     pg.mouse.up(); pg.wait_for_timeout(900)
     assert pg.evaluate("currentTab") == 'train'
+    pg.evaluate("setDialOpen(true)"); pg.wait_for_timeout(500)                                  # 並びは上が食事、下へ順に
+    ys = pg.evaluate("['food','weight','train','record'].map(k => { const r = document.querySelector(`.dial-item[data-tab=\"${k}\"]`).getBoundingClientRect(); return r.top + r.height / 2; })")
+    assert ys == sorted(ys) and ys[0] < ys[3]
     pg.close()
 
 @test
@@ -553,6 +557,44 @@ def header_stays_on_top_while_scrolling_and_is_thin_in_landscape(b, errs):
     assert pg.evaluate("document.elementFromPoint(390, 30).closest('#hdrSettings') !== null")     # 歯車は押せるまま
     pg.set_viewport_size({'width': 844, 'height': 390}); pg.wait_for_timeout(200)
     assert pg.evaluate("document.querySelector('header.top').getBoundingClientRect().height") <= 40
+    pg.close()
+
+@test
+def changing_the_calorie_target_does_not_rewrite_past_days(b, errs):
+    pg = open_app(b, errs=errs)
+    pg.evaluate("""() => { const y = addDays(todayStr(), -1);
+      state.bmr = { sex:'male', age:30, height:175, weight:75, formula:'nihn', activity:'1.55', deficit:500, dir:'minus', bmr:1700, tdee:2500, targetIntake:2000 };
+      state.foods[y] = [{ id:'a', name:'x', kcal:2010, cat:'m1' }]; state.foods[todayStr()] = [{ id:'b', name:'y', kcal:500, cat:'m1' }];
+      state.targetLog = {}; saveState(); }""")
+    assert pg.evaluate("targetOn(addDays(todayStr(), -1))") == 2000
+    pg.evaluate("state.bmr.targetIntake = 1500; saveState()")                      # 今日、目標を変える
+    assert pg.evaluate("[targetOn(addDays(todayStr(), -1)), targetOn(todayStr()), targetOn(addDays(todayStr(), -40))]") == [2000, 1500, 2000]
+    pg.evaluate("recSel = addDays(todayStr(), -1); showTab('record',{noAnim:true}); renderRecDay()")
+    assert '2,000' in pg.inner_text('#recDay') and '1,500' not in pg.inner_text('#recDay')    # 昨日は当時の目標のまま
+    assert pg.locator('#recDay [data-jump]').count() == 3
+    pg.evaluate("recSel = todayStr(); renderRecDay()")
+    assert '1,500' in pg.inner_text('#recDay') and pg.locator('#recDay [data-jump]').count() == 0   # 今日は各画面へのボタンを出さない
+    pg.reload(); pg.wait_for_timeout(400)
+    assert pg.evaluate("targetOn(addDays(todayStr(), -1))") == 2000                # 読み込み直しても残る
+    pg.close()
+
+@test
+def start_date_sets_the_baseline_and_weight_list_shows_ten(b, errs):
+    pg = open_app(b, errs=errs)
+    pg.evaluate("""() => { for (let i = 0; i < 30; i++) state.weights[addDays(todayStr(), -i)] = 70 + i * 0.1; saveState(); showTab('weight',{noAnim:true}); }""")
+    pg.wait_for_timeout(300)
+    assert pg.locator('#weightList li').count() == 10
+    assert pg.locator('#weightList li').last.locator('.badge.start').count() == 1 and '72.9' in pg.locator('#weightList li').last.text_content()   # いちばん下は最初の記録
+    assert '-2.9' in pg.inner_text('#stChange')
+    pg.evaluate("showTab('settings',{noAnim:true})"); pg.click('#foldGoal summary')
+    pg.evaluate("d => { document.getElementById('goalStart').value = d; }", pg.evaluate("addDays(todayStr(), -20)")); pg.click('#goalStartSave')
+    assert stored(pg)['goalStart'] == pg.evaluate("addDays(todayStr(), -20)")
+    pg.evaluate("showTab('weight',{noAnim:true})")
+    assert '-2.0' in pg.inner_text('#stChange')                                       # 開始日（20日前＝72.0kg）からの変化
+    last = pg.locator('#weightList li').last
+    assert pg.locator('#weightList li').count() == 10 and '72.0' in last.text_content() and last.locator('.badge.start').count() == 1
+    pg.evaluate("state.goalType='maintain'; saveState(); renderSettings(); renderWeight()")
+    assert pg.evaluate("document.getElementById('goalStartBox').hidden") and '-2.9' in pg.inner_text('#stChange')   # 維持では開始日を使わない
     pg.close()
 
 @test
