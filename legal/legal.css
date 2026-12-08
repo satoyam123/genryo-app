@@ -1,0 +1,27 @@
+/* Kilobolt legal pages. System fonts only (no external requests). */
+:root{--ink:#161C36;--paper:#FAFAF7;--text:#1A1D24;--muted:#5B6275;--line:#DDE0E6;--volt:#D4F25A}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP","Noto Sans Thai","Thonburi",sans-serif;background:var(--paper);color:var(--text);line-height:1.7;font-size:16px}
+header{background:var(--ink);color:#fff;padding:14px 20px}
+header .in,main{max-width:760px;margin:0 auto}
+header .in{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header a.brand{color:var(--volt);font-weight:800;letter-spacing:.04em;text-decoration:none;font-size:18px}
+nav.lang{display:flex;gap:6px}
+nav.lang button{font:inherit;font-size:14px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
+nav.lang button[aria-pressed="true"]{background:var(--volt);color:var(--ink);border-color:var(--volt)}
+main{padding:24px 20px 64px}
+h1{font-size:26px;line-height:1.3;margin:8px 0 4px}
+h2{font-size:19px;margin:32px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 6px}
+.meta{color:var(--muted);font-size:14px;margin:0 0 20px}
+.note{background:#F1F5DF;border-left:4px solid #A9C734;padding:10px 14px;border-radius:4px;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#EEF0F4}
+a{color:#2B4CC4}
+footer{color:var(--muted);font-size:13px;margin-top:40px;border-top:1px solid var(--line);padding-top:12px}
+:lang(th){line-height:1.85}
+article[lang]{display:none}
+article[lang].on{display:block}
+.ph{background:#FFE58A;padding:0 4px;border-radius:3px}

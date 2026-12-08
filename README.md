@@ -161,3 +161,15 @@ cd android && ./gradlew assembleDebug
 ## タイマー
 
 全画面では100分の1秒まで表示する。動かしたままトレーニング以外の画面へ移ると、上部ロゴの右に小型タイマーが出て、押すと全画面に戻る。全画面の Reset は、リセットと同時に前の画面へ戻る。
+
+## 規約とポリシー（legal/）
+
+GitHub Pages で公開する静的ページです。アプリ本体とは別ファイルで、ビルドは不要です。各ページは英語・日本語・タイ語を1ファイルに持ち、`?lang=ja` などで切り替えます（英語版が正本）。
+
+- `legal/privacy.html` … プライバシーポリシー（Google Play に登録する URL）
+- `legal/terms.html` … 利用規約
+- `legal/health.html` … 健康に関する免責事項
+- `legal/wa-health-data.html` … 米国ワシントン州向けの消費者健康データ・ポリシー（英語のみ）
+- `legal/index.html` … 一覧
+
+公開 URL は `https://satoyam123.github.io/genryo-app/legal/privacy.html` の形です。データの扱い（送信先・計測・課金・AI）を変えたら、ここも同時に直します。
