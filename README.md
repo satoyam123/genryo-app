@@ -72,7 +72,8 @@ URLに `?lang=th` または `?lang=ja` を付けて開くと、その言語で�
 ```
 src/index.src.html      アプリ本体（HTML/CSS/JavaScript）
 vendor/chart.umd.min.js Chart.js v4.6.2（MITライセンス）
-scripts/build.py        Chart.jsを埋め込んで index.html を生成
+src/ext/                追加機能（規約への同意、今後の計測・課金など）。本体と別ファイルにして同時編集の衝突を避ける
+scripts/build.py        Chart.jsと src/ext/ を埋め込んで index.html を生成
 index.html              公開用（ビルド結果。直接編集しない）
 apple-touch-icon.png    ホーム画面用アイコン（iPhone）
 icon-192.png / icon-512.png / manifest.webmanifest  ホーム画面用（Android）

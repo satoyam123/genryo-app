@@ -15,7 +15,7 @@ def open_app(browser, state=BASE, lang='ja', errs=None):
     pg = browser.new_page(viewport={'width': 412, 'height': 915})
     pg.on('pageerror', lambda e: errs.append(str(e)) if errs is not None else None)
     pg.goto(f'{URL}?lang={lang}&splash=0')  # 起動アニメーションはテストでは出さない
-    pg.evaluate("localStorage.clear()")
+    pg.evaluate("localStorage.clear(); localStorage.setItem('kb-legal-consent', JSON.stringify({v: 99}))")  # 規約への同意は済みとして開く
     if state is not None:
         pg.evaluate(f"localStorage.setItem('genryo-app-v1', {json.dumps(json.dumps(state))}); localStorage.setItem('genryo-dial-learned2','1')")
     pg.reload(); pg.wait_for_timeout(600)
@@ -317,7 +317,7 @@ def focused_fields_are_lifted_clear_of_the_keyboard_before_it_appears(b, errs):
     ctx = b.new_context(viewport={'width': 412, 'height': 915}, has_touch=True, is_mobile=True)
     pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(f'{URL}?lang=ja')
-    pg.evaluate(f"localStorage.clear(); localStorage.setItem('genryo-app-v1', {json.dumps(json.dumps(BASE))}); localStorage.setItem('genryo-dial-learned2','1')")
+    pg.evaluate(f"localStorage.clear(); localStorage.setItem('kb-legal-consent', JSON.stringify({{v: 99}})); localStorage.setItem('genryo-app-v1', {json.dumps(json.dumps(BASE))}); localStorage.setItem('genryo-dial-learned2','1')")
     pg.reload(); pg.wait_for_timeout(600)
     limit = 915 - round(915 * 0.48) - 14
     def bottom(sel): return pg.evaluate(f"document.querySelector('{sel}').getBoundingClientRect().bottom")
@@ -613,6 +613,32 @@ def broken_saved_data_does_not_crash(b, errs):
     pg = open_app(b, bad, errs=errs)
     assert pg.evaluate("Object.keys(state.weights).length") == 0
     assert pg.evaluate("kcalTol()") == 50
+
+@test
+def legal_consent_is_required_once_and_links_are_in_settings(b, errs):
+    pg = b.new_page(viewport={'width': 412, 'height': 915}); pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(f'{URL}?lang=en&splash=0'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(400)
+    assert pg.is_visible('#legalGate')
+    assert pg.locator('#legalGate a[href*="/legal/terms.html?lang=en"]').count() == 1
+    assert pg.is_disabled('#legalGo')                     # チェックするまで進めない
+    pg.check('#legalAgree'); pg.click('#legalGo')
+    assert pg.locator('#legalGate').count() == 0
+    assert pg.evaluate("JSON.parse(localStorage.getItem('kb-legal-consent')).v") >= 1
+    pg.reload(); pg.wait_for_timeout(400)
+    assert pg.locator('#legalGate').count() == 0          # 2回目以降は出ない
+    hrefs = pg.eval_on_selector_all('#legalLinks a', "as => as.map(a => a.getAttribute('href'))")
+    assert [h.split('/legal/')[1] for h in hrefs] == ['privacy.html?lang=en', 'terms.html?lang=en', 'health.html?lang=en'], hrefs
+
+@test
+def onboarding_rejects_age_under_18(b, errs):
+    pg = open_app(b, state=None, errs=errs)
+    assert pg.evaluate("LIMIT.ageMin") == 18
+    pg.evaluate("for (ob.step = 0; ob.step < 4; ob.step++) { renderOnboarding(); if (document.getElementById('obAge')) break; }")
+    pg.fill('#obAge', '17')
+    assert pg.evaluate("isNaN(checkNum('obAge', { min: LIMIT.ageMin, max: LIMIT.ageMax, unit: t('uAge'), label: t('lAge'), integer: true }))")
+    assert '18' in pg.inner_text('#obAgeErr')
+    pg.fill('#obAge', '18')
+    assert pg.evaluate("checkNum('obAge', { min: LIMIT.ageMin, max: LIMIT.ageMax, unit: t('uAge'), label: t('lAge'), integer: true })") == 18
 
 def main():
     only = sys.argv[1:]
