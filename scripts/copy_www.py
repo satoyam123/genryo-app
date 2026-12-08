@@ -16,4 +16,5 @@ if OUT.exists():
 OUT.mkdir()
 for name in FILES:
     shutil.copy2(ROOT / name, OUT / name)
-print(f"copied {len(FILES)} files to {OUT.relative_to(ROOT)}/")
+shutil.copytree(ROOT / "fonts", OUT / "fonts")  # 同梱の書体（fonts.css と files/）
+print(f"copied {len(FILES)} files and fonts/ to {OUT.relative_to(ROOT)}/")

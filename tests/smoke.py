@@ -312,6 +312,16 @@ def accent_color_can_be_changed_and_is_remembered(b, errs):
     assert pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--volt').trim()") == '#5AF2B6'
 
 @test
+def fonts_are_bundled_and_nothing_is_loaded_from_outside(b, errs):
+    pg = b.new_page(viewport={'width': 412, 'height': 915}); pg.on('pageerror', lambda e: errs.append(str(e)))
+    urls = []; pg.on('request', lambda r: urls.append(r.url))
+    pg.goto(f'{URL}?lang=ja&splash=0'); pg.wait_for_timeout(800)
+    outside = [u for u in urls if u.startswith('http')]
+    assert not outside, outside                           # 起動時に外部へ通信しない（Google Fonts も使わない）
+    for fam, txt in [("800 40px 'Saira Extra Condensed'", '2,450'), ("700 16px 'M PLUS 1p'", '今日の食事'), ("500 16px 'IBM Plex Sans Thai'", 'อาหาร')]:
+        assert pg.evaluate(f"document.fonts.load({json.dumps(fam)}, {json.dumps(txt)}).then(f => f.length > 0)"), fam
+
+@test
 def focused_fields_are_lifted_clear_of_the_keyboard_before_it_appears(b, errs):
     # スマホ（指で触る端末）として開く。キーボードは出ないが、出る前に欄が上がっていることを確かめる
     ctx = b.new_context(viewport={'width': 412, 'height': 915}, has_touch=True, is_mobile=True)
