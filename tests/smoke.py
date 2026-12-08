@@ -658,6 +658,41 @@ def backup_roundtrip_keeps_data(b, errs):
     assert norm['weights'][d] == 77.7 and norm['foods'][d][0]['kcal'] == 100 and norm['kcalTol'] == 80
 
 @test
+def usage_events_are_sent_without_record_contents_and_can_be_turned_off(b, errs):
+    # Android アプリ（Capacitor）のふりをして、送られるイベントを横取りする
+    ctx = b.new_context(viewport={'width': 412, 'height': 915}, locale='ja-JP')
+    ctx.add_init_script("""window.__ev = []; window.__en = [];
+      window.Capacitor = { isNativePlatform: () => true, Plugins: {
+        FirebaseAnalytics: { logEvent: (e) => { window.__ev.push(e); return Promise.resolve(); }, setEnabled: (o) => { window.__en.push(o.enabled); return Promise.resolve(); } },
+        FirebaseCrashlytics: { setEnabled: () => Promise.resolve() } } };""")
+    pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(f'{URL}?lang=ja&splash=0')
+    pg.evaluate(f"localStorage.clear(); localStorage.setItem('kb-legal-consent', JSON.stringify({{v: 99}})); localStorage.setItem('genryo-app-v1', {json.dumps(json.dumps(BASE))}); localStorage.setItem('genryo-dial-learned2','1')")
+    pg.reload(); pg.wait_for_timeout(600)
+    assert pg.evaluate("window.__en[0]") is True                    # 日本の端末では最初からオン
+    pg.evaluate("addFoodItem({name:'鶏むね肉', kcal:165, cat:'m1'})"); pg.wait_for_timeout(200)
+    ev = pg.evaluate("window.__ev")
+    assert [e['name'] for e in ev] == ['meal_logged'], ev
+    assert '鶏むね肉' not in json.dumps(ev) and '165' not in json.dumps(ev)   # 中身は送らない
+    # 設定でオフにすると送らない
+    pg.evaluate("showTab('settings')"); pg.wait_for_timeout(200)
+    pg.evaluate("document.getElementById('statsOn').click()")
+    assert pg.evaluate("window.__en.slice(-1)[0]") is False
+    pg.evaluate("addFoodItem({name:'x', kcal:100, cat:'m1'})"); pg.wait_for_timeout(200)
+    assert len(pg.evaluate("window.__ev")) == 1
+    ctx.close()
+
+@test
+def usage_statistics_start_off_in_the_eu(b, errs):
+    ctx = b.new_context(viewport={'width': 412, 'height': 915}, locale='de-DE')
+    ctx.add_init_script("""window.__en = []; window.Capacitor = { isNativePlatform: () => true, Plugins: {
+        FirebaseAnalytics: { logEvent: () => Promise.resolve(), setEnabled: (o) => { window.__en.push(o.enabled); return Promise.resolve(); } } } };""")
+    pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(f'{URL}?lang=en&splash=0'); pg.wait_for_timeout(400)
+    assert pg.evaluate("window.__en[0]") is False and pg.evaluate("kbStatsOn()") is False
+    ctx.close()
+
+@test
 def broken_saved_data_does_not_crash(b, errs):
     bad = {"onboarded": True, "weights": {"x": "y", "2026-01-01": 9999}, "foods": {"2026-01-01": [{"name": "", "kcal": -5}, None]}, "training": "oops", "kcalTol": "abc"}
     pg = open_app(b, bad, errs=errs)

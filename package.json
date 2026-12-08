@@ -8,6 +8,8 @@
     "sync": "npm run build:web && cap sync android"
   },
   "dependencies": {
+    "@capacitor-firebase/analytics": "^8.7.0",
+    "@capacitor-firebase/crashlytics": "^8.7.0",
     "@capacitor/android": "^9.0.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.0.0",
