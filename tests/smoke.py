@@ -11,13 +11,14 @@ BASE = {"onboarded": True, "weights": {}, "foods": {}, "training": {}}
 TESTS = []
 def test(fn): TESTS.append(fn); return fn
 
-def open_app(browser, state=BASE, lang='ja', errs=None):
+def open_app(browser, state=BASE, lang='ja', errs=None, units='metric'):
     pg = browser.new_page(viewport={'width': 412, 'height': 915})
     pg.on('pageerror', lambda e: errs.append(str(e)) if errs is not None else None)
     pg.goto(f'{URL}?lang={lang}&splash=0')  # 起動アニメーションはテストでは出さない
     pg.evaluate("localStorage.clear()")
     if state is not None:
         pg.evaluate(f"localStorage.setItem('genryo-app-v1', {json.dumps(json.dumps(state))}); localStorage.setItem('genryo-dial-learned2','1')")
+    pg.evaluate(f"localStorage.setItem('kb-units', {json.dumps(units)})")  # テストの端末は米国設定なので、単位は明示する
     pg.reload(); pg.wait_for_timeout(600)
     return pg
 
@@ -72,6 +73,45 @@ def save_weight(b, errs):
     pg.evaluate("showTab('weight')"); pg.click('#wOpenForm'); pg.wait_for_timeout(300)
     pg.fill('#wValue', '78.4'); pg.click('#wSave'); pg.wait_for_timeout(400)
     assert stored(pg)['weights'][today(pg)] == 78.4
+
+@test
+def pounds_are_shown_and_entered_but_kilograms_are_stored(b, errs):
+    pg = open_app(b, lang='en', errs=errs, units='imperial')
+    # 体重：180.0 lb と入れると kg で保存し、表示は 180.0 lb のまま
+    pg.evaluate("showTab('weight')"); pg.click('#wOpenForm'); pg.wait_for_timeout(300)
+    pg.fill('#wValue', '180.0'); pg.click('#wSave'); pg.wait_for_timeout(400)
+    kg = stored(pg)['weights'][today(pg)]
+    assert abs(kg - 81.65) < 0.01, kg
+    assert pg.inner_text('#stLatest').replace('\n', '') == '180.0lb'
+    assert '180.0lb' in pg.text_content('#weightList')
+    pg.evaluate(f"editWeight('{today(pg)}')"); assert pg.input_value('#wValue') == '180.0'
+    assert 'lb' in pg.inner_text('label[for="wValue"]')
+    # トレーニング：225 lb × 5
+    pg.evaluate("showTab('train')"); pg.click('#trOpen'); pg.wait_for_timeout(300)
+    pg.fill('#trEx', 'Bench'); pg.fill('#trW', '225'); pg.fill('#trR', '5'); pg.click('#trAddSet'); pg.wait_for_timeout(500)
+    it = stored(pg)['training'][today(pg)][0]
+    assert abs(it['w'] - 102.06) < 0.01, it
+    assert '225 lb × 5' in pg.inner_text('#trList'), pg.inner_text('#trList')
+    assert pg.evaluate("fmtSet({w: 102.06, r: 5})") == '225 lb × 5'
+    # 文言：重さの単位だけ変わり、g/kg（体重あたりのたんぱく質）は変わらない
+    assert pg.evaluate("t('goalShort', { v: '160.0' })").endswith('160.0 lb')
+    assert pg.evaluate("t('rvProteinV', { g: 150, k: '2.0' })").endswith('g/kg)')
+    # 身長：5'10" → 177.8cm、表示は 5'10"
+    assert pg.evaluate("parseHeight(`5'10\"`)") == 177.8 and pg.evaluate("parseHeight('5 10')") == 177.8 and pg.evaluate("parseHeight('70')") == 177.8
+    assert pg.evaluate("hField(177.8)") == '5\'10"'
+    # 設定で kg に戻せる（読み込み直して kg 表示）
+    pg.evaluate("showTab('settings')"); pg.wait_for_timeout(200)
+    assert pg.locator('#unitsSeg button.on').get_attribute('data-units') == 'imperial'
+    pg.evaluate("document.querySelector('#unitsSeg [data-units=metric]').click()"); pg.wait_for_timeout(800)
+    pg.evaluate("showTab('weight')"); pg.wait_for_timeout(200)
+    assert pg.inner_text('#stLatest').replace('\n', '') == '81.7kg'
+
+@test
+def onboarding_in_pounds_saves_kilograms(b, errs):
+    pg = open_app(b, state=None, lang='en', errs=errs, units='imperial')
+    pg.evaluate("ob.sex = 'male'; ob.age = '30'; ob.height = `5'10\"`; ob.weight = '180'; ob.goalW = '170'; ob.activity = '1.55'; obSave()")
+    st = stored(pg)
+    assert st['bmr']['height'] == 177.8 and abs(st['bmr']['weight'] - 81.65) < 0.01 and abs(st['goalWeight'] - 77.11) < 0.01, st['bmr']
 
 @test
 def segmented_controls_keep_full_width(b, errs):

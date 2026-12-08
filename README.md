@@ -32,6 +32,10 @@
 
 日本語・タイ語・英語。端末の言語に合わせて自動で選ばれ、設定の「その他の設定」→「言語」で切り替えられます。
 
+## 単位（kg ／ lb）
+
+設定の「その他の設定」→「単位」で、kg・cm と lb・ft in を切り替えられます（初期値は端末の地域が米国なら lb、それ以外は kg）。記録はいつも kg・cm で保存し、表示と入力のときだけ換算するので、切り替えても記録やバックアップは変わりません。身長は 5'10" の形で入れます。換算は `src/ext/05-units.pre.js`。
+
 ## 画面の切り替え
 
 画面下のネイビーの丸いボタンで切り替えます。
@@ -72,7 +76,8 @@ URLに `?lang=th` または `?lang=ja` を付けて開くと、その言語で�
 ```
 src/index.src.html      アプリ本体（HTML/CSS/JavaScript）
 vendor/chart.umd.min.js Chart.js v4.6.2（MITライセンス）
-scripts/build.py        Chart.jsを埋め込んで index.html を生成
+src/ext/                追加機能（規約への同意、今後の計測・課金など）。本体と別ファイルにして同時編集の衝突を避ける
+scripts/build.py        Chart.jsと src/ext/ を埋め込んで index.html を生成
 index.html              公開用（ビルド結果。直接編集しない）
 apple-touch-icon.png    ホーム画面用アイコン（iPhone）
 icon-192.png / icon-512.png / manifest.webmanifest  ホーム画面用（Android）
