@@ -1445,7 +1445,7 @@ nav.dial.dragging .dial-item,nav.dial.spinning .dial-item{transition:none !impor
           </div>
           <div>
             <label for="bHeight" data-i18n="heightLabel">身長（cm）</label>
-            <input type="number" id="bHeight" inputmode="decimal" step="0.1" placeholder="170">
+            <input type="text" id="bHeight" inputmode="decimal" autocomplete="off" placeholder="170"><!-- lb 表示では 5'10" と入れるため文字の欄 -->
             <div class="err" id="bHeightErr"></div>
           </div>
         </div>
@@ -2505,6 +2505,7 @@ const M = MSG[LANG];
 function t(key, params) {
   let s = M[key];
   if (s === undefined) { console.warn('missing i18n key', key); s = MSG.ja[key] ?? key; }
+  s = unitText(s); // lb 表示のとき「{v} kg」「（kg）」を lb に（src/ext/05-units.pre.js）
   if (params) s = s.replace(/\{(\w+)\}/g, (_, k) => (params[k] !== undefined ? params[k] : `{${k}}`));
   return s;
 }
@@ -3059,13 +3060,13 @@ function saveWeight() {
   if (raw === '') ok = setErr('wValue', t('errInput', { label: t('lWeight') })) && ok;
   else if (isNaN(w)) ok = setErr('wValue', t('errNum')) && ok;
   else if (w < 0) ok = setErr('wValue', t('errNeg')) && ok;
-  else if (w < LIMIT.wMin || w > LIMIT.wMax) ok = setErr('wValue', t('errRange', { min: LIMIT.wMin, max: LIMIT.wMax, unit: 'kg' })) && ok;
+  else if (toKg(w) < LIMIT.wMin || toKg(w) > LIMIT.wMax) ok = setErr('wValue', t('errRange', { min: Math.floor(kgTo(LIMIT.wMin)), max: Math.ceil(kgTo(LIMIT.wMax)), unit: wU() })) && ok;
   else if (!/^\d+(\.\d)?$/.test(raw)) ok = setErr('wValue', t('errDecimal')) && ok;
   else setErr('wValue', '');
   if (!ok) return;
-  const value = round1(w);
+  const value = wStore(toKg(w));
   if (state.weights[date] !== undefined && date !== editingDate) {
-    if (!confirm(t('confirmOverwrite', { d: fmtJP(date), old: state.weights[date].toFixed(1), val: value.toFixed(1) }))) return;
+    if (!confirm(t('confirmOverwrite', { d: fmtJP(date), old: wFix(state.weights[date]), val: wFix(value) }))) return;
   }
   if (editingDate && editingDate !== date) delete state.weights[editingDate];
   state.weights[date] = value;
@@ -3078,14 +3079,14 @@ function saveWeight() {
 function editWeight(date) {
   editingDate = state.weights[date] !== undefined ? date : null;
   $('wDate').value = date;
-  $('wValue').value = state.weights[date] !== undefined ? state.weights[date].toFixed(1) : '';
+  $('wValue').value = state.weights[date] !== undefined ? wField(state.weights[date]) : '';
   $('weightFormTitle').textContent = editingDate ? t('formTitleEdit', { d: fmtJP(date) }) : t('formTitleOn', { d: fmtJP(date) });
   $('wSave').textContent = editingDate ? t('updateBtn') : t('recordBtn');
   setErr('wDate', ''); setErr('wValue', '');
   setWeightForm(true);
 }
 function deleteWeight(date) {
-  if (!confirm(t('confirmDeleteDay', { d: fmtJP(date), desc: `${state.weights[date].toFixed(1)}kg` }))) return;
+  if (!confirm(t('confirmDeleteDay', { d: fmtJP(date), desc: `${wFix(state.weights[date])}${wU()}` }))) return;
   delete state.weights[date];
   if (editingDate === date) { resetWeightForm(); setWeightForm(false); }
   saveState(); renderWeight(); toast(t('deleted'));
@@ -3098,27 +3099,27 @@ function renderStats() {
   const ds = sortedWeightDates();
   $('goalBar').style.display = 'none';
   if (!ds.length) {
-    $('stLatest').innerHTML = '—<small>kg</small>'; $('stChange').textContent = '—';
-    $('stRemain').innerHTML = state.goalWeight !== null ? `<small>${t('goalShort', { v: state.goalWeight.toFixed(1) })}</small>` : `<small>${t('notSet')}</small>`;
+    $('stLatest').innerHTML = `—<small>${wU()}</small>`; $('stChange').textContent = '—';
+    $('stRemain').innerHTML = state.goalWeight !== null ? `<small>${t('goalShort', { v: wFix(state.goalWeight) })}</small>` : `<small>${t('notSet')}</small>`;
     return;
   }
   const start = state.weights[startWeightDate()], latest = state.weights[ds[ds.length - 1]];
-  $('stLatest').innerHTML = `${latest.toFixed(1)}<small>kg</small>`;
+  $('stLatest').innerHTML = `${wFix(latest)}<small>${wU()}</small>`;
   const diff = round1(latest - start);
-  $('stChange').innerHTML = `${signed(diff)}<small>kg</small>`;
+  $('stChange').innerHTML = `${wSigned(diff)}<small>${wU()}</small>`;
   const good = goalDirection() * diff > 0;
   $('stChange').style.color = diff === 0 || goalDirection() === 0 ? '' : good ? 'var(--ok)' : 'var(--danger)';
   if (state.goalWeight === null) { $('stRemain').innerHTML = `<small>${t('notSet')}</small>`; return; }
   const goal = state.goalWeight;
   const reached = goalDirection() === 0 ? Math.abs(latest - goal) <= KEEP_BAND : goalDirection() > 0 ? latest >= goal : latest <= goal;
-  $('stRemain').innerHTML = reached ? t('reached') : `${Math.abs(round1(latest - goal)).toFixed(1)}<small>kg</small>`;
+  $('stRemain').innerHTML = reached ? t('reached') : `${wFix(Math.abs(latest - goal))}<small>${wU()}</small>`;
   const span = goal - start;
   const pct = span === 0 ? 100 : Math.max(0, Math.min(100, (latest - start) / span * 100));
   $('goalBar').style.display = '';
   $('goalFill').style.width = pct + '%';
-  $('goalFrom').textContent = t('startShort', { v: start.toFixed(1) });
+  $('goalFrom').textContent = t('startShort', { v: wFix(start) });
   $('goalPct').textContent = `${Math.round(pct)}%`;
-  $('goalTo').textContent = t('goalShort', { v: goal.toFixed(1) });
+  $('goalTo').textContent = t('goalShort', { v: wFix(goal) });
 }
 function weightDiffs() {
   const map = {}; let prev = null;
@@ -3140,9 +3141,9 @@ function renderWeightList() {
   for (const d of show) {
     const w = state.weights[d], parts = partsOn(d);
     const li = document.createElement('li');
-    const diffTxt = diffs[d] === null ? '' : t('vsPrev', { v: signed(diffs[d]) });
+    const diffTxt = diffs[d] === null ? '' : t('vsPrev', { v: wSigned(diffs[d]) });
     const isStart = d === sd && ds.length > 1;
-    li.innerHTML = `<div class="grow"><div><span class="wv">${w.toFixed(1)}<small>kg</small></span> ${isStart ? `<span class="badge start">${esc(t('startBadge'))}</span> ` : ''}<span class="tags">${partTags(parts)}</span></div><div class="muted">${fmtJP(d, true)} ${isStart ? '' : diffTxt}</div></div>`;
+    li.innerHTML = `<div class="grow"><div><span class="wv">${wFix(w)}<small>${wU()}</small></span> ${isStart ? `<span class="badge start">${esc(t('startBadge'))}</span> ` : ''}<span class="tags">${partTags(parts)}</span></div><div class="muted">${fmtJP(d, true)} ${isStart ? '' : diffTxt}</div></div>`;
     if (isStart) li.classList.add('start-row');
     const eb = document.createElement('button'); eb.className = 'icon-btn'; eb.type = 'button'; eb.textContent = t('edit'); eb.onclick = () => editWeight(d);
     const db = document.createElement('button'); db.className = 'icon-btn del'; db.type = 'button'; db.textContent = t('del'); db.onclick = () => deleteWeight(d);
@@ -3222,7 +3223,7 @@ function renderRecord() {
     const ps = partsOn(d);
     if (ps.length) inner += `<span class="m pd">${ps.map(p => `<i style="background:${PART[p].color}"></i>`).join('')}</span>`;
     if (k !== null) inner += `<span class="m k">${fmtK(k)}</span>`;
-    if (v) inner += `<span class="m v">${fmtK(v)}</span>`;
+    if (v) inner += `<span class="m v">${fmtK(kgTo(v))}</span>`;
     if (c) inner += `<span class="m c">${fmtNum(c)}${esc(t('minShort'))}</span>`;
     return { has: !!inner, inner };
   }, true);
@@ -3231,9 +3232,9 @@ function renderRecord() {
     [['k', t('legKcal')], ['v', t('legVol')], ['c', t('legCardio')]].map(([c, l]) => `<span class="m ${c}"><i style="background:currentColor"></i>${esc(l)}</span>`).join('');
   const wd = wIn.length >= 2 ? round1(wIn[wIn.length - 1] - wIn[0]) : null;
   $('recStats').innerHTML =
-    `<div>${esc(t('recWeight'))}<b>${wd === null ? '—' : signed(wd)}<small>kg</small></b></div>` +
+    `<div>${esc(t('recWeight'))}<b>${wd === null ? '—' : wSigned(wd)}<small>${wU()}</small></b></div>` +
     `<div>${esc(t('recKcal'))}<b>${kDays ? fmtInt(kSum / kDays) : '—'}<small>kcal</small></b></div>` +
-    `<div>${esc(t('recVol', { n: trDays }))}<b>${fmtInt(vol)}<small>kg</small></b></div>` +
+    `<div>${esc(t('recVol', { n: trDays }))}<b>${wInt(vol)}<small>${wU()}</small></b></div>` +
     `<div>${esc(t('recCardio'))}<b>${fmtNum(round1(cardio))}<small>${esc(t('uMin'))}</small></b></div>`;
   renderRecDay();
 }
@@ -3245,10 +3246,10 @@ function renderRecDay() {
   const row = (label, val) => `<div class="stat-row"><span>${esc(label)}</span><b>${val}</b></div>`;
   const pfc = sumPfc(foodItems(d));
   let html = `<h2>${esc(fmtJP(d, true))}${d === todayStr() ? `<span class="badge">${esc(t('today'))}</span>` : ''}</h2>`;
-  html += row(t('dWeight'), w === undefined ? esc(t('noData')) : `${w.toFixed(1)} kg${df != null ? ` <span class="muted">(${esc(t('vsPrevShort', { v: signed(df) }))})</span>` : ''}`);
+  html += row(t('dWeight'), w === undefined ? esc(t('noData')) : `${wFix(w)} ${wU()}${df != null ? ` <span class="muted">(${esc(t('vsPrevShort', { v: wSigned(df) }))})</span>` : ''}`);
   html += row(t('dKcal'), k === null ? esc(t('noData')) : `${fmtInt(k)} kcal${target ? ` <span class="muted">/ ${fmtInt(target)}</span>` : ''}` +
     (pfc.has ? `<br><span class="muted">P ${fmtNum(round1(pfc.p))} / F ${fmtNum(round1(pfc.f))} / C ${fmtNum(round1(pfc.c))} g</span>` : ''));
-  html += row(t('dTrain'), strength.length ? `${fmtInt(dayVolume(items))} kg <span class="tags">${partTags(partsOn(d), true)}</span><br><span class="muted">${esc(exs.join(M.descSep))}</span>` : (partsOn(d).length ? `<span class="tags">${partTags(partsOn(d), true)}</span>` : esc(t('noData'))));
+  html += row(t('dTrain'), strength.length ? `${wInt(dayVolume(items))} ${wU()} <span class="tags">${partTags(partsOn(d), true)}</span><br><span class="muted">${esc(exs.join(M.descSep))}</span>` : (partsOn(d).length ? `<span class="tags">${partTags(partsOn(d), true)}</span>` : esc(t('noData'))));
   html += row(t('dCardio'), c ? esc(t('vCardio', { m: fmtNum(round1(c)) })) : esc(t('noData')));
   if (d !== todayStr()) html += `<div class="jump-row"><button class="btn sub" type="button" data-jump="weight">${esc(t('jumpWeight'))}</button>` +
     `<button class="btn sub" type="button" data-jump="food">${esc(t('jumpFood'))}</button>` +
@@ -3272,12 +3273,12 @@ function renderChart() {
   const end = ds.length && ds[ds.length - 1] > today ? ds[ds.length - 1] : today;
   const start = period === 'month' ? addDays(end, -29) : period === '3month' ? addDays(end, -89) : (ds.length ? ds[0] : addDays(end, -29));
   const labels = [], data = [];
-  for (let d = start; d <= end; d = addDays(d, 1)) { labels.push(d); data.push(state.weights[d] !== undefined ? state.weights[d] : null); }
+  for (let d = start; d <= end; d = addDays(d, 1)) { labels.push(d); data.push(state.weights[d] !== undefined ? kgTo(state.weights[d]) : null); }
   $('chartEmpty').textContent = t('chartEmpty');
   $('chartEmpty').style.display = data.some(v => v !== null) ? 'none' : '';
   const yr = weightAxisRange(data.filter(v => v !== null));
   // 7日平均：その日までの7日間に測定が3日以上あるときだけ出す。日々の値は水分などで上下するので、平均を主役にする
-  const avg7 = labels.map(d => { const vs = rangeDates(d, 7).map(x => state.weights[x]).filter(v => v !== undefined); return vs.length >= 3 ? Math.round(avg(vs) * 100) / 100 : null; });
+  const avg7 = labels.map(d => { const vs = rangeDates(d, 7).map(x => state.weights[x]).filter(v => v !== undefined); return vs.length >= 3 ? Math.round(kgTo(avg(vs)) * 100) / 100 : null; });
   const hasAvg = avg7.filter(v => v !== null).length >= 2;
   const datasets = [{
     label: t('weight'), data, showLine: !hasAvg, borderColor: accentColor(), backgroundColor: accentColor(),
@@ -3285,7 +3286,7 @@ function renderChart() {
     spanGaps: true, tension: 0.3, pointRadius: labels.length > 60 ? 1.5 : 3, pointHoverRadius: 6, borderWidth: 2.5,
   }];
   if (hasAvg) datasets.push({ label: t('avg7'), data: avg7, borderColor: accentColor(), backgroundColor: accentColor(), spanGaps: true, tension: 0.35, pointRadius: 0, pointHoverRadius: 0, borderWidth: 3, pointStyle: 'line' });
-  if (state.goalWeight !== null) datasets.push({ label: t('goalShort', { v: state.goalWeight.toFixed(1) }), data: labels.map(() => state.goalWeight), borderColor: 'rgba(255,255,255,.5)', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0, pointStyle: 'line' });
+  if (state.goalWeight !== null) datasets.push({ label: t('goalShort', { v: wFix(state.goalWeight) }), data: labels.map(() => kgTo(state.goalWeight)), borderColor: 'rgba(255,255,255,.5)', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0, pointStyle: 'line' });
   const options = {
     responsive: true, maintainAspectRatio: false, animation: { duration: 250 }, devicePixelRatio: window.devicePixelRatio || 1,
     interaction: { mode: 'nearest', intersect: false, axis: 'x' },
@@ -3294,7 +3295,7 @@ function renderChart() {
       tooltip: { backgroundColor: '#fff', titleColor: '#687090', bodyColor: '#161C36', displayColors: false, padding: 10,
         bodyFont: { family: '"Barlow Condensed", sans-serif', size: 18, weight: '600' },
         filter: (item) => item.datasetIndex === 0 && item.raw !== null,
-        callbacks: { title: (items) => items.length ? fmtJP(labels[items[0].dataIndex], true) : '', label: (item) => `${item.raw.toFixed(1)} kg` } },
+        callbacks: { title: (items) => items.length ? fmtJP(labels[items[0].dataIndex], true) : '', label: (item) => `${item.raw.toFixed(1)} ${wU()}` } },
     },
     scales: {
       x: { ticks: { maxTicksLimit: 6, maxRotation: 0, color: 'rgba(255,255,255,.5)', font: { size: 11 }, callback: (v, i) => fmtShort(parseDate(labels[i])) }, grid: { display: false }, border: { display: false } },
@@ -4075,7 +4076,7 @@ function exHistory(ex) {
   return out;
 }
 function e1rmBestBefore(ex, date) { return exHistory(ex).reduce((a, h) => h.date < date ? Math.max(a, h.best) : a, 0); }
-function fmtSet(it) { return t('setFmt', { w: fmtNum(it.w), r: it.r }); }
+function fmtSet(it) { return t('setFmt', { w: wNum(it.w), r: it.r }); }
 function fmtCardio(it) {
   return it.machine === 'stairs'
     ? `${M.machines.stairs} ` + t('cardioStairs', { m: fmtNum(it.min), l: it.level ?? '-' })
@@ -4084,7 +4085,7 @@ function fmtCardio(it) {
 function prevHTML(prev) {
   if (!prev) return esc(t('prevNone'));
   const body = prev.sets[0].part === 'cardio' ? prev.sets.map(fmtCardio).join(SL)
-    : prev.sets.map(fmtSet).join(M.descSep) + SL + t('volume', { v: fmtInt(dayVolume(prev.sets)) });
+    : prev.sets.map(fmtSet).join(M.descSep) + SL + t('volume', { v: wInt(dayVolume(prev.sets)) });
   return `${esc(t('prevLabel', { d: fmtJP(prev.date) }))}${esc(COLON)}<b>${esc(body)}</b>`;
 }
 
@@ -4126,7 +4127,7 @@ function updatePrevBox() {
   // 重量と回数を最初から入れておく：今日のこの種目の最後のセット、なければ前回の1セット目。前と同じなら押すだけ
   const last = trItems().filter(it => it.part !== 'cardio' && it.ex === ex).slice(-1)[0] || (prev && prev.sets[0]);
   if (last) {
-    [['trW', last.w], ['trR', last.r]].forEach(([id, v]) => {
+    [['trW', liftVal(last.w)], ['trR', last.r]].forEach(([id, v]) => {
       const el = $(id);
       if (!el.value || el.dataset.auto === '1') { el.value = v; el.dataset.auto = '1'; el.classList.add('autofilled'); }
     });
@@ -4216,7 +4217,7 @@ function renderTraining() {
   $('tNext').disabled = trDate >= today;
   const items = trItems();
   const strength = items.filter(it => it.part !== 'cardio'), cardio = items.filter(it => it.part === 'cardio');
-  const vNow = dayVolume(items);
+  const vNow = kgTo(dayVolume(items));
   countUp($('tVolume'), lastTrVol && lastTrVol.d === trDate ? lastTrVol.v : null, vNow);
   lastTrVol = { d: trDate, v: vNow };
   $('tHeroSub').textContent = t('tHeroSub', { n: new Set(strength.map(it => it.ex)).size, s: strength.length, m: fmtNum(cardio.reduce((s, it) => s + it.min, 0)) });
@@ -4239,10 +4240,10 @@ function renderTraining() {
     const isCardio = g.part === 'cardio', active = g.key === activeKey;
     el.className = 'ex-card' + (active ? ' active' : '') + (!active && !exOpen.has(g.key) ? ' collapsed' : '');
     el.dataset.key = g.key;
-    const vol = isCardio ? `${fmtNum(g.items.reduce((s, it) => s + it.min, 0))} ${t('uMin')}` : t('volume', { v: fmtInt(dayVolume(g.items)) });
+    const vol = isCardio ? `${fmtNum(g.items.reduce((s, it) => s + it.min, 0))} ${t('uMin')}` : t('volume', { v: wInt(dayVolume(g.items)) });
     const best = isCardio ? null : g.items.reduce((a, b) => (b.w > a.w || (b.w === a.w && b.r > a.r)) ? b : a);
     const dayE1 = isCardio ? 0 : g.items.reduce((a, it) => Math.max(a, e1rm(it)), 0);
-    const sum = isCardio ? t('exSumCardio', { n: g.items.length }) : t('exSum', { n: g.items.length, best: fmtSet(best) }) + (dayE1 > 0 ? M.sep + t('exE1rm', { v: fmtNum(round1(dayE1)) }) : '');
+    const sum = isCardio ? t('exSumCardio', { n: g.items.length }) : t('exSum', { n: g.items.length, best: fmtSet(best) }) + (dayE1 > 0 ? M.sep + t('exE1rm', { v: wNum(round1(dayE1)) }) : '');
     const prior = isCardio ? 0 : e1rmBestBefore(g.title, trDate); let runBest = prior; // これまでのベストを超えたセットに印を付ける
     el.innerHTML = `<div class="ex-no">${gi + 1} / ${groups.length}</div><div class="tr-head" role="button" tabindex="0"><span class="tags">${partTags([g.part], true)}</span><span class="name"></span><span class="vol">${esc(vol)}</span></div>` +
       `<div class="ex-sum">${esc(sum)}</div><ul class="tr-sets"></ul><div class="tr-prev"></div><div class="ex-gym"></div>`;
@@ -4260,7 +4261,7 @@ function renderTraining() {
     });
     const prev = previousOf(isCardio ? (x => x.part === 'cardio' && x.machine === g.items[0].machine) : (x => x.part !== 'cardio' && x.ex === g.title), trDate);
     const pv = el.querySelector('.tr-prev');
-    if (prev) pv.textContent = t('prevLabel', { d: fmtJP(prev.date) }) + COLON + (isCardio ? prev.sets.map(fmtCardio).join(SL) : prev.sets.map(fmtSet).join(M.descSep) + SL + t('volume', { v: fmtInt(dayVolume(prev.sets)) }));
+    if (prev) pv.textContent = t('prevLabel', { d: fmtJP(prev.date) }) + COLON + (isCardio ? prev.sets.map(fmtCardio).join(SL) : prev.sets.map(fmtSet).join(M.descSep) + SL + t('volume', { v: wInt(dayVolume(prev.sets)) }));
     else pv.remove();
     // 見出しをタップ：たたむ／開く。開いた種目はフォームにも読み込み、続きのセットを入れやすくする
     const head = el.querySelector('.tr-head');
@@ -4308,7 +4309,7 @@ $('trEnd').addEventListener('click', () => {
   setTrForm(false); haptic();
   sw = { acc: 0, start: null }; swSave(); swTick(); // 休憩タイマーも止めて0に戻す
   const n = trItems().length;
-  if (n) toast(t('trEnded', { v: fmtInt(dayVolume(trItems())) }));
+  if (n) toast(t('trEnded', { v: wInt(dayVolume(trItems())) }));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 try { setTrForm(sessionStorage.getItem('genryo-tr-open') === '1'); } catch (e) { setTrForm(false); }
@@ -4375,7 +4376,7 @@ function addSet() {
   const ex = $('trEx').value.trim();
   let ok = true;
   if (!ex) ok = setErr('trEx', t('errEx')) && ok; else setErr('trEx', '');
-  const w = checkNum('trW', { min: 0, max: LIMIT.liftMax, unit: 'kg', label: t('lWeightLift') });
+  const w = checkW('trW', { min: 0, max: LIMIT.liftMax, label: t('lWeightLift') });
   const r = checkNum('trR', { min: 1, max: LIMIT.repMax, unit: t('uRep'), label: t('lReps'), integer: true });
   if (!ok || isNaN(w) || isNaN(r)) { btnFail($('trAddSet')); return; }
   if (!state.training[trDate]) state.training[trDate] = [];
@@ -4391,8 +4392,8 @@ function addSet() {
   renderTraining();
   haptic(); btnSuccess($('trAddSet'));
   swAutoStart();
-  flashRow($('trList').querySelector(`li[data-id="${newId}"]`), isPR ? '' : t('setAdded', { ex, w: fmtNum(w), r }));
-  if (isPR) { toast(t('prToast', { v: fmtNum(round1(newE1)), d: fmtNum(round1(newE1 - priorBest)) })); if (navigator.vibrate) try { navigator.vibrate([40, 60, 40]); } catch (e) {} }
+  flashRow($('trList').querySelector(`li[data-id="${newId}"]`), isPR ? '' : t('setAdded', { ex, w: wNum(w), r }));
+  if (isPR) { toast(t('prToast', { v: wNum(round1(newE1)), d: wNum(round1(newE1 - priorBest)) })); if (navigator.vibrate) try { navigator.vibrate([40, 60, 40]); } catch (e) {} }
   // キーボードを閉じて上のタイマーを見せる（重量・回数は入ったままなので、次のセットはそのまま押せる）
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
@@ -4788,8 +4789,8 @@ function renderReview() {
 
   // 身体
   const paceChip = r.pace ? chip(r.pace === 'ok' ? 'ok' : 'warn', t(r.pace === 'drift' ? 'rvPaceDrift' : r.pace === 'ok' ? (state.goalType === 'maintain' ? 'rvPaceStable' : 'rvPaceOk') : r.pace === 'fast' ? 'rvPaceFast' : 'rvPaceSlow')) : '';
-  let h = '<div class="rv-folds">' + fold('body', t('rvBody'), hv(r.body.avg === null ? null : r.body.avg.toFixed(1), 'kg'), paceChip, `<div class="stat-list">`
-    + row(t('rvVsPrev'), r.pct === null ? na : t('rvVsPrevV', { d: signed(r.body.avg - r.prevBody.avg, 1), p: signed(r.pct, 2) }))
+  let h = '<div class="rv-folds">' + fold('body', t('rvBody'), hv(r.body.avg === null ? null : wFix(r.body.avg), wU()), paceChip, `<div class="stat-list">`
+    + row(t('rvVsPrev'), r.pct === null ? na : t('rvVsPrevV', { d: wSigned(r.body.avg - r.prevBody.avg, 1), p: signed(r.pct, 2) }))
     + row(t('rvWDays'), t('rvDaysV', { n: r.body.days, m: span })) + `</div>`, r.pace && r.pace !== 'ok');
 
   // 栄養
@@ -4805,8 +4806,8 @@ function renderReview() {
   // トレーニング
   const setTxt = PARTS.filter(p => r.sets[p.key]).map(p => `${p.label} ${r.sets[p.key]}`).join(M.descSep);
   const liftRows = r.lifts.map(l => `<div class="stat-row rv-lift"><div class="rv-lift-top"><b>${esc(l.ex)}</b>${chip(strengthKind(l.pct), strengthLabel(l.pct))}</div>`
-    + `<small>${esc(l.pct === null ? t('rvLiftOnly', { v: fmtNum(round1(l.best)) }) : t('rvLiftV', { v: fmtNum(round1(l.best)), p: signed(l.pct, 1) }))}`
-    + (l.same ? `<br>${esc(t('rvSameW', { w: fmtNum(l.same.w), a: l.same.a, b: l.same.b }))}` : '') + `</small></div>`).join('');
+    + `<small>${esc(l.pct === null ? t('rvLiftOnly', { v: wNum(round1(l.best)) }) : t('rvLiftV', { v: wNum(round1(l.best)), p: signed(l.pct, 1) }))}`
+    + (l.same ? `<br>${esc(t('rvSameW', { w: wNum(l.same.w), a: l.same.a, b: l.same.b }))}` : '') + `</small></div>`).join('');
   h += fold('train', t('rvTrain'), esc(t('rvDaysOnly', { n: r.trDays })), '', `<div class="stat-list">` + row(t('rvTrDays'), t('rvDaysOnly', { n: r.trDays }))
     + (setTxt ? row(t('rvSets'), setTxt) : '') + (r.cardio ? row(t('sCardio'), t('vCardio', { m: fmtNum(r.cardio) })) : '') + `</div>`, false);
   if (r.lifts.length) h += fold('str', t('rvStrength'), esc(t('rvLiftCount', { n: r.lifts.length })), r.inProgress ? '' : chip(strengthKind(r.strPct), strengthLabel(r.strPct)), `<div class="stat-list">${liftRows}</div><p class="rv-note" style="margin-top:8px">${esc(t('rvE1rmHelp'))}</p>`, !r.inProgress && ['warn', 'bad'].includes(strengthKind(r.strPct)));
@@ -4853,22 +4854,22 @@ function renderPartVolume() {
   }
   const labels = weeks.map(w => fmtShort(parseDate(w.from)));
   const valOf = (w) => pvPart === 'all' ? Object.values(w.byPart).reduce((a, b) => a + b, 0) : (w.byPart[pvPart] || 0);
-  const vals = weeks.map(valOf);
+  const vals = weeks.map(valOf).map(kgTo);
   const last4 = vals.slice(-4).reduce((a, b) => a + b, 0) / 4, prev4 = vals.slice(-8, -4).reduce((a, b) => a + b, 0) / 4;
   const ch = prev4 > 0 ? Math.round((last4 - prev4) / prev4 * 100) : null;
-  $('pvSum').innerHTML = `<span>${esc(t('pvAvg'))}</span><b>${fmtInt(last4)}<small>kg/${esc(t('pvWeek'))}</small></b>` +
+  $('pvSum').innerHTML = `<span>${esc(t('pvAvg'))}</span><b>${fmtInt(last4)}<small>${wU()}/${esc(t('pvWeek'))}</small></b>` +
     (ch !== null ? `<span class="pv-ch">${esc(t('pvVsPrev'))} <em class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch}%</em></span>` : '');
   $('pvNote').textContent = vals.some(v => v > 0) ? t('pvNote') : t('pvEmpty');
   if (typeof Chart === 'undefined' || !$('tab-record').classList.contains('active')) return;
   const datasets = pvPart === 'all'
-    ? strengthParts.map(p => ({ label: PART[p.key].label, data: weeks.map(w => w.byPart[p.key] || 0), backgroundColor: p.color, borderRadius: 3, maxBarThickness: 22, stack: 'v' }))
+    ? strengthParts.map(p => ({ label: PART[p.key].label, data: weeks.map(w => kgTo(w.byPart[p.key] || 0)), backgroundColor: p.color, borderRadius: 3, maxBarThickness: 22, stack: 'v' }))
     : [{ label: PART[pvPart].label, data: vals, backgroundColor: PART[pvPart].color, borderRadius: 4, maxBarThickness: 22 }];
   const options = {
     responsive: true, maintainAspectRatio: false, animation: { duration: 350 }, devicePixelRatio: window.devicePixelRatio || 1,
     plugins: { legend: { display: false },
       tooltip: { filter: (it) => it.raw > 0, callbacks: {
         title: (items) => items.length ? `${fmtShort(parseDate(weeks[items[0].dataIndex].from))}〜${fmtShort(parseDate(weeks[items[0].dataIndex].to))}` : '',
-        label: (it) => `${it.dataset.label} ${fmtInt(it.raw)} kg` } } },
+        label: (it) => `${it.dataset.label} ${fmtInt(it.raw)} ${wU()}` } } },
     scales: {
       x: { stacked: true, ticks: { maxTicksLimit: 6, maxRotation: 0, color: '#9AA3BF', font: { size: 11 } }, grid: { display: false }, border: { display: false } },
       y: { stacked: true, beginAtZero: true, border: { display: false }, grid: { color: '#262C45' }, ticks: { maxTicksLimit: 5, color: '#9AA3BF', font: { size: 11 }, callback: (v) => v >= 1000 ? `${Math.round(v / 100) / 10}k` : v } },
@@ -4927,16 +4928,16 @@ function renderStrength() {
   const last4 = maxIn(addDays(today, -27), today), prev4 = maxIn(addDays(today, -55), addDays(today, -28));
   const top = hist.reduce((a, h) => h.best > a.best ? h : a, hist[0]);
   const ch = last4 > 0 && prev4 > 0 ? Math.round((last4 - prev4) / prev4 * 1000) / 10 : null;
-  $('stSum').innerHTML = (last4 > 0 ? `<span>${esc(t('stBest4'))}</span><b>${fmtNum(round1(last4))}<small>kg</small></b>` : '') +
+  $('stSum').innerHTML = (last4 > 0 ? `<span>${esc(t('stBest4'))}</span><b>${wNum(round1(last4))}<small>${wU()}</small></b>` : '') +
     (ch !== null ? `<span class="pv-ch">${esc(t('pvVsPrev'))} <em class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch}%</em></span>` : '') +
-    `<span class="st-all">${esc(t('stAllTime', { v: fmtNum(round1(top.best)), d: fmtShort(parseDate(top.date)) }))}</span>`;
+    `<span class="st-all">${esc(t('stAllTime', { v: wNum(round1(top.best)), d: fmtShort(parseDate(top.date)) }))}</span>`;
   if (typeof Chart === 'undefined' || !$('tab-record').classList.contains('active')) return;
   const pts = hist.filter(h => h.date >= since), color = PART[partOf[stEx]].color;
-  const vals = pts.map(h => round1(h.best)), lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max(2.5, (hi - lo) * 0.25);
+  const vals = pts.map(h => round1(kgTo(h.best))), lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max(2.5, (hi - lo) * 0.25);
   const options = {
     responsive: true, maintainAspectRatio: false, animation: { duration: 350 }, devicePixelRatio: window.devicePixelRatio || 1,
     interaction: { mode: 'nearest', intersect: false, axis: 'x' },
-    plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { title: (items) => items.length ? fmtJP(pts[items[0].dataIndex].date, true) : '', label: (it) => `${fmtNum(it.raw)} kg` } } },
+    plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { title: (items) => items.length ? fmtJP(pts[items[0].dataIndex].date, true) : '', label: (it) => `${fmtNum(it.raw)} ${wU()}` } } },
     scales: {
       x: { ticks: { maxTicksLimit: 6, maxRotation: 0, color: '#9AA3BF', font: { size: 11 } }, grid: { display: false }, border: { display: false } },
       y: { min: Math.floor(lo - pad), max: Math.ceil(hi + pad), border: { display: false }, grid: { color: '#262C45' }, ticks: { maxTicksLimit: 5, color: '#9AA3BF', font: { size: 11 } } },
@@ -4960,7 +4961,7 @@ function renderEval() {
       $('eHeroNum').innerHTML = `${days}<small>${esc(t('daysUnit'))}</small>`;
       if (state.goalWeight !== null && lw) {
         const kg = round1(state.goalWeight - lw.value), pace = Math.round(kg / (days / 7) * 100) / 100;
-        $('eHeroSub').textContent = t('contestSub', { d: dateTxt, kg: signed(kg), pace: signed(pace, 2) });
+        $('eHeroSub').textContent = t('contestSub', { d: dateTxt, kg: wSigned(kg), pace: wSigned(pace, 2) });
       } else $('eHeroSub').textContent = t('contestSubNoGoal', { d: dateTxt });
     } else {
       $('eHeroNum').classList.add('text');
@@ -5102,8 +5103,8 @@ let bmrWeightEdited = false;
 function fillBmrWeight() {
   if (bmrWeightEdited) return;
   const lw = latestWeight();
-  if (lw) { $('bWeight').value = lw.value.toFixed(1); $('bWeightSrc').textContent = t('autoWeight', { d: fmtJP(lw.date) }); }
-  else if (state.bmr && state.bmr.weight) { $('bWeight').value = state.bmr.weight; $('bWeightSrc').textContent = ''; }
+  if (lw) { $('bWeight').value = wField(lw.value); $('bWeightSrc').textContent = t('autoWeight', { d: fmtJP(lw.date) }); }
+  else if (state.bmr && state.bmr.weight) { $('bWeight').value = wField(state.bmr.weight); $('bWeightSrc').textContent = ''; }
 }
 function calcBMR(sex, age, height, weight, formula) {
   if (formula === 'nihn') { const c = sex === 'male' ? 0.4235 : 0.9708; return (0.0481 * weight + 0.0234 * height - 0.0138 * age - c) * 1000 / 4.186; }
@@ -5112,8 +5113,8 @@ function calcBMR(sex, age, height, weight, formula) {
 function doCalc() {
   const sex = document.querySelector('input[name="sex"]:checked').value;
   const age = checkNum('bAge', { min: LIMIT.ageMin, max: LIMIT.ageMax, unit: t('uAge'), label: t('lAge') });
-  const height = checkNum('bHeight', { min: LIMIT.hMin, max: LIMIT.hMax, unit: 'cm', label: t('lHeight') });
-  const weight = checkNum('bWeight', { min: LIMIT.wMin, max: LIMIT.wMax, unit: 'kg', label: t('lWeight') });
+  const height = checkH('bHeight', { min: LIMIT.hMin, max: LIMIT.hMax, label: t('lHeight') });
+  const weight = checkW('bWeight', { min: LIMIT.wMin, max: LIMIT.wMax, label: t('lWeight') });
   const deficit = checkNum('bDeficit', { min: 0, max: LIMIT.defMax, unit: 'kcal', label: t('lDeficit'), optional: true }) ?? 0;
   if ([age, height, weight, deficit].some(isNaN)) return;
   if (!Number.isInteger(age)) { setErr('bAge', t('errAgeInt')); return; }
@@ -5170,7 +5171,7 @@ function restoreBmrForm() {
   const b = state.bmr; if (!b) return;
   const r = document.querySelector(`input[name="sex"][value="${b.sex}"]`); if (r) r.checked = true;
   if (b.age) $('bAge').value = b.age;
-  if (b.height) $('bHeight').value = b.height;
+  if (b.height) $('bHeight').value = hField(b.height);
   $('bFormula').value = b.formula; $('bActivity').value = b.activity;
   if (b.deficit) $('bDeficit').value = b.deficit;
 }
@@ -5199,8 +5200,8 @@ function renderSettings() {
   fillBmrWeight(); renderBmrResult(); renderSettingsSummary(); updateDeficitLabel(); syncContestField();
   goalTypeDraft = state.goalType;
   syncGoalPick();
-  if (document.activeElement !== $('goalInput')) $('goalInput').value = state.goalWeight !== null ? state.goalWeight.toFixed(1) : '';
-  $('goalSummary').textContent = state.goalWeight !== null ? `${M.gTypes[state.goalType]}${M.sep}${state.goalWeight.toFixed(1)}kg` : `${M.gTypes[state.goalType]}${M.sep}${t('goalNotSet')}`;
+  if (document.activeElement !== $('goalInput')) $('goalInput').value = state.goalWeight !== null ? wField(state.goalWeight) : '';
+  $('goalSummary').textContent = state.goalWeight !== null ? `${M.gTypes[state.goalType]}${M.sep}${wFix(state.goalWeight)}${wU()}` : `${M.gTypes[state.goalType]}${M.sep}${t('goalNotSet')}`;
   $('langSummary').textContent = t('langName');
   $('aiSummary').textContent = aiConf.key ? t('aiKeySet') : t('aiKeyNotSet');
   $('fbSound').checked = fb.sound; $('fbVib').checked = fb.vib;
@@ -5261,11 +5262,11 @@ $('goalSave').addEventListener('click', () => {
   if (raw === '') msg = t('errGoalEmpty');
   else if (isNaN(g)) msg = t('errNum');
   else if (g < 0) msg = t('errNeg');
-  else if (g < LIMIT.wMin || g > LIMIT.wMax) msg = t('errRange', { min: LIMIT.wMin, max: LIMIT.wMax, unit: 'kg' });
+  else if (toKg(g) < LIMIT.wMin || toKg(g) > LIMIT.wMax) msg = t('errRange', { min: Math.floor(kgTo(LIMIT.wMin)), max: Math.ceil(kgTo(LIMIT.wMax)), unit: wU() });
   else if (!/^\d+(\.\d)?$/.test(raw)) msg = t('errDecimal');
   $('goalErr').textContent = msg; $('goalInput').classList.toggle('invalid', !!msg);
   if (msg) return;
-  state.goalWeight = round1(g); state.goalType = goalTypeDraft;
+  state.goalWeight = wStore(toKg(g)); state.goalType = goalTypeDraft;
   saveState(); renderSettings(); renderWeight(); toast(t('goalSet'));
 });
 $('goalClear').addEventListener('click', () => {
@@ -5321,8 +5322,8 @@ let ob = null;
 function needOnboarding() { return !state.onboarded && !hasAnyData() && !state.bmr; }
 function openOnboarding() {
   const b = state.bmr || {}, lw = latestWeight();
-  ob = { step: 0, goal: state.goalType, contest: state.contestDate || '', sex: b.sex || 'male', age: b.age || '', height: b.height || '',
-         weight: lw ? lw.value.toFixed(1) : (b.weight || ''), goalW: state.goalWeight !== null ? state.goalWeight.toFixed(1) : '',
+  ob = { step: 0, goal: state.goalType, contest: state.contestDate || '', sex: b.sex || 'male', age: b.age || '', height: hField(b.height),
+         weight: lw ? wField(lw.value) : wField(b.weight), goalW: state.goalWeight !== null ? wField(state.goalWeight) : '',
          activity: b.activity || '1.375', amount: b.deficit ? String(b.deficit) : '', saved: false };
   if (dialOpen) setDialOpen(false);
   $('onboard').hidden = false; document.body.style.overflow = 'hidden';
@@ -5348,7 +5349,7 @@ const obDefaultAmount = (g) => g === 'bulk' ? 300 : g === 'maintain' ? 0 : 500;
 const obIcon = (tab) => { const sv = document.querySelector(`.dial-item[data-tab="${tab}"] svg`); return sv ? sv.outerHTML : ''; };
 function obResult() {
   const amount = ob.amount === '' ? obDefaultAmount(ob.goal) : Number(ob.amount);
-  return computeTarget({ sex: ob.sex, age: Number(ob.age), height: Number(ob.height), weight: Number(ob.weight),
+  return computeTarget({ sex: ob.sex, age: Number(ob.age), height: parseHeight(ob.height), weight: toKg(Number(ob.weight)),
     formula: (state.bmr && state.bmr.formula) || (LANG === 'ja' ? 'nihn' : 'mifflin'), activity: ob.activity, amount, goal: ob.goal });
 }
 
@@ -5411,7 +5412,7 @@ function renderOnboarding() {
       `<label><input type="radio" name="obSex" value="male"${ob.sex === 'male' ? ' checked' : ''}> <span>${esc(t('obMale'))}</span></label>` +
       `<label><input type="radio" name="obSex" value="female"${ob.sex === 'female' ? ' checked' : ''}> <span>${esc(t('obFemale'))}</span></label></div>` +
       `<div class="row"><div><label for="obAge">${esc(t('obAge'))}</label><input type="number" id="obAge" inputmode="numeric" placeholder="35" value="${esc(ob.age)}"><div class="err" id="obAgeErr"></div></div>` +
-      `<div><label for="obHeight">${esc(t('obHeight'))}</label><input type="number" id="obHeight" inputmode="decimal" step="0.1" placeholder="170" value="${esc(ob.height)}"><div class="err" id="obHeightErr"></div></div></div>` +
+      `<div><label for="obHeight">${esc(t('obHeight'))}</label><input ${hAttrs()} id="obHeight" value="${esc(ob.height)}"><div class="err" id="obHeightErr"></div></div></div>` +
       `<div class="row"><div><label for="obWeight">${esc(t('obWeight'))}</label><input type="number" id="obWeight" inputmode="decimal" step="0.1" placeholder="70.0" value="${esc(ob.weight)}"><div class="err" id="obWeightErr"></div></div>` +
       `<div><label for="obGoalW">${esc(t('obGoalW'))}</label><input type="number" id="obGoalW" inputmode="decimal" step="0.1" placeholder="65.0" value="${esc(ob.goalW)}"><div class="err" id="obGoalWErr"></div></div></div>` +
       `<label for="obAct">${esc(t('obActivity'))}</label><select id="obAct">${$('bActivity').innerHTML}</select>`;
@@ -5461,9 +5462,9 @@ function obCollect(validate) {
     ob.goalW = $('obGoalW').value.trim(); ob.activity = $('obAct').value;
     if (!validate) return true;
     const age = checkNum('obAge', { min: LIMIT.ageMin, max: LIMIT.ageMax, unit: t('uAge'), label: t('lAge'), integer: true });
-    const hi = checkNum('obHeight', { min: LIMIT.hMin, max: LIMIT.hMax, unit: 'cm', label: t('lHeight') });
-    const w = checkNum('obWeight', { min: LIMIT.wMin, max: LIMIT.wMax, unit: 'kg', label: t('lWeight') });
-    const gw = checkNum('obGoalW', { min: LIMIT.wMin, max: LIMIT.wMax, unit: 'kg', label: t('obGoalWLbl'), optional: true });
+    const hi = checkH('obHeight', { min: LIMIT.hMin, max: LIMIT.hMax, label: t('lHeight') });
+    const w = checkW('obWeight', { min: LIMIT.wMin, max: LIMIT.wMax, label: t('lWeight') });
+    const gw = checkW('obGoalW', { min: LIMIT.wMin, max: LIMIT.wMax, label: t('obGoalWLbl'), optional: true });
     if ([age, hi, w, gw].some(v => v !== null && isNaN(v))) return false;
   }
   if (step === 'result') {
@@ -5477,11 +5478,11 @@ function obCollect(validate) {
 }
 /** 目的・体の情報・目標カロリーを保存する */
 function obSave() {
-  const r = obResult(), today = todayStr(), w = round1(Number(ob.weight));
+  const r = obResult(), today = todayStr(), w = wStore(toKg(Number(ob.weight)));
   state.goalType = ob.goal;
   if (ob.goal === 'contest' && ob.contest && isValidDate(ob.contest) && ob.contest >= today) state.contestDate = ob.contest;
-  if (ob.goalW !== '') state.goalWeight = round1(Number(ob.goalW));
-  state.bmr = { sex: ob.sex, age: Number(ob.age), height: Number(ob.height), weight: w,
+  if (ob.goalW !== '') state.goalWeight = wStore(toKg(Number(ob.goalW)));
+  state.bmr = { sex: ob.sex, age: Number(ob.age), height: parseHeight(ob.height), weight: w,
     formula: (state.bmr && state.bmr.formula) || (LANG === 'ja' ? 'nihn' : 'mifflin'), activity: ob.activity, ...r, updatedAt: new Date().toISOString() };
   if (state.weights[today] === undefined) state.weights[today] = w; // 入れた体重を今日の記録にする
   state.onboarded = true; ob.saved = true;
